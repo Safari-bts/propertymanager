@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${appName}">PropertyManager</title>
+    <style>
+        body { font-family: -apple-system, system-ui, sans-serif; max-width: 640px;
+               margin: 6rem auto; padding: 0 2rem; color: #1f2937; }
+        h1   { color: #0f766e; }
+        code { background: #f3f4f6; padding: .15rem .4rem; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1 th:text="'👋 ' + ${appName}">👋 PropertyManager</h1>
+    <p>Built with <strong>Spring Boot</strong>, running on your M5 Pro.</p>
+    <p>Current stage: <code th:text="${stage}">Phase 1</code></p>
+    <p>Server time: <code th:text="${now}">now</code></p>
+    <hr>
+    <p>Next up: bilingual EN / SW welcome screen (Phase 2).</p>
+</body>
+</html>
