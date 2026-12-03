@@ -1,67 +1,82 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title th:text="#{app.name}">PropertyManager</title>
-    <style>
-        body { font-family: -apple-system, system-ui, sans-serif; max-width: 720px;
-               margin: 3rem auto; padding: 0 2rem; color: #1f2937; }
-        .nav { display: flex; gap: 1rem; justify-content: flex-end; margin-bottom: 3rem; }
-        .nav a { color: #0f766e; text-decoration: none; padding: 0.5rem 1rem;
-                 border-radius: 8px; font-size: 0.95rem; transition: all 0.15s; }
-        .nav a:hover { background: #f0fdfa; }
-        .nav a.active { background: #0f766e; color: white; }
-        h1 { color: #0f766e; margin-bottom: 0.5rem; }
-        .subtitle { color: #6b7280; margin-bottom: 2rem; }
-        code { background: #f3f4f6; padding: .15rem .4rem; border-radius: 4px; font-size: 0.9em; }
-        .section { margin: 2.5rem 0; }
-        .section h2 { font-size: 1.1rem; color: #374151; margin-bottom: 0.75rem; }
-        .section p { line-height: 1.6; color: #4b5563; }
-        .info { background: #f9fafb; border-left: 4px solid #0f766e; padding: 1rem 1.25rem;
-                border-radius: 4px; margin: 1rem 0; font-size: 0.9rem; }
-        .switcher { display: flex; gap: 0.75rem; margin-top: 1rem; }
-        .switcher a { padding: 0.5rem 1rem; border: 2px solid #e5e7eb; border-radius: 8px;
-                      text-decoration: none; color: #1f2937; font-size: 0.9rem;
-                      transition: all 0.15s; }
-        .switcher a:hover { border-color: #0f766e; background: #f0fdfa; }
-        .switcher a.current { border-color: #0f766e; background: #0f766e; color: white; }
-        footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid #e5e7eb;
-                 text-align: center; color: #9ca3af; font-size: 0.85rem; }
-    </style>
-</head>
+<head th:replace="~{layout :: head('Home')}"></head>
 <body>
-    <nav class="nav">
-        <a th:href="@{/}" class="active" th:text="#{nav.home}">Home</a>
-        <a th:href="@{/language}" th:text="#{nav.language}">Language</a>
-    </nav>
 
-    <h1 th:text="'👋 ' + #{home.welcome}">👋 Welcome</h1>
-    <p class="subtitle" th:text="#{home.subtitle}">Built with Spring Boot</p>
+    <!-- Insert Navbar -->
+    <nav th:replace="~{layout :: navbar}"></nav>
 
-    <div class="section">
-        <h2 th:text="#{home.section.i18n}">Language demonstration</h2>
-        <p th:text="#{home.section.i18n.text}">This page is translated.</p>
-    </div>
+    <main style="flex: 1;">
+        <!-- HERO SECTION -->
+        <section style="padding: 5rem 1.5rem; text-align: center; max-width: 900px; margin: 0 auto;">
+            
+            <!-- Small Badge -->
+            <span style="display: inline-block; padding: 0.4rem 1rem; background-color: rgba(139, 92, 246, 0.1); color: var(--primary); font-size: 0.85rem; font-weight: 600; border-radius: 2rem; margin-bottom: 1.5rem; border: 1px solid rgba(139, 92, 246, 0.2);">
+                ✨ Now in Beta · East Africa
+            </span>
 
-    <div class="section">
-        <h2 th:text="#{home.switch}">Switch language</h2>
-        <div class="switcher">
-            <a th:href="@{'/?lang=en'}"
-               th:classappend="${locale == 'en'} ? 'current'"
-               th:text="#{language.english}">English</a>
-            <a th:href="@{'/?lang=sw'}"
-               th:classappend="${locale == 'sw'} ? 'current'"
-               th:text="#{language.swahili}">Kiswahili</a>
-        </div>
-    </div>
+            <h1 style="font-size: 3.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 1.5rem;" th:text="#{landing.hero.title}">
+                Manage your properties, effortlessly.
+            </h1>
+            
+            <p style="font-size: 1.15rem; color: var(--text-muted); line-height: 1.6; max-width: 650px; margin: 0 auto 2.5rem auto;" th:text="#{landing.hero.subtitle}">
+                The modern, bilingual platform built for landlords across East Africa.
+            </p>
 
-    <div class="info">
-        <span th:text="#{home.current}">Current locale</span>:
-        <code th:text="${locale}">en</code>
-    </div>
+            <!-- Call to Action Buttons -->
+            <div style="display: flex; gap: 1rem; justify-content: center; align-items: center;">
+                <a th:href="@{/language}" style="padding: 0.85rem 2rem; border-radius: 2rem; background-color: var(--primary); color: white; font-weight: 600; font-size: 1rem; box-shadow: 0 4px 14px 0 rgba(139, 92, 246, 0.39); transition: transform 0.2s, background 0.2s;" th:text="#{landing.cta.primary}">
+                    Start Free Trial
+                </a>
+                <a th:href="@{/login}" style="padding: 0.85rem 2rem; border-radius: 2rem; background-color: transparent; color: var(--text-main); font-weight: 600; font-size: 1rem; border: 1px solid var(--border-color); transition: background 0.2s;" th:text="#{landing.cta.secondary}">
+                    Sign In to Dashboard
+                </a>
+            </div>
+        </section>
 
-    <footer>
-        <p th:text="#{footer.copyright}">© 2026 PropertyManager</p>
-    </footer>
+        <!-- FEATURES SECTION -->
+        <section style="padding: 4rem 1.5rem; max-width: 1100px; margin: 0 auto;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                
+                <!-- Feature 1 -->
+                <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 1.5rem; padding: 2rem; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <div style="width: 3rem; height: 3rem; border-radius: 1rem; background-color: rgba(59, 130, 246, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; font-size: 1.5rem;">
+                        🌐
+                    </div>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem;" th:text="#{landing.feature.1.title}">Bilingual by Default</h3>
+                    <p style="color: var(--text-muted); line-height: 1.6; font-size: 0.95rem;" th:text="#{landing.feature.1.desc}">
+                        Seamlessly switch between English and Kiswahili.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 1.5rem; padding: 2rem; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <div style="width: 3rem; height: 3rem; border-radius: 1rem; background-color: rgba(139, 92, 246, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; font-size: 1.5rem;">
+                        🛡️
+                    </div>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem;" th:text="#{landing.feature.2.title}">Strict Data Isolation</h3>
+                    <p style="color: var(--text-muted); line-height: 1.6; font-size: 0.95rem;" th:text="#{landing.feature.2.desc}">
+                        Your data is yours. Every landlord operates in an isolated workspace.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 1.5rem; padding: 2rem; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <div style="width: 3rem; height: 3rem; border-radius: 1rem; background-color: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; font-size: 1.5rem;">
+                        💰
+                    </div>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem;" th:text="#{landing.feature.3.title}">Automated Rent Tracking</h3>
+                    <p style="color: var(--text-muted); line-height: 1.6; font-size: 0.95rem;" th:text="#{landing.feature.3.desc}">
+                        Track M-Pesa references and send automated SMS reminders.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Insert Footer -->
+    <footer th:replace="~{layout :: footer}"></footer>
+
 </body>
 </html>
