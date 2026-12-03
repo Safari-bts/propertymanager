@@ -1,19 +1,16 @@
-package com.brightsafari.propertymanager.web;
+package com.brightsafari.propertymanager;
 
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-
-import java.time.LocalDateTime;
 
 @Controller
 public class HomeController {
 
     @GetMapping("/")
     public String home(Model model) {
-        model.addAttribute("appName", "PropertyManager");
-        model.addAttribute("stage", "Phase 1 — Skeleton");
-        model.addAttribute("now", LocalDateTime.now());
+        model.addAttribute("locale", LocaleContextHolder.getLocale().getLanguage());
         return "home";
     }
 }

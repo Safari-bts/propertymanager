@@ -2,20 +2,66 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title th:text="${appName}">PropertyManager</title>
+    <title th:text="#{app.name}">PropertyManager</title>
     <style>
-        body { font-family: -apple-system, system-ui, sans-serif; max-width: 640px;
-               margin: 6rem auto; padding: 0 2rem; color: #1f2937; }
-        h1   { color: #0f766e; }
-        code { background: #f3f4f6; padding: .15rem .4rem; border-radius: 4px; }
+        body { font-family: -apple-system, system-ui, sans-serif; max-width: 720px;
+               margin: 3rem auto; padding: 0 2rem; color: #1f2937; }
+        .nav { display: flex; gap: 1rem; justify-content: flex-end; margin-bottom: 3rem; }
+        .nav a { color: #0f766e; text-decoration: none; padding: 0.5rem 1rem;
+                 border-radius: 8px; font-size: 0.95rem; transition: all 0.15s; }
+        .nav a:hover { background: #f0fdfa; }
+        .nav a.active { background: #0f766e; color: white; }
+        h1 { color: #0f766e; margin-bottom: 0.5rem; }
+        .subtitle { color: #6b7280; margin-bottom: 2rem; }
+        code { background: #f3f4f6; padding: .15rem .4rem; border-radius: 4px; font-size: 0.9em; }
+        .section { margin: 2.5rem 0; }
+        .section h2 { font-size: 1.1rem; color: #374151; margin-bottom: 0.75rem; }
+        .section p { line-height: 1.6; color: #4b5563; }
+        .info { background: #f9fafb; border-left: 4px solid #0f766e; padding: 1rem 1.25rem;
+                border-radius: 4px; margin: 1rem 0; font-size: 0.9rem; }
+        .switcher { display: flex; gap: 0.75rem; margin-top: 1rem; }
+        .switcher a { padding: 0.5rem 1rem; border: 2px solid #e5e7eb; border-radius: 8px;
+                      text-decoration: none; color: #1f2937; font-size: 0.9rem;
+                      transition: all 0.15s; }
+        .switcher a:hover { border-color: #0f766e; background: #f0fdfa; }
+        .switcher a.current { border-color: #0f766e; background: #0f766e; color: white; }
+        footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid #e5e7eb;
+                 text-align: center; color: #9ca3af; font-size: 0.85rem; }
     </style>
 </head>
 <body>
-    <h1 th:text="'👋 ' + ${appName}">👋 PropertyManager</h1>
-    <p>Built with <strong>Spring Boot</strong>, running on your M5 Pro.</p>
-    <p>Current stage: <code th:text="${stage}">Phase 1</code></p>
-    <p>Server time: <code th:text="${now}">now</code></p>
-    <hr>
-    <p>Next up: bilingual EN / SW welcome screen (Phase 2).</p>
+    <nav class="nav">
+        <a th:href="@{/}" class="active" th:text="#{nav.home}">Home</a>
+        <a th:href="@{/language}" th:text="#{nav.language}">Language</a>
+    </nav>
+
+    <h1 th:text="'👋 ' + #{home.welcome}">👋 Welcome</h1>
+    <p class="subtitle" th:text="#{home.subtitle}">Built with Spring Boot</p>
+
+    <div class="section">
+        <h2 th:text="#{home.section.i18n}">Language demonstration</h2>
+        <p th:text="#{home.section.i18n.text}">This page is translated.</p>
+    </div>
+
+    <div class="section">
+        <h2 th:text="#{home.switch}">Switch language</h2>
+        <div class="switcher">
+            <a th:href="@{'/?lang=en'}"
+               th:classappend="${locale == 'en'} ? 'current'"
+               th:text="#{language.english}">English</a>
+            <a th:href="@{'/?lang=sw'}"
+               th:classappend="${locale == 'sw'} ? 'current'"
+               th:text="#{language.swahili}">Kiswahili</a>
+        </div>
+    </div>
+
+    <div class="info">
+        <span th:text="#{home.current}">Current locale</span>:
+        <code th:text="${locale}">en</code>
+    </div>
+
+    <footer>
+        <p th:text="#{footer.copyright}">© 2026 PropertyManager</p>
+    </footer>
 </body>
 </html>
