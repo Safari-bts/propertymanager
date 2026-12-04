@@ -5,51 +5,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${title} + ' | PropertyManager'">PropertyManager</title>
     
-    <!-- Inline script to prevent theme flash on reload -->
     <script>
-        const savedTheme = localStorage.getItem('theme') || 'light'; // Default to Stripe Light mode
+        const savedTheme = localStorage.getItem('theme') || 'light';
         document.documentElement.setAttribute('data-theme', savedTheme);
     </script>
 
     <style>
-        /* STRIPE DESIGN TOKENS: Light Mode */
+        /* NATURAL & HUMAN-CENTERED DESIGN TOKENS: Light Mode */
         :root {
-            --bg-base: #f6f9fc;         /* Stripe off-white canvas */
-            --bg-card: #ffffff;         /* Pure white cards */
-            --bg-nav: #ffffff;
-            --text-main: #0a2540;       /* Stripe Deep Navy Ink */
-            --text-muted: #425466;      /* Slate gray */
-            --border-color: #e3e8ee;    /* Very subtle border */
-            --primary: #533afd;         /* Electric Indigo */
-            --primary-hover: #3b26c4;
-            --input-bg: #ffffff;
-            --shadow: 0 2px 5px -1px rgba(50, 50, 93, 0.25), 0 1px 3px -1px rgba(0, 0, 0, 0.3); /* Stripe shadow */
-            --shadow-lg: 0 13px 27px -5px rgba(50, 50, 93, 0.25), 0 8px 16px -8px rgba(0, 0, 0, 0.3);
+            --bg-base: #FAFAF9;         /* Warm stone paper */
+            --bg-card: #FFFFFF;         /* Pure white */
+            --bg-nav: #FFFFFF;
+            --text-main: #292524;       /* Warm charcoal */
+            --text-muted: #78716C;      /* Warm gray */
+            --border-color: #E7E5E4;    /* Soft stone border */
+            --primary: #0F766E;         /* Deep Evergreen/Teal */
+            --primary-hover: #115E59;
+            --input-bg: #FFFFFF;
+            --shadow: 0 2px 5px -1px rgba(28, 25, 23, 0.08), 0 1px 3px -1px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 13px 27px -5px rgba(28, 25, 23, 0.1), 0 8px 16px -8px rgba(0, 0, 0, 0.1);
             --radius-card: 12px;
-            --radius-btn: 9999px;       /* Pill-shaped buttons */
+            --radius-btn: 9999px;       /* Pill buttons */
         }
 
-        /* STRIPE DESIGN TOKENS: Dark Mode (Deep Navy Dashboard) */
+        /* NATURAL DARK MODE */
         [data-theme="dark"] {
-            --bg-base: #0a2540;         /* Deep Navy */
-            --bg-card: #11304b;         /* Slightly lighter navy for cards */
-            --bg-nav: #0a2540;
-            --text-main: #ffffff;
-            --text-muted: #adbdcc;
-            --border-color: #274e6b;
-            --primary: #6c5ce7;         /* Slightly brighter indigo for dark mode */
-            --primary-hover: #5b4bd1;
-            --input-bg: #0f2d49;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
-            --shadow-lg: 0 20px 40px -10px rgba(0, 0, 0, 0.6);
+            --bg-base: #1C1917;         /* Warm dark charcoal */
+            --bg-card: #292524;         /* Lighter warm charcoal */
+            --bg-nav: #1C1917;
+            --text-main: #F5F5F4;
+            --text-muted: #A8A29E;
+            --border-color: #44403C;
+            --primary: #14B8A6;         /* Brighter teal for dark mode readability */
+            --primary-hover: #0D9488;
+            --input-bg: #1C1917;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 20px 40px -10px rgba(0, 0, 0, 0.5);
         }
 
-        /* Stripe Typography Stack (Sohne alternative) */
+        /* Typography */
         * { 
             box-sizing: border-box; 
             margin: 0; 
             padding: 0; 
-            font-family: 'Sohne', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
         }
         
         body {
@@ -64,7 +63,7 @@
 
         a { text-decoration: none; color: inherit; }
 
-        /* Stripe-style pill buttons */
+        /* Natural Pill Buttons */
         .btn-primary {
             display: inline-block;
             padding: 0.75rem 1.5rem;
@@ -75,13 +74,13 @@
             font-size: 0.95rem;
             border: none;
             cursor: pointer;
-            box-shadow: 0 4px 14px 0 rgba(83, 58, 253, 0.39);
+            box-shadow: 0 4px 14px 0 rgba(15, 118, 110, 0.25);
             transition: all 0.2s ease;
         }
         .btn-primary:hover {
             background-color: var(--primary-hover);
             transform: translateY(-1px);
-            box-shadow: 0 6px 20px rgba(83, 58, 253, 0.4);
+            box-shadow: 0 6px 20px rgba(15, 118, 110, 0.3);
         }
         
         .btn-secondary {
@@ -97,10 +96,9 @@
             transition: all 0.2s ease;
         }
         .btn-secondary:hover {
-            background-color: rgba(0,0,0,0.02);
+            background-color: rgba(0,0,0,0.03);
         }
 
-        /* Stripe-style Tabular Numbers for money */
         .tabular-nums {
             font-variant-numeric: tabular-nums;
             letter-spacing: -0.01em;
@@ -109,17 +107,14 @@
 </head>
 <body>
 
-    <!-- Reusable Navbar -->
     <nav th:fragment="navbar" style="background-color: var(--bg-nav); border-bottom: 1px solid var(--border-color); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center;">
         
-        <!-- Logo -->
+        <!-- Logo with Natural Gradient -->
         <a th:href="@{/}" style="display: flex; align-items: center; gap: 0.75rem;">
-            <!-- Stripe gradient mark -->
-            <div style="width: 2rem; height: 2rem; background: linear-gradient(135deg, #533afd, #0570de); border-radius: 50%; box-shadow: 0 0 15px rgba(83, 58, 253, 0.4);"></div>
+            <div style="width: 2rem; height: 2rem; background: linear-gradient(135deg, #0F766E, #10B981); border-radius: 50%; box-shadow: 0 0 15px rgba(15, 118, 110, 0.3);"></div>
             <span style="font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em;">Property Manager</span>
         </a>
 
-        <!-- Center Links -->
         <div style="display: flex; gap: 1.5rem; font-size: 0.95rem; font-weight: 500; color: var(--text-muted);">
             <a th:href="@{/}" th:text="#{nav.home}">Home</a>
             <a sec:authorize="isAuthenticated()" th:href="@{/dashboard}">Dashboard</a>
@@ -127,18 +122,13 @@
             <a sec:authorize="isAuthenticated()" th:href="@{/tenants}">Tenants</a>
         </div>
 
-        <!-- Right Side Actions -->
         <div style="display: flex; align-items: center; gap: 1rem;">
-            
-            <!-- Language Toggle -->
             <a th:href="@{/language}" style="font-size: 0.9rem; font-weight: 500; padding: 0.4rem 0.8rem; border-radius: var(--radius-btn); border: 1px solid var(--border-color);" th:text="#{nav.language}">English</a>
 
-            <!-- Theme Toggle -->
             <button onclick="toggleTheme()" style="background: none; border: 1px solid var(--border-color); color: var(--text-main); padding: 0.4rem 0.6rem; border-radius: var(--radius-btn); cursor: pointer; display: flex; align-items: center; justify-content: center;">
                 <svg id="theme-icon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
             </button>
 
-            <!-- Auth State -->
             <div sec:authorize="!isAuthenticated()" style="display: flex; gap: 1rem; align-items: center;">
                 <a th:href="@{/login}" style="font-size: 0.95rem; font-weight: 500; padding: 0.5rem 1rem; border-radius: var(--radius-btn);" th:text="#{nav.signin}">Sign In</a>
                 <a href="#" class="btn-primary" th:text="#{nav.getstarted}">Get Started</a>
@@ -148,12 +138,11 @@
                 <span style="font-size: 0.9rem; font-weight: 600;" sec:authentication="name">User</span>
                 <form method="post" th:action="@{/logout}" style="margin: 0;">
                     <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                    <button type="submit" style="font-size: 0.9rem; font-weight: 500; background: none; border: none; color: #ef4444; cursor: pointer; padding: 0.5rem;">Logout</button>
+                    <button type="submit" style="font-size: 0.9rem; font-weight: 500; background: none; border: none; color: #EF4444; cursor: pointer; padding: 0.5rem;">Logout</button>
                 </form>
             </div>
         </div>
 
-        <!-- Theme Toggle Logic -->
         <script>
             function toggleTheme() {
                 const html = document.documentElement;
@@ -177,7 +166,6 @@
         </script>
     </nav>
 
-    <!-- Footer -->
     <footer th:fragment="footer" style="margin-top: auto; padding: 2rem; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted);">
         <span th:text="#{footer.copyright}">© 2026 Property Manager.</span>
         <span>Made for landlords across East Africa.</span>

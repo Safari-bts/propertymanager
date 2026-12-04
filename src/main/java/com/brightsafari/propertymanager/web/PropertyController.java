@@ -16,11 +16,11 @@ public class PropertyController {
         this.propertyRepository = propertyRepository;
     }
 
-    // 1. List all properties (Good to have if user clicks "Properties" in navbar)
+    // 1. List all properties
     @GetMapping
     public String listProperties(Model model) {
         model.addAttribute("properties", propertyRepository.findAll());
-        return "dashboard"; // Re-using dashboard as the list view for now
+        return "properties/list";
     }
 
     // 2. Show Form to Add New Property
@@ -43,13 +43,13 @@ public class PropertyController {
     @PostMapping("/save")
     public String saveProperty(@ModelAttribute("property") Property property) {
         propertyRepository.save(property);
-        return "redirect:/dashboard";
+        return "redirect:/properties";
     }
 
     // 5. Delete Property
     @PostMapping("/{id}/delete")
     public String deleteProperty(@PathVariable Long id) {
         propertyRepository.deleteById(id);
-        return "redirect:/dashboard";
+        return "redirect:/properties";
     }
 }

@@ -3,15 +3,14 @@
 <head th:replace="~{layout :: head('Home')}"></head>
 <body>
 
-    <!-- Insert Navbar -->
     <nav th:replace="~{layout :: navbar}"></nav>
 
     <main style="flex: 1;">
         <!-- HERO SECTION -->
         <section style="padding: 5rem 1.5rem; text-align: center; max-width: 900px; margin: 0 auto;">
             
-            <!-- Small Badge -->
-            <span style="display: inline-block; padding: 0.4rem 1rem; background-color: rgba(139, 92, 246, 0.1); color: var(--primary); font-size: 0.85rem; font-weight: 600; border-radius: 2rem; margin-bottom: 1.5rem; border: 1px solid rgba(139, 92, 246, 0.2);">
+            <!-- Small Badge (Natural Sand/Teal) -->
+            <span style="display: inline-block; padding: 0.4rem 1rem; background-color: rgba(15, 118, 110, 0.1); color: var(--primary); font-size: 0.85rem; font-weight: 600; border-radius: 2rem; margin-bottom: 1.5rem; border: 1px solid rgba(15, 118, 110, 0.2);">
                 ✨ Now in Beta · East Africa
             </span>
 
@@ -23,14 +22,9 @@
                 The modern, bilingual platform built for landlords across East Africa.
             </p>
 
-            <!-- Call to Action Buttons -->
             <div style="display: flex; gap: 1rem; justify-content: center; align-items: center;">
-                <a th:href="@{/language}" style="padding: 0.85rem 2rem; border-radius: 2rem; background-color: var(--primary); color: white; font-weight: 600; font-size: 1rem; box-shadow: 0 4px 14px 0 rgba(139, 92, 246, 0.39); transition: transform 0.2s, background 0.2s;" th:text="#{landing.cta.primary}">
-                    Start Free Trial
-                </a>
-                <a th:href="@{/login}" style="padding: 0.85rem 2rem; border-radius: 2rem; background-color: transparent; color: var(--text-main); font-weight: 600; font-size: 1rem; border: 1px solid var(--border-color); transition: background 0.2s;" th:text="#{landing.cta.secondary}">
-                    Sign In to Dashboard
-                </a>
+                <a th:href="@{/language}" class="btn-primary" th:text="#{landing.cta.primary}">Start Free Trial</a>
+                <a th:href="@{/login}" class="btn-secondary" th:text="#{landing.cta.secondary}">Sign In to Dashboard</a>
             </div>
         </section>
 
@@ -38,9 +32,9 @@
         <section style="padding: 4rem 1.5rem; max-width: 1100px; margin: 0 auto;">
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
                 
-                <!-- Feature 1 -->
-                <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 1.5rem; padding: 2rem; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
-                    <div style="width: 3rem; height: 3rem; border-radius: 1rem; background-color: rgba(59, 130, 246, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; font-size: 1.5rem;">
+                <!-- Feature 1 (Teal) -->
+                <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2rem; box-shadow: var(--shadow); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <div style="width: 3rem; height: 3rem; border-radius: 1rem; background-color: rgba(15, 118, 110, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; font-size: 1.5rem;">
                         🌐
                     </div>
                     <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem;" th:text="#{landing.feature.1.title}">Bilingual by Default</h3>
@@ -49,9 +43,9 @@
                     </p>
                 </div>
 
-                <!-- Feature 2 -->
-                <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 1.5rem; padding: 2rem; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
-                    <div style="width: 3rem; height: 3rem; border-radius: 1rem; background-color: rgba(139, 92, 246, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; font-size: 1.5rem;">
+                <!-- Feature 2 (Amber/Sand) -->
+                <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2rem; box-shadow: var(--shadow); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <div style="width: 3rem; height: 3rem; border-radius: 1rem; background-color: rgba(217, 119, 6, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; font-size: 1.5rem;">
                         🛡️
                     </div>
                     <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem;" th:text="#{landing.feature.2.title}">Strict Data Isolation</h3>
@@ -60,8 +54,8 @@
                     </p>
                 </div>
 
-                <!-- Feature 3 -->
-                <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 1.5rem; padding: 2rem; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+                <!-- Feature 3 (Emerald) -->
+                <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2rem; box-shadow: var(--shadow); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
                     <div style="width: 3rem; height: 3rem; border-radius: 1rem; background-color: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; font-size: 1.5rem;">
                         💰
                     </div>
@@ -75,8 +69,6 @@
         </section>
     </main>
 
-    <!-- Insert Footer -->
     <footer th:replace="~{layout :: footer}"></footer>
-
 </body>
 </html>
