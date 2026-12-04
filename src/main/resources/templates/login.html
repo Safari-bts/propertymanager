@@ -17,6 +17,14 @@
             <!-- Login Form -->
             <form method="post" th:action="@{/login}" style="display: flex; flex-direction: column; gap: 1.25rem;">
                 
+                <!-- CSRF Token (Required by Spring Security) -->
+                <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                
+                <!-- Error Message (Shows up if password is wrong) -->
+                <div th:if="${param.error}" style="background-color: rgba(239, 68, 68, 0.1); color: #ef4444; padding: 0.75rem; border-radius: 0.5rem; font-size: 0.9rem; text-align: center; border: 1px solid rgba(239, 68, 68, 0.2);">
+                    Invalid email or password.
+                </div>
+
                 <div>
                     <label style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 0.5rem;" th:text="#{login.email}">Email</label>
                     <input type="email" name="username" required style="width: 100%; padding: 0.75rem 1rem; border-radius: 0.75rem; border: 1px solid var(--border-color); background-color: var(--input-bg); color: var(--text-main); outline: none; transition: border 0.2s;">
