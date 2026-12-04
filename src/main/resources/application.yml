@@ -22,6 +22,7 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
         format_sql: true
+        tenant_identifier_resolver: com.brightsafari.propertymanager.tenant.TenantIdentifierResolver
 
   flyway:
     enabled: true

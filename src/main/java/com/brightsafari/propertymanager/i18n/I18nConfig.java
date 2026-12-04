@@ -1,5 +1,6 @@
 package com.brightsafari.propertymanager.i18n;
 
+import com.brightsafari.propertymanager.tenant.TenantInterceptor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.LocaleResolver;
@@ -17,6 +18,12 @@ public class I18nConfig implements WebMvcConfigurer {
     public static final Locale ENGLISH = Locale.ENGLISH;
     public static final Locale SWAHILI = Locale.forLanguageTag("sw");
     public static final String COOKIE_NAME = "PM_LOCALE";
+
+    private final TenantInterceptor tenantInterceptor;
+
+    public I18nConfig(TenantInterceptor tenantInterceptor) {
+        this.tenantInterceptor = tenantInterceptor;
+    }
 
     @Bean
     public LocaleResolver localeResolver() {
@@ -39,5 +46,6 @@ public class I18nConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(localeChangeInterceptor());
+        registry.addInterceptor(tenantInterceptor); // <-- ADD THIS
     }
 }
