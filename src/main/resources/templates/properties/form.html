@@ -19,6 +19,14 @@
                     <p class="field-error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}">Error</p>
                 </div>
             </div>
+            <p class="hint" th:text="#{props.type.hint}">Apartments are let by the room, commercial properties by the frame, and a house as a whole.</p>
+            <fieldset class="subform" data-show-when="type:HOUSE">
+                <legend th:text="#{house.title}">Whole house</legend>
+                <div class="field-row">
+                    <div th:replace="~{fragments/forms :: field('houseRent', #{f.houseRentTzs}, 'number', 'off')}"></div>
+                    <div th:replace="~{fragments/forms :: field('houseBedrooms', #{f.houseBedrooms}, 'number', 'off')}"></div>
+                </div>
+            </fieldset>
             <div class="form-actions">
                 <a class="btn btn-ghost" th:href="${property} != null ? @{/properties/{id}(id=${property.id})} : @{/properties}" th:text="#{f.cancel}">Cancel</a>
                 <button type="submit" class="btn btn-primary" th:text="#{f.save}">Save</button>

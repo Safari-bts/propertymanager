@@ -11,11 +11,11 @@ Redis · Thymeleaf + plain CSS/JS · Docker Compose · Anthropic Java SDK.
 | Area | What a landlord can do |
 |------|------------------------|
 | Account | Sign up, sign in, choose EN/SW, light/dark theme |
-| Properties & units | Add properties and the units inside them |
+| Properties & spaces | Apartments let by the room, commercial plazas by the frame, whole houses as one |
 | Tenants | Add tenants with contact details |
-| Leases | Assign a tenant to a unit with a monthly rent and start/end date |
+| Leases | Assign a tenant to a room, frame or house: monthly rent, payment cycle (1/3/6/12 months), start/end date |
 | Payments | Record rent payments (amount, date, M-Pesa / bank reference) |
-| Arrears | See, per lease, what is owed this month and what is overdue |
+| Arrears | Per lease: paid-through date, credit, overdue amount, and renewals due within 30 days |
 | **Maintenance** | Log a tenant's issue per unit (e.g. leaking pipe), set priority, track it Open → In progress → Resolved |
 | Dashboard | Occupancy, rent expected vs. collected, overdue list, open maintenance issues |
 | **AI reminders** | Claude drafts a polite reminder in the tenant's language from the real balance (and, where relevant, an update on their open maintenance issue); landlord edits, then copies/sends |
@@ -26,9 +26,9 @@ Each landlord sees only their own data (row-level isolation, tested).
 
 | Day | Date | Deliverable |
 |-----|------|-------------|
-| 1 | Sat 5 Dec | Clean skeleton, config, original design system, layout, i18n, landing + language pages, fresh schema |
-| 2 | Sun 6 Dec | Sign-up/sign-in, landlord isolation, Properties + Units + Tenants CRUD |
-| 3 | Mon 7 Dec | Leases, Payments, arrears calculation, maintenance requests, live dashboard |
+| 1 | Sat 5 Dec ✅ | Clean skeleton, config, original design system, layout, i18n, landing + language pages, fresh schema |
+| 2 | Sat 5 Dec ✅ | Sign-up/sign-in, landlord isolation, Properties + Units + Tenants CRUD |
+| 3 | Sun 6 Dec ✅ | Tanzanian property shapes (rooms / frames / whole house), leases with advance-payment cycles, payments, arrears, maintenance, live dashboard, phone layout |
 | 4 | Tue 8 Dec | Claude reminder drafting (balance + maintenance updates), reminder history, tests (isolation, arrears, maintenance, controllers) |
 | 5 | Wed 9 Dec | Polish, invented demo data, Dockerfile, README, screenshots / short recording |
 | — | Thu 10 Dec | Draft survey answers in a doc, check links in a private window, **submit** |

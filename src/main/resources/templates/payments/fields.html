@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Payment fields, bound to the surrounding th:object (a PaymentForm) -->
+<th:block th:fragment="fields">
+    <div class="field-row">
+        <div th:replace="~{fragments/forms :: field('amount', #{pay.f.amountTzs}, 'number', 'off')}"></div>
+        <div th:replace="~{fragments/forms :: field('paidOn', #{pay.f.date}, 'date', 'off')}"></div>
+    </div>
+    <div class="field">
+        <label for="method" th:text="#{pay.f.method}">Method</label>
+        <select th:field="*{method}">
+            <option th:each="m : ${methods}" th:value="${m}" th:text="#{'pay.method.' + ${m}}">M-Pesa</option>
+        </select>
+    </div>
+    <div th:replace="~{fragments/forms :: field('reference', #{pay.f.reference}, 'text', 'off')}"></div>
+</th:block>
+</body>
+</html>

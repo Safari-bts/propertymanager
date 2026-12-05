@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(#{maint.title}, 'maintenance', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(#{maint.title}, #{maint.sub}, ~{::.page-actions})}">
+        <div class="topbar-actions page-actions">
+            <a class="btn btn-primary" th:href="@{/maintenance/new}" th:text="'+ ' + #{maint.add}">+ Log issue</a>
+        </div>
+    </header>
+    <div class="app-content">
+        <nav class="filter-tabs" th:aria-label="#{maint.filter}">
+            <a th:href="@{/maintenance}" th:attr="aria-current=${filter == null} ? 'page' : null" th:text="#{maint.filter.all}">All</a>
+            <a th:each="s : ${statuses}" th:href="@{/maintenance(status=${s})}"
+               th:attr="aria-current=${filter == s} ? 'page' : null" th:text="#{'maint.status.' + ${s}}">Open</a>
+        </nav>
+
+        <div class="empty card" th:if="${#lists.isEmpty(requests)}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>
+            <h2 th:text="${filter} ? #{maint.noneInFilter} : #{maint.empty.title}">No issues logged</h2>
+            <p th:unless="${filter}" th:text="#{maint.empty.text}">When a tenant reports a problem, log it here.</p>
+            <a th:unless="${filter}" class="btn btn-primary" th:href="@{/maintenance/new}" th:text="#{maint.add}">Log issue</a>
+        </div>
+
+        <article class="card table-card" th:unless="${#lists.isEmpty(requests)}">
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr>
+                        <th th:text="#{maint.f.title}">Issue</th>
+                        <th th:text="#{lease.col.space}">Space</th>
+                        <th th:text="#{maint.f.priority}">Priority</th>
+                        <th th:text="#{dash.col.status}">Status</th>
+                        <th th:text="#{maint.f.reportedOn}">Reported</th>
+                        <th class="num" th:text="#{maint.f.cost}">Cost</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="m : ${requests}">
+                        <td><a class="row-link" th:href="@{/maintenance/{id}/edit(id=${m.id})}" th:title="#{maint.update}"><strong th:text="${m.title}">Sink leaking</strong></a>
+                            <small class="muted cell-sub" th:text="#{'maint.cat.' + ${m.category}} + (${m.tenant} != null ? ' · ' + ${m.tenant.fullName} : '')">Plumbing</small></td>
+                        <td th:text="${m.unit.displayName}">Mbezi · A1</td>
+                        <td><span class="badge" th:classappend="${m.priority.name() == 'URGENT'} ? 'badge-danger' : (${m.priority.name() == 'HIGH'} ? 'badge-warning' : 'badge-neutral')"
+                                  th:text="#{'maint.priority.' + ${m.priority}}">High</span></td>
+                        <td><span class="badge" th:classappend="${m.status.name() == 'RESOLVED'} ? 'badge-success' : (${m.status.name() == 'IN_PROGRESS'} ? 'badge-warning' : 'badge-neutral')"
+                                  th:text="#{'maint.status.' + ${m.status}}">Open</span></td>
+                        <td th:text="${@fmt.date(m.reportedOn)}">1 Dec</td>
+                        <td class="num" th:text="${m.cost} != null ? ${@fmt.money(m.cost)} : '—'">—</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    </div>
+</main>
+</body>
+</html>

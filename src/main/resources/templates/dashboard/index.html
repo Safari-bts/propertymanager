@@ -12,17 +12,17 @@
             <button type="button" class="btn btn-ghost btn-icon menu-toggle" data-sidebar-toggle
                     aria-controls="sidebar" th:aria-label="#{app.menu}">☰</button>
             <div class="topbar-title">
-                <h1 th:text="#{dash.title}">Overview</h1>
+                <h1 th:text="${d.live} ? #{home.greeting(${me.firstName()})} : #{dash.title}">Overview</h1>
                 <p th:text="#{dash.subtitle(${d.periodLabel})}">December 2026 · All properties</p>
             </div>
             <div class="topbar-actions">
-                <div class="segmented" role="group" th:aria-label="#{dash.period}">
+                <div class="segmented" role="group" th:aria-label="#{dash.period}" th:unless="${d.live}">
                     <button type="button" aria-pressed="true" th:text="#{dash.period.month}">Month</button>
                     <button type="button" aria-pressed="false" th:text="#{dash.period.quarter}">Quarter</button>
                     <button type="button" aria-pressed="false" th:text="#{dash.period.year}">Year</button>
                 </div>
-                <a class="btn btn-primary" href="#" th:text="#{dash.recordPayment}">+ Record payment</a>
-                <span class="avatar" aria-hidden="true">AM</span>
+                <a class="btn btn-primary" th:href="${d.live} ? @{/payments/new} : '#'" th:text="#{dash.recordPayment}">+ Record payment</a>
+                <span class="avatar" aria-hidden="true" th:text="${me != null} ? ${me.initials()} : 'AM'">AM</span>
             </div>
         </header>
 
@@ -30,6 +30,12 @@
             <div class="demo-banner" th:if="${demo}">
                 <strong th:text="#{dash.demo.title}">Design preview</strong>
                 <span th:text="#{dash.demo.text}">Sample data.</span>
+            </div>
+
+            <div class="demo-banner" th:if="${d.live and !d.hasLeases}">
+                <strong th:text="#{dash.noLeases.title}">Add your first lease</strong>
+                <span th:text="#{dash.noLeases.text}">Rent analytics fill in as soon as a tenant is connected to a space.</span>
+                <a class="btn btn-primary" th:href="@{/leases/new}" th:text="#{leases.add}">New lease</a>
             </div>
 
             <!-- KPI row: hero figure + four stat tiles -->
@@ -44,7 +50,7 @@
                     </div>
                     <div class="kpi-foot">
                         <span><strong th:text="${d.hero.ratePct} + '%'">75%</strong> <span th:text="#{dash.hero.rate}">collection rate</span></span>
-                        <span class="delta" th:classappend="${d.hero.rateDeltaGood} ? 'good' : 'bad'">
+                        <span class="delta" th:if="${d.hero.rateDelta}" th:classappend="${d.hero.rateDeltaGood} ? 'good' : 'bad'">
                             <span aria-hidden="true">▲</span> <span th:text="${d.hero.rateDelta}">+6 pts</span>
                         </span>
                     </div>
@@ -54,12 +60,13 @@
                     <p class="kpi-label" th:text="#{${t.labelKey}}">Label</p>
                     <div class="stat-row">
                         <p class="stat-big" th:text="${t.value}">1.46M</p>
-                        <svg class="spark" viewBox="0 0 96 28" width="96" height="28" aria-hidden="true">
+                        <svg class="spark" viewBox="0 0 96 28" width="96" height="28" aria-hidden="true" th:if="${t.spark}">
                             <polyline th:attr="points=${t.spark.points}"/>
                             <circle r="4" th:attr="cx=${t.spark.lastX},cy=${t.spark.lastY}"/>
                         </svg>
                     </div>
-                    <p class="delta" th:classappend="${t.good} ? 'good' : 'bad'">
+                    <p class="kpi-sub" th:unless="${t.delta}" th:text="${#messages.msgWithParams(t.deltaContextKey, t.contextArgs)}">3 tenants</p>
+                    <p class="delta" th:if="${t.delta}" th:classappend="${t.good} ? 'good' : 'bad'">
                         <span aria-hidden="true" th:text="${t.up} ? '▲' : '▼'">▲</span>
                         <span th:text="${t.delta}">+12%</span>
                         <span class="muted" th:text="#{${t.deltaContextKey}}">vs last month</span>
@@ -91,8 +98,7 @@
                         <g th:each="c : ${d.collections.columns}" class="col" tabindex="0"
                            th:attr="data-tip-title=${c.month} + (${c.current} ? ' · ' + #{dash.chart.soFar} : ''),
                                     data-tip-a=#{dash.chart.collected} + '|' + ${c.collected},
-                                    data-tip-b=#{dash.chart.expected} + '|' + ${c.expected},
-                                    data-tip-c=#{dash.hero.rate} + '|' + ${c.ratePct} + '%'">
+                                    data-tip-b=#{dash.chart.expected} + '|' + ${c.expected}">
                             <rect class="hit" th:attr="x=${c.slotX},width=${c.slotW},y=0,height=${d.collections.baselineY}"/>
                             <path class="bar" th:classappend="${c.current} ? 'current'"
                                   th:attr="d='M' + ${c.barX} + ',' + ${d.collections.baselineY}
@@ -110,13 +116,11 @@
                                 <th th:text="#{dash.col.month}">Month</th>
                                 <th class="num" th:text="#{dash.chart.collected}">Collected</th>
                                 <th class="num" th:text="#{dash.chart.expected}">Expected</th>
-                                <th class="num" th:text="#{dash.hero.rate}">Rate</th>
                             </tr></thead>
                             <tbody><tr th:each="c : ${d.collections.columns}">
                                 <td th:text="${c.month}">Dec</td>
                                 <td class="num" th:text="${c.collected}">–</td>
                                 <td class="num" th:text="${c.expected}">–</td>
-                                <td class="num" th:text="${c.ratePct} + '%'">–</td>
                             </tr></tbody>
                         </table>
                     </details>
@@ -150,32 +154,33 @@
                             <h2 th:text="#{dash.overdue.title}">Needs attention</h2>
                             <p th:text="#{dash.overdue.sub}">Tenants with an unpaid balance, most overdue first</p>
                         </div>
-                        <a class="btn btn-secondary" href="#" th:text="#{dash.viewAll}">View all</a>
+                        <a class="btn btn-secondary" th:href="${d.live} ? @{/leases} : '#'" th:text="#{dash.viewAll}">View all</a>
                     </header>
                     <div class="table-wrap">
                         <table class="table">
                             <thead><tr>
                                 <th th:text="#{dash.col.tenant}">Tenant</th>
-                                <th th:text="#{dash.col.unit}">Unit</th>
                                 <th class="num" th:text="#{dash.col.owed}">Owed</th>
                                 <th class="num" th:text="#{dash.col.late}">Days late</th>
                                 <th th:text="#{dash.col.status}">Status</th>
                                 <th><span class="sr-only" th:text="#{dash.col.action}">Action</span></th>
                             </tr></thead>
                             <tbody>
+                            <tr th:if="${#lists.isEmpty(d.overdue)}"><td colspan="5" class="muted" th:text="#{dash.allClear}">Everyone is paid up.</td></tr>
                             <tr th:each="r : ${d.overdue}">
                                 <td>
                                     <div class="person">
                                         <span class="avatar sm" th:text="${r.initials}">JK</span>
-                                        <strong th:text="${r.tenant}">Name</strong>
+                                        <span class="person-text"><strong th:text="${r.tenant}">Name</strong>
+                                            <small class="muted" th:text="(${r.unit} != null ? ${r.unit} + ' · ' : '') + ${r.property}">B3 · Sinza</small></span>
                                     </div>
                                 </td>
-                                <td><span th:text="${r.unit}">B3</span> <small class="muted" th:text="'· ' + ${r.property}">Sinza</small></td>
                                 <td class="num" th:text="${r.owed}">TZS</td>
-                                <td class="num" th:text="${r.daysLate}">38</td>
+                                <td class="num" th:text="${r.statusKey == 'status.dueSoon'} ? #{dash.dueIn(${r.dueIn})} : #{dash.daysLate(${r.daysLate})}">38 days</td>
                                 <td><span class="badge" th:classappend="'badge-' + ${r.badge}" th:text="#{${r.statusKey}}">Overdue</span></td>
                                 <td class="row-action">
-                                    <button type="button" class="btn btn-ai">
+                                    <a th:if="${r.leaseId}" class="btn btn-ghost" th:href="@{/leases/{id}(id=${r.leaseId})}" th:text="#{f.open}">Open</a>
+                                    <button th:unless="${r.leaseId}" type="button" class="btn btn-ai">
                                         <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
                                         <span th:text="#{dash.draftReminder}">Draft reminder</span>
                                     </button>
@@ -188,7 +193,7 @@
 
                 <div class="stack">
                     <article class="card">
-                        <header class="card-head"><h2 th:text="#{dash.occ.title}">Occupancy by property</h2></header>
+                        <header class="card-head"><div><h2 th:text="#{dash.occ.title}">Occupancy by property</h2><p th:text="#{dash.occ.sub}">Spaces let / total</p></div></header>
                         <ul class="bars">
                             <li th:each="b : ${d.occupancy}">
                                 <div class="bar-meta">
@@ -200,11 +205,12 @@
                         </ul>
                     </article>
                     <article class="card">
-                        <header class="card-head"><h2 th:text="#{dash.methods.title}">How tenants pay</h2></header>
+                        <header class="card-head"><div><h2 th:text="#{dash.methods.title}">How tenants pay</h2><p th:text="#{dash.methods.sub}">Last 90 days</p></div></header>
+                        <p class="muted" th:if="${#lists.isEmpty(d.methods)}" th:text="#{dash.methods.none}">No payments in the last 90 days.</p>
                         <ul class="bars">
                             <li th:each="b : ${d.methods}">
                                 <div class="bar-meta">
-                                    <span th:text="${b.label}">M-Pesa</span>
+                                    <span th:text="${#strings.startsWith(b.label, 'pay.method.')} ? #{${b.label}} : ${b.label}">M-Pesa</span>
                                     <span class="num" th:text="${b.detail}">60%</span>
                                 </div>
                                 <div class="bar-track"><span class="bar-fill" th:attr="data-pct=${b.pct}"></span></div>
@@ -218,11 +224,12 @@
             <!-- Activity -->
             <section class="card">
                 <header class="card-head"><h2 th:text="#{dash.activity.title}">Recent activity</h2></header>
+                <p class="muted" th:if="${#lists.isEmpty(d.activity)}" th:text="#{dash.activity.none}">Nothing yet.</p>
                 <ol class="activity">
                     <li th:each="a : ${d.activity}" th:class="'act act-' + ${a.kind}">
                         <span class="act-dot" aria-hidden="true"></span>
                         <span class="act-text" th:text="${#messages.msgWithParams(a.textKey, a.args)}">Text</span>
-                        <time class="muted" th:text="#{${a.when}}">2h ago</time>
+                        <time class="muted" th:text="${#messages.msgWithParams(a.whenKey, a.whenArgs)}">2h ago</time>
                     </li>
                 </ol>
             </section>

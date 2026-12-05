@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(#{pay.title}, 'payments', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(#{pay.title}, #{pay.thisMonth(${thisMonth})}, ~{::.page-actions})}">
+        <div class="topbar-actions page-actions">
+            <a class="btn btn-primary" th:href="@{/payments/new}" th:text="'+ ' + #{pay.record}">+ Record payment</a>
+        </div>
+    </header>
+    <div class="app-content">
+        <div class="empty card" th:if="${#lists.isEmpty(payments)}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+            <h2 th:text="#{pay.empty.title}">No payments yet</h2>
+            <p th:text="#{pay.empty.text}">Record M-Pesa, bank and cash payments with their reference codes.</p>
+            <a class="btn btn-primary" th:href="@{/payments/new}" th:text="#{pay.record}">Record payment</a>
+        </div>
+
+        <article class="card table-card" th:unless="${#lists.isEmpty(payments)}">
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr>
+                        <th th:text="#{pay.f.date}">Date</th>
+                        <th th:text="#{dash.col.tenant}">Tenant</th>
+                        <th th:text="#{lease.col.space}">Space</th>
+                        <th class="num" th:text="#{pay.f.amount}">Amount</th>
+                        <th th:text="#{pay.f.method}">Method</th>
+                        <th th:text="#{pay.f.referenceShort}">Reference</th>
+                        <th><span class="sr-only" th:text="#{dash.col.action}">Action</span></th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${payments}">
+                        <td th:text="${@fmt.date(p.paidOn)}">1 Dec</td>
+                        <td><strong th:text="${p.lease.tenant.fullName}">Name</strong></td>
+                        <td th:text="${p.lease.unit.displayName}">Mbezi · A1</td>
+                        <td class="num money" th:text="${@fmt.money(p.amount)}">TZS</td>
+                        <td th:text="#{'pay.method.' + ${p.method}}">M-Pesa</td>
+                        <td><code th:text="${p.reference} ?: '—'">QK12</code></td>
+                        <td class="row-action"><a class="btn btn-ghost" th:href="@{/leases/{id}(id=${p.lease.id})}" th:text="#{pay.openLease}">Lease</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    </div>
+</main>
+</body>
+</html>

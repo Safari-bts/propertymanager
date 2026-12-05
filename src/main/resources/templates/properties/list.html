@@ -19,11 +19,11 @@
             <a class="card prop-card link-card" th:each="p : ${properties}" th:href="@{/properties/{id}(id=${p.id})}">
                 <div class="prop-card-head">
                     <span class="prop-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg></span>
-                    <span class="badge badge-neutral" th:text="#{'type.' + ${p.type}}">Apartment</span>
+                    <span class="badge badge-neutral" th:text="#{'typeShort.' + ${p.type}}">Apartment</span>
                 </div>
                 <h2 th:text="${p.name}">Name</h2>
                 <p class="muted" th:text="${p.address} + (${p.city} != null ? ', ' + ${p.city} : '')">Address</p>
-                <p class="prop-meta" th:text="#{props.unitsOf(${p.units})}">0 units</p>
+                <p class="prop-meta" th:text="${p.type.whole} ? #{house.title} : #{'spaces.count.' + ${p.type.name()}(${p.units})}">0 rooms</p>
             </a>
         </div>
     </div>

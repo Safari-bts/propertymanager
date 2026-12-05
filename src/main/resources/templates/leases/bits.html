@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Status badge for a lease: never colour alone, always a word. s = RentStanding, active = lease is active -->
+<span th:fragment="badge(s, active)" class="badge"
+      th:classappend="${!active} ? 'badge-neutral' : (${s.status.name() == 'OVERDUE'} ? 'badge-danger' : (${s.status.name() == 'DUE_SOON'} ? 'badge-warning' : (${s.status.name() == 'PAID'} ? 'badge-success' : 'badge-neutral')))"
+      th:text="${!active} ? #{lease.status.ENDED} : (${s.status.name() == 'DUE_SOON'} ? #{lease.status.DUE_SOON(${s.daysLeft})} : #{'lease.status.' + ${s.status}})">Paid ahead</span>
+
+<!-- What the tenant owes / pays next, in one short line -->
+<span th:fragment="owing(s, active)" th:with="st=${s.status.name()}">
+    <th:block th:if="${active and st == 'OVERDUE'}"><strong class="money text-danger" th:text="${@fmt.money(s.owed)}">TZS</strong>
+        <small class="muted cell-sub" th:text="#{lease.daysLate(${s.daysLate})}">12 days late</small></th:block>
+    <th:block th:if="${active and st == 'DUE_SOON'}"><strong class="money" th:text="${@fmt.money(s.nextAmount)}">TZS</strong>
+        <small class="muted cell-sub" th:text="#{lease.dueOn(${@fmt.date(s.paidUntil)})}">due 1 Jan</small></th:block>
+    <span th:if="${!active or (st != 'OVERDUE' and st != 'DUE_SOON')}" class="muted">—</span>
+</span>
+</body>
+</html>

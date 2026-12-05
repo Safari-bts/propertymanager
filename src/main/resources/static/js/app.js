@@ -19,3 +19,18 @@ document.addEventListener("DOMContentLoaded", function () {
     setTimeout(function () { t.remove(); }, 4600);
   });
 });
+
+// Show a field only when another control in the same form has a given value:
+// <div data-show-when="type:HOUSE"> is visible only while the form's "type" control is HOUSE.
+// If the form has no such control, the field stays visible (the server decides what applies).
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("[data-show-when]").forEach(function (el) {
+    var rule = el.getAttribute("data-show-when").split(":");
+    var form = el.closest("form");
+    var control = form && form.elements.namedItem(rule[0]);
+    if (!control) return;
+    function sync() { el.hidden = control.value !== rule[1]; }
+    control.addEventListener("change", sync);
+    sync();
+  });
+});

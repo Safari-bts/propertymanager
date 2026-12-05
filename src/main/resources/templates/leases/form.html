@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(#{leases.add}, 'leases', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(#{leases.add}, #{leases.form.sub}, ~{})}"></header>
+    <div class="app-content narrow">
+        <div class="card empty" th:if="${#lists.isEmpty(spaces) or #lists.isEmpty(tenants)}">
+            <h2 th:text="#{leases.notReady.title}">Almost there</h2>
+            <p th:if="${#lists.isEmpty(spaces)}" th:text="#{leases.notReady.spaces}">Every space is already let. Add a room, frame or house first.</p>
+            <p th:if="${#lists.isEmpty(tenants)}" th:text="#{leases.notReady.tenants}">Add the tenant first.</p>
+            <div class="form-actions">
+                <a th:if="${#lists.isEmpty(spaces)}" class="btn btn-secondary" th:href="@{/properties}" th:text="#{home.openProperties}">Open properties</a>
+                <a th:if="${#lists.isEmpty(tenants)}" class="btn btn-primary" th:href="@{/tenants/new}" th:text="#{tenants.add}">Add tenant</a>
+            </div>
+        </div>
+
+        <form class="card form" method="post" th:action="@{/leases}" th:object="${form}" novalidate
+              th:unless="${#lists.isEmpty(spaces) or #lists.isEmpty(tenants)}">
+            <div class="field" th:classappend="${#fields.hasErrors('unitId')} ? 'has-error'">
+                <label for="unitId" th:text="#{lease.f.space}">Room, frame or house</label>
+                <select th:field="*{unitId}">
+                    <option value="" th:text="#{f.choose}">Choose…</option>
+                    <option th:each="u : ${spaces}" th:value="${u.id}"
+                            th:text="${u.displayName} + (${u.defaultRent} != null ? ' — ' + ${@fmt.money(u.defaultRent)} : '')">Mbezi · A1</option>
+                </select>
+                <p class="field-error" th:if="${#fields.hasErrors('unitId')}" th:errors="*{unitId}">Error</p>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('tenantId')} ? 'has-error'">
+                <label for="tenantId" th:text="#{dash.col.tenant}">Tenant</label>
+                <select th:field="*{tenantId}">
+                    <option value="" th:text="#{f.choose}">Choose…</option>
+                    <option th:each="t : ${tenants}" th:value="${t.id}" th:text="${t.fullName} + ' · ' + ${t.phone}">Name</option>
+                </select>
+                <p class="field-error" th:if="${#fields.hasErrors('tenantId')}" th:errors="*{tenantId}">Error</p>
+            </div>
+            <div class="field-row">
+                <div th:replace="~{fragments/forms :: field('startDate', #{lease.f.start}, 'date', 'off')}"></div>
+                <div th:replace="~{fragments/forms :: field('endDate', #{lease.f.end}, 'date', 'off')}"></div>
+            </div>
+            <p class="field-error" th:if="${#fields.hasErrors('endAfterStart')}" th:errors="*{endAfterStart}">Error</p>
+            <div class="field-row">
+                <div class="field" th:classappend="${#fields.hasErrors('monthlyRent')} ? 'has-error'">
+                    <label for="monthlyRent" th:text="#{lease.f.rent}">Rent per month (TZS)</label>
+                    <input type="number" inputmode="decimal" th:field="*{monthlyRent}" th:placeholder="#{lease.f.rentPlaceholder}">
+                    <p class="field-error" th:if="${#fields.hasErrors('monthlyRent')}" th:errors="*{monthlyRent}">Error</p>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('cycleValid')} ? 'has-error'">
+                    <label for="cycleMonths" th:text="#{lease.f.cycle}">Pays every</label>
+                    <select th:field="*{cycleMonths}">
+                        <option th:each="m : ${ {1, 3, 6, 12} }" th:value="${m}" th:text="#{lease.cycle(${m})}">6 months</option>
+                    </select>
+                    <p class="field-error" th:if="${#fields.hasErrors('cycleValid')}" th:errors="*{cycleValid}">Error</p>
+                </div>
+            </div>
+            <div th:replace="~{fragments/forms :: field('deposit', #{lease.f.deposit}, 'number', 'off')}"></div>
+
+            <fieldset class="subform">
+                <legend th:text="#{lease.f.upfront}">Paid upfront (optional)</legend>
+                <p class="hint" th:text="#{lease.f.upfront.hint}">If the tenant paid when moving in, record it here.</p>
+                <div class="field-row">
+                    <div th:replace="~{fragments/forms :: field('upfrontAmount', #{pay.f.amount}, 'number', 'off')}"></div>
+                    <div class="field">
+                        <label for="upfrontMethod" th:text="#{pay.f.method}">Method</label>
+                        <select th:field="*{upfrontMethod}">
+                            <option th:each="m : ${methods}" th:value="${m}" th:text="#{'pay.method.' + ${m}}">M-Pesa</option>
+                        </select>
+                    </div>
+                </div>
+                <div th:replace="~{fragments/forms :: field('upfrontReference', #{pay.f.reference}, 'text', 'off')}"></div>
+            </fieldset>
+
+            <div class="form-actions">
+                <a class="btn btn-ghost" th:href="@{/leases}" th:text="#{f.cancel}">Cancel</a>
+                <button type="submit" class="btn btn-primary" th:text="#{leases.create}">Create lease</button>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

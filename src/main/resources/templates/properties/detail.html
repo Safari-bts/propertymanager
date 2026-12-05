@@ -1,40 +1,72 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(${property.name}, 'properties', ~{::main})}">
 <body>
-<main>
+<main th:with="ptype=${property.type}, t=${property.type.name()}">
     <header th:replace="~{fragments/app :: topbar(${property.name}, ${property.address} + (${property.city} != null ? ', ' + ${property.city} : ''), ~{::.page-actions})}">
         <div class="topbar-actions page-actions">
-            <span class="badge badge-neutral" th:text="#{'type.' + ${property.type}}">Apartment</span>
+            <span class="badge badge-neutral" th:text="#{'typeShort.' + ${property.type}}">Apartments</span>
             <a class="btn btn-secondary" th:href="@{/properties/{id}/edit(id=${property.id})}" th:text="#{f.edit}">Edit</a>
         </div>
     </header>
     <div class="app-content">
         <a class="back-link" th:href="@{/properties}" th:text="'← ' + #{props.title}">← Properties</a>
 
-        <section class="grid-2-1">
+        <!-- A whole house is rented as one: no rooms or frames, just its rent and who lives there. -->
+        <section class="grid-2-1" th:if="${ptype.whole}">
+            <article class="card" th:with="row=${#lists.isEmpty(spaces)} ? null : ${spaces[0]}">
+                <header class="card-head"><div>
+                    <h2 th:text="#{house.title}">Whole house</h2>
+                    <p th:text="#{house.sub}">Rented as one to a single tenant.</p>
+                </div></header>
+                <dl class="facts" th:if="${row}">
+                    <div><dt th:text="#{f.houseRent}">Monthly rent</dt>
+                        <dd class="money" th:text="${@fmt.money(row.unit.defaultRent)}">TZS</dd></div>
+                    <div><dt th:text="#{f.houseBedrooms}">Bedrooms</dt><dd th:text="${row.unit.bedrooms} ?: '—'">3</dd></div>
+                    <div><dt th:text="#{dash.col.tenant}">Tenant</dt>
+                        <dd>
+                            <a th:if="${row.lease}" th:href="@{/leases/{id}(id=${row.lease.id})}" th:text="${row.lease.tenant.fullName}">Name</a>
+                            <span th:unless="${row.lease}" class="badge badge-neutral" th:text="#{space.vacant}">Vacant</span>
+                        </dd></div>
+                </dl>
+                <div class="card-actions" th:if="${row != null and row.lease == null}">
+                    <a class="btn btn-primary" th:href="@{/leases/new(unitId=${row.unit.id})}" th:text="#{space.let}">Let it</a>
+                </div>
+            </article>
+        </section>
+
+        <section class="grid-2-1" th:unless="${ptype.whole}">
             <article class="card table-card">
                 <header class="card-head"><div>
-                    <h2 th:text="#{units.title}">Units</h2>
-                    <p th:text="#{units.count(${#lists.size(units)})}">0 units</p>
+                    <h2 th:text="#{'spaces.title.' + ${t}}">Rooms</h2>
+                    <p th:text="#{'spaces.count.' + ${t}(${#lists.size(spaces)})}">0 rooms</p>
                 </div></header>
-                <p class="muted" th:if="${#lists.isEmpty(units)}" th:text="#{units.empty}">No units yet.</p>
-                <div class="table-wrap" th:unless="${#lists.isEmpty(units)}">
+                <p class="muted" th:if="${#lists.isEmpty(spaces)}" th:text="#{'spaces.empty.' + ${t}}">None yet.</p>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(spaces)}">
                     <table class="table">
                         <thead><tr>
-                            <th th:text="#{f.unitLabel}">Unit</th>
-                            <th class="num" th:text="#{f.bedrooms}">Bedrooms</th>
+                            <th th:text="#{'f.spaceLabel.' + ${t}}">Room</th>
                             <th class="num" th:text="#{f.defaultRent}">Usual rent</th>
+                            <th th:text="#{dash.col.tenant}">Tenant</th>
                             <th><span class="sr-only" th:text="#{dash.col.action}">Action</span></th>
                         </tr></thead>
                         <tbody>
-                        <tr th:each="u : ${units}">
-                            <td><strong th:text="${u.label}">A1</strong></td>
-                            <td class="num" th:text="${u.bedrooms} ?: '—'">2</td>
-                            <td class="num" th:text="${u.defaultRent} != null ? 'TZS ' + ${#numbers.formatDecimal(u.defaultRent, 1, 'COMMA', 0, 'POINT')} : '—'">TZS</td>
+                        <tr th:each="row : ${spaces}" th:with="u=${row.unit}">
+                            <td><strong th:text="${u.label}">A1</strong>
+                                <small class="muted cell-sub">
+                                    <th:block th:if="${t == 'MIXED'}" th:text="#{'space.' + ${u.kind}} + ' · '">Room · </th:block>
+                                    <th:block th:if="${u.kind.name() == 'ROOM'}" th:text="${u.roomType} != null ? #{'room.' + ${u.roomType}} : ''">Single room</th:block>
+                                    <th:block th:if="${u.kind.name() == 'FRAME'}" th:text="${u.sizeSqm} != null ? ${@fmt.number(u.sizeSqm)} + ' m²' : ''">20 m²</th:block>
+                                </small></td>
+                            <td class="num" th:text="${@fmt.money(u.defaultRent)}">TZS</td>
+                            <td>
+                                <a th:if="${row.lease}" th:href="@{/leases/{id}(id=${row.lease.id})}" th:text="${row.lease.tenant.fullName}">Name</a>
+                                <a th:unless="${row.lease}" class="badge badge-neutral badge-link" th:href="@{/leases/new(unitId=${u.id})}"
+                                   th:title="#{space.let}" th:text="#{space.vacant}">Vacant</a>
+                            </td>
                             <td class="row-action">
                                 <a class="btn btn-ghost" th:href="@{/properties/{id}/units/{u}/edit(id=${property.id},u=${u.id})}" th:text="#{f.edit}">Edit</a>
                                 <form method="post" class="inline" th:action="@{/properties/{id}/units/{u}/delete(id=${property.id},u=${u.id})}"
-                                      th:attr="data-confirm=#{units.delete.confirm(${u.label})}">
+                                      th:attr="data-confirm=#{space.delete.confirm(${u.label})}">
                                     <button type="submit" class="btn btn-ghost text-danger" th:text="#{f.delete}">Delete</button>
                                 </form>
                             </td>
@@ -44,18 +76,14 @@
                 </div>
             </article>
 
-            <form class="card form" method="post" th:object="${unitForm}" novalidate
+            <form class="card form form-narrow" method="post" th:object="${unitForm}" novalidate
                   th:action="@{/properties/{id}/units(id=${property.id})}">
                 <header class="card-head"><div>
-                    <h2 th:text="#{units.add}">Add a unit</h2>
-                    <p th:text="#{units.add.sub}">e.g. A1, Shop 3</p>
+                    <h2 th:text="#{'spaces.add.' + ${t}}">Add room</h2>
+                    <p th:text="#{'spaces.add.sub.' + ${t}}">e.g. A1</p>
                 </div></header>
-                <div th:replace="~{fragments/forms :: field('label', #{f.unitLabel}, 'text', 'off')}"></div>
-                <div class="field-row">
-                    <div th:replace="~{fragments/forms :: field('bedrooms', #{f.bedrooms}, 'number', 'off')}"></div>
-                    <div th:replace="~{fragments/forms :: field('defaultRent', #{f.defaultRentTzs}, 'number', 'off')}"></div>
-                </div>
-                <button type="submit" class="btn btn-primary btn-block" th:text="#{units.add}">Add unit</button>
+                <div th:replace="~{properties/unit-fields :: fields(${t})}"></div>
+                <button type="submit" class="btn btn-primary btn-block" th:text="#{'spaces.add.' + ${t}}">Add</button>
             </form>
         </section>
     </div>

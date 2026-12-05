@@ -14,6 +14,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.brightsafari.propertymanager.domain.Property;
 import com.brightsafari.propertymanager.domain.PropertyType;
+import com.brightsafari.propertymanager.domain.RoomType;
 import com.brightsafari.propertymanager.service.PropertyService;
 import com.brightsafari.propertymanager.web.form.PropertyForm;
 import com.brightsafari.propertymanager.web.form.UnitForm;
@@ -32,6 +33,11 @@ public class PropertyController {
     @ModelAttribute("types")
     public PropertyType[] types() {
         return PropertyType.values();
+    }
+
+    @ModelAttribute("roomTypes")
+    public RoomType[] roomTypes() {
+        return RoomType.values();
     }
 
     @GetMapping
@@ -58,10 +64,20 @@ public class PropertyController {
 
     @GetMapping("/{id}")
     public String detail(@PathVariable Long id, Model model) {
-        model.addAttribute("property", service.get(id));
-        model.addAttribute("units", service.units(id));
         if (!model.containsAttribute("unitForm")) {
             model.addAttribute("unitForm", new UnitForm());
+        }
+        return detailView(id, model);
+    }
+
+    /** Fills the property page: its spaces with tenants, or the whole-house card. */
+    private String detailView(Long id, Model model) {
+        Property p = service.get(id);
+        model.addAttribute("property", p);
+        model.addAttribute("spaces", service.spaces(id));
+        UnitForm form = (UnitForm) model.getAttribute("unitForm");
+        if (form != null && form.getKind() == null && !p.getType().isWhole()) {
+            form.setKind(p.getType().kinds().get(0));
         }
         return "properties/detail";
     }
@@ -70,7 +86,7 @@ public class PropertyController {
     public String editForm(@PathVariable Long id, Model model) {
         Property p = service.get(id);
         model.addAttribute("property", p);
-        model.addAttribute("form", PropertyForm.of(p));
+        model.addAttribute("form", PropertyForm.of(p, service.wholeSpace(id)));
         return "properties/form";
     }
 
@@ -81,7 +97,13 @@ public class PropertyController {
             model.addAttribute("property", service.get(id));
             return "properties/form";
         }
-        service.update(id, form);
+        try {
+            service.update(id, form);
+        } catch (PropertyService.TypeChangeException e) {
+            errors.rejectValue("type", "v.typeLocked");
+            model.addAttribute("property", service.get(id));
+            return "properties/form";
+        }
         flash.addFlashAttribute("toast", "toast.saved");
         return "redirect:/properties/" + id;
     }
@@ -112,9 +134,7 @@ public class PropertyController {
                 errors.rejectValue("label", "v.unitTaken");
             }
         }
-        model.addAttribute("property", service.get(id));
-        model.addAttribute("units", service.units(id));
-        return "properties/detail";
+        return detailView(id, model);
     }
 
     @GetMapping("/{id}/units/{unitId}/edit")

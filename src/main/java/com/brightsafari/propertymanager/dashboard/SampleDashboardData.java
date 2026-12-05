@@ -37,13 +37,13 @@ public final class SampleDashboardData {
 
         List<StatTile> tiles = List.of(
                 new StatTile("dash.tile.arrears", Charts.compact(arrears), "+12%", true, false, "dash.vs.lastMonth",
-                        Charts.sparkline(0.9, 1.1, 1.0, 1.2, 1.1, 1.0, 1.15, 1.3, 1.25, 1.2, 1.3, 1.46)),
+                        Charts.sparkline(0.9, 1.1, 1.0, 1.2, 1.1, 1.0, 1.15, 1.3, 1.25, 1.2, 1.3, 1.46), null),
                 new StatTile("dash.tile.occupancy", "92%", "+4 pts", true, true, "dash.vs.lastMonth",
-                        Charts.sparkline(80, 80, 84, 84, 84, 88, 88, 84, 88, 88, 88, 92)),
+                        Charts.sparkline(80, 80, 84, 84, 84, 88, 88, 84, 88, 88, 88, 92), null),
                 new StatTile("dash.tile.overdue", "4", "−1", false, true, "dash.vs.lastMonth",
-                        Charts.sparkline(6, 5, 5, 6, 4, 5, 5, 4, 6, 5, 5, 4)),
+                        Charts.sparkline(6, 5, 5, 6, 4, 5, 5, 4, 6, 5, 5, 4), null),
                 new StatTile("dash.tile.daysLate", "6.2", "−1.5", false, true, "dash.vs.lastMonth",
-                        Charts.sparkline(9.1, 8.4, 8.8, 7.9, 8.2, 7.5, 7.7, 7.1, 7.4, 7.0, 7.7, 6.2)));
+                        Charts.sparkline(9.1, 8.4, 8.8, 7.9, 8.2, 7.5, 7.7, 7.1, 7.4, 7.0, 7.7, 6.2), null));
 
         DashboardView.ColumnChart chart = Charts.columns(List.of(
                 new MonthPoint(now.minusMonths(5), 3_600_000, 3_800_000),
@@ -64,7 +64,7 @@ public final class SampleDashboardData {
         List<ShareBar> occupancy = List.of(
                 new ShareBar("Mbezi Heights", "10 / 10", 100, null, 0),
                 new ShareBar("Sinza Court", "7 / 8", 88, null, 0),
-                new ShareBar("Kariakoo Shops", "6 / 7", 86, null, 0));
+                new ShareBar("Kariakoo Plaza", "6 / 7", 86, null, 0));
 
         long mpesa = 1_880_000, bank = 720_000, tigo = 310_000, cash = 230_000; // sums to collected
         List<ShareBar> methods = List.of(
@@ -74,19 +74,19 @@ public final class SampleDashboardData {
                 new ShareBar("Cash", money(CUR, cash), pct(cash, collected), pct(cash, collected) + "%", 0));
 
         List<OverdueRow> overdue = List.of(
-                new OverdueRow("Juma Kileo", "JK", "Sinza Court", "B3", money(CUR, juma), 38, "status.overdue", "danger"),
-                new OverdueRow("Rehema Swai", "RS", "Kariakoo Shops", "Shop 4", money(CUR, rehema), 12, "status.overdue", "danger"),
-                new OverdueRow("Baraka Mushi", "BM", "Sinza Court", "B1", money(CUR, baraka), 7, "status.partial", "warning"),
-                new OverdueRow("Zawadi Mrema", "ZM", "Mbezi Heights", "A6", money(CUR, zawadi), 2, "status.overdue", "danger"));
+                new OverdueRow("Juma Kileo", "JK", "Sinza Court", "B3", money(CUR, juma), 38, "status.overdue", "danger", 0, null),
+                new OverdueRow("Rehema Swai", "RS", "Kariakoo Plaza", "F4", money(CUR, rehema), 12, "status.overdue", "danger", 0, null),
+                new OverdueRow("Baraka Mushi", "BM", "Sinza Court", "B1", money(CUR, baraka), 7, "status.partial", "warning", 0, null),
+                new OverdueRow("Zawadi Mrema", "ZM", "Mbezi Heights", "A6", money(CUR, zawadi), 2, "status.overdue", "danger", 0, null));
 
         List<Activity> activity = List.of(
-                new Activity("payment", "dash.act.payment", new Object[] {"Neema Joseph", money(CUR, 450_000), "M-Pesa"}, "dash.when.hours"),
-                new Activity("reminder", "dash.act.reminder", new Object[] {"Rehema Swai"}, "dash.when.yesterday"),
-                new Activity("lease", "dash.act.lease", new Object[] {"Daudi Lema", "Mbezi Heights · A9"}, "dash.when.days3"),
-                new Activity("payment", "dash.act.payment", new Object[] {"Kariakoo Shops", money(CUR, 720_000), "Bank"}, "dash.when.days4"));
+                new Activity("payment", "dash.act.payment", new Object[] {"Neema Joseph", money(CUR, 450_000), "M-Pesa"}, "dash.when.hours", new Object[0]),
+                new Activity("reminder", "dash.act.reminder", new Object[] {"Rehema Swai"}, "dash.when.yesterday", new Object[0]),
+                new Activity("lease", "dash.act.lease", new Object[] {"Daudi Lema", "Mbezi Heights · A9"}, "dash.when.daysAgo", new Object[] {3}),
+                new Activity("payment", "dash.act.payment", new Object[] {"Kariakoo Plaza", money(CUR, 720_000), "Bank"}, "dash.when.daysAgo", new Object[] {4}));
 
         String period = now.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale));
-        return new DashboardView(period, hero, tiles, chart, aging, money(CUR, arrears),
+        return new DashboardView(false, true, period, hero, tiles, chart, aging, money(CUR, arrears),
                 occupancy, methods, overdue, activity);
     }
 }

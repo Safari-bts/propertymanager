@@ -11,8 +11,11 @@ import jakarta.validation.constraints.Size;
 
 import lombok.Data;
 
+import com.brightsafari.propertymanager.domain.RoomType;
+import com.brightsafari.propertymanager.domain.SpaceKind;
 import com.brightsafari.propertymanager.domain.Unit;
 
+/** A room or a frame. Only the fields that fit its kind are kept. */
 @Data
 public class UnitForm {
 
@@ -20,9 +23,18 @@ public class UnitForm {
     @Size(max = 40, message = "{v.tooLong}")
     private String label;
 
-    @Min(value = 0, message = "{v.range}")
+    /** Chosen only in mixed-use properties; otherwise set from the property type. */
+    private SpaceKind kind;
+
+    private RoomType roomType = RoomType.SINGLE;
+
+    @Min(value = 1, message = "{v.range}")
     @Max(value = 20, message = "{v.range}")
     private Integer bedrooms;
+
+    @DecimalMin(value = "1", message = "{v.positive}")
+    @Digits(integer = 5, fraction = 1, message = "{v.amount}")
+    private BigDecimal sizeSqm;
 
     @DecimalMin(value = "0", message = "{v.positive}")
     @Digits(integer = 12, fraction = 2, message = "{v.amount}")
@@ -31,8 +43,11 @@ public class UnitForm {
     public static UnitForm of(Unit u) {
         UnitForm f = new UnitForm();
         f.setLabel(u.getLabel());
+        f.setKind(u.getKind());
+        f.setRoomType(u.getRoomType() != null ? u.getRoomType() : RoomType.SINGLE);
         f.setBedrooms(u.getBedrooms());
-        f.setDefaultRent(u.getDefaultRent());
+        f.setSizeSqm(Amounts.forInput(u.getSizeSqm()));
+        f.setDefaultRent(Amounts.forInput(u.getDefaultRent()));
         return f;
     }
 }

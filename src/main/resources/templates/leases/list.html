@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(#{leases.title}, 'leases', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(#{leases.title}, #{leases.sub}, ~{::.page-actions})}">
+        <div class="topbar-actions page-actions">
+            <a class="btn btn-primary" th:href="@{/leases/new}" th:text="'+ ' + #{leases.add}">+ New lease</a>
+        </div>
+    </header>
+    <div class="app-content">
+        <div class="empty card" th:if="${#lists.isEmpty(rows)}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></svg>
+            <h2 th:text="#{leases.empty.title}">No leases yet</h2>
+            <p th:text="#{leases.empty.text}">Connect a tenant to a room, frame or house.</p>
+            <a class="btn btn-primary" th:href="@{/leases/new}" th:text="#{leases.add}">New lease</a>
+        </div>
+
+        <article class="card table-card" th:unless="${#lists.isEmpty(rows)}">
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr>
+                        <th th:text="#{dash.col.tenant}">Tenant</th>
+                        <th th:text="#{lease.col.space}">Space</th>
+                        <th class="num" th:text="#{lease.col.rent}">Rent / month</th>
+                        <th th:text="#{lease.col.paidThrough}">Paid through</th>
+                        <th th:text="#{dash.col.status}">Status</th>
+                        <th class="num" th:text="#{lease.col.owing}">Owed / next</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}" th:with="l=${r.lease}, s=${r.standing}">
+                        <td><div class="person"><span class="avatar sm" th:text="${l.tenant.initials}">NJ</span><a class="row-link" th:href="@{/leases/{id}(id=${l.id})}"><strong th:text="${l.tenant.fullName}">Name</strong></a></div></td>
+                        <td th:text="${l.unit.displayName}">Mbezi Heights · A1</td>
+                        <td class="num"><span th:text="${@fmt.money(l.monthlyRent)}">TZS</span>
+                            <small class="muted cell-sub" th:text="#{lease.cycleShort(${l.cycleMonths})}">6-monthly</small></td>
+                        <td th:text="${s.paidThrough()} != null ? ${@fmt.date(s.paidThrough())} : #{lease.nothingPaid}">31 May 2027</td>
+                        <td><span th:replace="~{leases/bits :: badge(${s}, ${l.active})}"></span></td>
+                        <td class="num"><span th:replace="~{leases/bits :: owing(${s}, ${l.active})}"></span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    </div>
+</main>
+</body>
+</html>

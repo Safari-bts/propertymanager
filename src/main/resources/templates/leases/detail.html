@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(${lease.tenant.fullName}, 'leases', ~{::main})}">
+<body>
+<main th:with="s=${standing}, st=${standing.status.name()}">
+    <header th:replace="~{fragments/app :: topbar(${lease.tenant.fullName}, ${lease.unit.displayName}, ~{::.page-actions})}">
+        <div class="topbar-actions page-actions">
+            <span th:replace="~{leases/bits :: badge(${standing}, ${lease.active})}"></span>
+        </div>
+    </header>
+    <div class="app-content">
+        <a class="back-link" th:href="@{/leases}" th:text="'← ' + #{leases.title}">← Leases</a>
+
+        <div class="alert" th:if="${lease.active and st == 'OVERDUE'}" th:classappend="'alert-error'" role="status">
+            <strong th:text="#{lease.alert.overdue(${@fmt.money(s.owed)}, ${s.daysLate})}">TZS 400,000 owed, 12 days late.</strong>
+        </div>
+        <div class="alert alert-warning" th:if="${lease.active and st == 'DUE_SOON'}" role="status">
+            <strong th:text="#{lease.alert.dueSoon(${@fmt.money(s.nextAmount)}, ${@fmt.date(s.paidUntil)})}">Next payment due.</strong>
+        </div>
+
+        <section class="grid-2-1">
+            <div class="stack">
+                <article class="card">
+                    <header class="card-head"><div><h2 th:text="#{lease.terms}">Lease terms</h2></div></header>
+                    <dl class="facts">
+                        <div><dt th:text="#{lease.f.rent}">Rent / month</dt><dd class="money" th:text="${@fmt.money(lease.monthlyRent)}">TZS</dd></div>
+                        <div><dt th:text="#{lease.f.cycle}">Pays every</dt>
+                            <dd><span th:text="#{lease.cycle(${lease.cycleMonths})}">6 months</span>
+                                <small class="muted" th:text="'· ' + ${@fmt.money(lease.cycleAmount)}">TZS</small></dd></div>
+                        <div><dt th:text="#{lease.f.start}">Start</dt><dd th:text="${@fmt.date(lease.startDate)}">1 Dec</dd></div>
+                        <div><dt th:text="#{lease.f.endShort}">End</dt><dd th:text="${lease.endDate} != null ? ${@fmt.date(lease.endDate)} : #{lease.openEnded}">Open-ended</dd></div>
+                        <div><dt th:text="#{lease.col.paidThrough}">Paid through</dt>
+                            <dd><strong th:text="${s.paidThrough()} != null ? ${@fmt.date(s.paidThrough())} : #{lease.nothingPaid}">31 May</strong></dd></div>
+                        <div th:if="${s.credit.signum() > 0}"><dt th:text="#{lease.credit}">Credit</dt><dd class="money" th:text="${@fmt.money(s.credit)}">TZS</dd></div>
+                        <div th:if="${lease.deposit}"><dt th:text="#{lease.f.depositShort}">Deposit</dt><dd class="money" th:text="${@fmt.money(lease.deposit)}">TZS</dd></div>
+                        <div><dt th:text="#{f.phone}">Phone</dt><dd th:text="${lease.tenant.phone}">+255</dd></div>
+                    </dl>
+                </article>
+
+                <article class="card table-card">
+                    <header class="card-head"><div>
+                        <h2 th:text="#{pay.title}">Payments</h2>
+                        <p th:text="#{pay.count(${#lists.size(payments)})}">3 payments</p>
+                    </div></header>
+                    <p class="muted" th:if="${#lists.isEmpty(payments)}" th:text="#{pay.none}">No payments yet.</p>
+                    <div class="table-wrap" th:unless="${#lists.isEmpty(payments)}">
+                        <table class="table">
+                            <thead><tr>
+                                <th th:text="#{pay.f.date}">Date</th>
+                                <th class="num" th:text="#{pay.f.amount}">Amount</th>
+                                <th th:text="#{pay.f.method}">Method</th>
+                                <th th:text="#{pay.f.referenceShort}">Reference</th>
+                                <th><span class="sr-only" th:text="#{dash.col.action}">Action</span></th>
+                            </tr></thead>
+                            <tbody><tr th:each="p : ${payments}">
+                                <td th:text="${@fmt.date(p.paidOn)}">1 Dec</td>
+                                <td class="num money" th:text="${@fmt.money(p.amount)}">TZS</td>
+                                <td th:text="#{'pay.method.' + ${p.method}}">M-Pesa</td>
+                                <td><code th:text="${p.reference} ?: '—'">QK12</code></td>
+                                <td class="row-action">
+                                    <form method="post" class="inline" th:action="@{/leases/{id}/payments/{p}/delete(id=${lease.id},p=${p.id})}"
+                                          th:attr="data-confirm=#{pay.delete.confirm}">
+                                        <button type="submit" class="btn btn-ghost text-danger" th:text="#{f.delete}">Delete</button>
+                                    </form>
+                                </td>
+                            </tr></tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+
+            <div class="stack">
+                <form class="card form form-narrow" method="post" th:action="@{/leases/{id}/payments(id=${lease.id})}" th:object="${paymentForm}" novalidate>
+                    <header class="card-head"><div>
+                        <h2 th:text="#{pay.record}">Record payment</h2>
+                        <p th:text="#{pay.record.sub}">Moves "paid through" forward.</p>
+                    </div></header>
+                    <div th:replace="~{payments/fields :: fields}"></div>
+                    <button type="submit" class="btn btn-primary btn-block" th:text="#{pay.record}">Record payment</button>
+                </form>
+
+                <form th:if="${lease.active}" class="card form danger-zone-stack" method="post" th:action="@{/leases/{id}/end(id=${lease.id})}"
+                      th:attr="data-confirm=#{lease.end.confirm}">
+                    <header class="card-head"><div>
+                        <h2 th:text="#{lease.end}">End lease</h2>
+                        <p th:text="#{lease.end.text}">The space becomes vacant. Anything owed stays owed.</p>
+                    </div></header>
+                    <div class="field">
+                        <label for="lastDay" th:text="#{lease.end.lastDay}">Last day</label>
+                        <input type="date" id="lastDay" name="lastDay" th:value="${today}">
+                    </div>
+                    <button type="submit" class="btn btn-danger btn-block" th:text="#{lease.end}">End lease</button>
+                </form>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

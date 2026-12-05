@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(#{pay.record}, 'payments', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(#{pay.record}, #{pay.record.sub}, ~{})}"></header>
+    <div class="app-content narrow">
+        <div class="card empty" th:if="${#lists.isEmpty(rows)}">
+            <h2 th:text="#{pay.noLeases.title}">No active leases</h2>
+            <p th:text="#{pay.noLeases.text}">Payments are recorded against a lease. Create one first.</p>
+            <a class="btn btn-primary" th:href="@{/leases/new}" th:text="#{leases.add}">New lease</a>
+        </div>
+        <form class="card form" method="post" th:action="@{/payments}" th:object="${paymentForm}" novalidate
+              th:unless="${#lists.isEmpty(rows)}">
+            <div class="field" th:classappend="${#fields.hasErrors('leaseId')} ? 'has-error'">
+                <label for="leaseId" th:text="#{pay.f.lease}">Tenant and space</label>
+                <select th:field="*{leaseId}">
+                    <option value="" th:text="#{f.choose}">Choose…</option>
+                    <option th:each="r : ${rows}" th:value="${r.lease.id}"
+                            th:text="${r.lease.tenant.fullName} + ' — ' + ${r.lease.unit.displayName}">Name — Mbezi · A1</option>
+                </select>
+                <p class="field-error" th:if="${#fields.hasErrors('leaseId')}" th:errors="*{leaseId}">Error</p>
+            </div>
+            <div th:replace="~{payments/fields :: fields}"></div>
+            <div th:replace="~{fragments/forms :: field('notes', #{f.notes}, 'text', 'off')}"></div>
+            <div class="form-actions">
+                <a class="btn btn-ghost" th:href="@{/payments}" th:text="#{f.cancel}">Cancel</a>
+                <button type="submit" class="btn btn-primary" th:text="#{pay.record}">Record payment</button>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

@@ -19,14 +19,23 @@ Many landlords in East Africa still track rent and repairs in notebooks, spreads
 |---|---|
 | Landing page, language chooser, EN ⇄ SW switch on every page, light/dark theme | ✅ Done |
 | Support & FAQ chat bubble (bilingual, works on every page) | ✅ Done |
-| Analytical dashboard design (KPIs, collection chart, arrears ageing, occupancy, payment methods, overdue list) | ✅ Design preview with sample data |
+| Live analytical dashboard: collected vs due this month, arrears by age, occupancy, renewals due in 30 days, open repairs, payment methods, needs-attention list | ✅ Done (public preview with sample data at `/demo/dashboard`) |
 | Landlord sign-up / sign-in, each landlord's data fully isolated (proven by integration tests) | ✅ Done |
-| Properties, units, tenants (add, edit, delete, search) | ✅ Done |
-| Leases, payments (with mobile-money reference codes), arrears calculation, live dashboard | 🔜 Day 3 |
-| **Maintenance requests**: log tenant issues per unit, set priority, track Open → In progress → Resolved | 🔜 Day 3 (database table ready) |
+| Properties shaped the Tanzanian way: **apartments let by the room** (single, self-contained, room + sitting room), **commercial plazas let by the frame** (fremu), and **whole houses** rented as one | ✅ Done |
+| Tenants (add, edit, search, preferred message language) | ✅ Done |
+| Leases with **advance-payment cycles** (1, 3, 6 or 12 months): the app works out "paid through", credit, what is owed and what is due soon | ✅ Done |
+| Payments with M-Pesa, Mixx by Yas, Airtel Money, HaloPesa, bank and cash reference codes | ✅ Done |
+| **Maintenance requests**: log tenant issues per room/frame/house, set priority, track Open → In progress → Resolved, record repair cost | ✅ Done |
 | **Claude-drafted reminders**: polite and accurate, in the tenant's language, covering outstanding balances and maintenance updates; landlord reviews before sending | 🔜 Day 4 |
 
-**Try the dashboard preview:** run the app and open <http://localhost:8000/demo/dashboard>. No login needed; it uses invented sample data.
+**Try the public dashboard preview:** run the app and open <http://localhost:8000/demo/dashboard>. No login needed; it uses invented sample data.
+
+## How rent works in the app
+
+Before building leases I asked Claude to research how renting typically works in Tanzania and compare it with my plan. Two findings changed the design:
+
+1. **Spaces differ by property type.** Commercial plazas are let by the *frame* (fremu), apartments by the *room* (described by type, e.g. chumba singo, self-contained, chumba na sebule), and a house is usually rented whole.
+2. **Rent is paid in advance**, commonly 3, 6 or 12 months at a time. So a lease has a payment cycle, and every payment moves its **"paid through"** date forward. A tenant is *overdue* only once that date passes, and *due soon* in the 30 days before it. This logic lives in `RentStanding` and has its own unit tests.
 
 ## Tech stack
 
@@ -54,11 +63,11 @@ Many landlords in East Africa still track rent and repairs in notebooks, spreads
 src/main/java/com/brightsafari/propertymanager/
 ├── account/       Sign-up, landlord login, current-landlord resolver for data isolation
 ├── config/        Locale (EN/SW) configuration
-├── domain/        JPA entities (Landlord, Property, Unit, Tenant)
-├── dashboard/     Dashboard view model, SVG chart geometry, sample data
+├── domain/        JPA entities (Property, Unit = room/frame/whole house, Tenant, Lease, Payment, MaintenanceRequest)
+├── dashboard/     Live dashboard, view model, SVG chart geometry, preview sample data
 ├── repository/    Spring Data repositories
 ├── security/      Spring Security configuration
-├── service/       Business rules (ownership checks, CRUD)
+├── service/       Business rules: ownership checks, RentStanding (advance-payment arrears maths)
 ├── support/       FAQ chat service + JSON API
 └── web/           Page controllers
 src/main/resources/
@@ -113,6 +122,8 @@ My decisions so far:
 - Make the AI feature reminder *drafting* with a human in the loop: nothing is sent automatically.
 - Add a support/FAQ chat bubble and an analytics-style dashboard.
 - Add maintenance-request tracking so reminders can cover tenant repair issues as well as balances.
+- Before Day 3, have Claude research Tanzanian renting practice and give feedback on my model; I then chose frames / rooms / whole houses and advance-payment cycles instead of a monthly due day.
+- The overview shows a setup checklist only for a brand-new account, then switches to analytics automatically.
 
 Every feature is checked in the browser in both languages and both themes before it is committed. A fuller account, including what was corrected along the way, will be added for the submission.
 

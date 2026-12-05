@@ -49,6 +49,8 @@ public final class Charts {
         return (long) (10 * magnitude);
     }
 
+    static final long MIN_AXIS = 100_000;
+
     public record MonthPoint(YearMonth month, long collected, long expected) {}
 
     /** Lays out a column chart: one collected bar per month plus an expected-rent marker. */
@@ -59,7 +61,8 @@ public final class Charts {
         int baseline = padTop + plotH;
         double barW = 24;
 
-        long max = niceMax(points.stream().mapToLong(p -> Math.max(p.collected(), p.expected())).max().orElse(1));
+        // Floor of 100,000 so an empty chart still has a readable axis (0, 25K, 50K, 75K, 100K).
+        long max = niceMax(Math.max(MIN_AXIS, points.stream().mapToLong(p -> Math.max(p.collected(), p.expected())).max().orElse(0)));
         double slotW = (width - padLeft - padRight) / (double) points.size();
 
         List<DashboardView.Column> cols = new ArrayList<>();

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page(${issue} != null ? #{maint.edit} : #{maint.add}, 'maintenance', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(${issue} != null ? #{maint.edit} : #{maint.add}, ${issue} != null ? ${issue.unit.displayName} : #{maint.form.sub}, ~{})}"></header>
+    <div class="app-content narrow">
+        <form class="card form" method="post" th:object="${form}" novalidate
+              th:action="${issue} != null ? @{/maintenance/{id}(id=${issue.id})} : @{/maintenance}">
+            <div th:replace="~{fragments/forms :: field('title', #{maint.f.titleLong}, 'text', 'off')}"></div>
+            <div class="field" th:classappend="${#fields.hasErrors('unitId')} ? 'has-error'">
+                <label for="unitId" th:text="#{lease.f.space}">Room, frame or house</label>
+                <select th:field="*{unitId}">
+                    <option value="" th:text="#{f.choose}">Choose…</option>
+                    <option th:each="u : ${spaces}" th:value="${u.id}" th:text="${u.displayName}">Mbezi · A1</option>
+                </select>
+                <p class="field-error" th:if="${#fields.hasErrors('unitId')}" th:errors="*{unitId}">Error</p>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="category" th:text="#{maint.f.category}">Category</label>
+                    <select th:field="*{category}">
+                        <option th:each="c : ${categories}" th:value="${c}" th:text="#{'maint.cat.' + ${c}}">Plumbing</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="priority" th:text="#{maint.f.priority}">Priority</label>
+                    <select th:field="*{priority}">
+                        <option th:each="p : ${priorities}" th:value="${p}" th:text="#{'maint.priority.' + ${p}}">Medium</option>
+                    </select>
+                </div>
+            </div>
+            <div class="field">
+                <label for="description" th:text="#{maint.f.description}">Details</label>
+                <textarea th:field="*{description}" rows="3"></textarea>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="tenantId" th:text="#{maint.f.reportedBy}">Reported by</label>
+                    <select th:field="*{tenantId}">
+                        <option value="" th:text="#{maint.f.reportedByMe}">Me (the landlord)</option>
+                        <option th:each="t : ${tenants}" th:value="${t.id}" th:text="${t.fullName}">Name</option>
+                    </select>
+                </div>
+                <div th:replace="~{fragments/forms :: field('reportedOn', #{maint.f.reportedOn}, 'date', 'off')}"></div>
+            </div>
+            <fieldset class="subform">
+                <legend th:text="#{maint.progress}">Progress</legend>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="status" th:text="#{dash.col.status}">Status</label>
+                        <select th:field="*{status}">
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="#{'maint.status.' + ${s}}">Open</option>
+                        </select>
+                    </div>
+                    <div th:replace="~{fragments/forms :: field('cost', #{maint.f.costTzs}, 'number', 'off')}"></div>
+                </div>
+                <div data-show-when="status:RESOLVED">
+                    <div th:replace="~{fragments/forms :: field('resolvedOn', #{maint.f.resolvedOn}, 'date', 'off')}"></div>
+                </div>
+            </fieldset>
+            <div class="form-actions">
+                <a class="btn btn-ghost" th:href="@{/maintenance}" th:text="#{f.cancel}">Cancel</a>
+                <button type="submit" class="btn btn-primary" th:text="#{f.save}">Save</button>
+            </div>
+        </form>
+
+        <form th:if="${issue}" class="card danger-zone" method="post" th:action="@{/maintenance/{id}/delete(id=${issue.id})}"
+              th:attr="data-confirm=#{maint.delete.confirm}">
+            <div><strong th:text="#{maint.delete}">Delete this request</strong><p class="muted" th:text="#{maint.delete.text}">Use this only for mistakes.</p></div>
+            <button type="submit" class="btn btn-danger" th:text="#{f.delete}">Delete</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>
