@@ -8,7 +8,7 @@
     <!-- Hero -->
     <section class="hero">
         <div class="hero-sun" aria-hidden="true"></div>
-        <div class="container hero-grid">
+        <div class="container hero-inner">
             <div>
                 <span class="eyebrow" th:text="#{landing.eyebrow}">For landlords in East Africa</span>
                 <h1 th:utext="#{landing.hero.title}">Rent, tenants and reminders — <span>in one calm place.</span></h1>
@@ -16,46 +16,6 @@
                 <div class="hero-cta">
                     <a class="btn btn-primary btn-lg" th:href="@{/signup}" th:text="#{landing.cta.primary}">Create a free account</a>
                     <a class="btn btn-secondary btn-lg" th:href="@{/login}" th:text="#{landing.cta.secondary}">Sign in</a>
-                </div>
-                <p class="hero-note"><span th:text="#{landing.hero.note}">English &amp; Kiswahili</span> ·
-                    <a th:href="@{/demo/dashboard}" th:text="#{landing.demo}">See the dashboard demo →</a></p>
-            </div>
-
-            <!-- Illustrative product preview (invented sample data) -->
-            <div class="card preview" aria-hidden="true">
-                <div class="preview-head">
-                    <strong th:text="#{landing.preview.title}">December rent</strong>
-                    <span class="badge badge-neutral">Mbezi Heights</span>
-                </div>
-                <div class="preview-stats">
-                    <div class="stat">
-                        <div class="stat-label" th:text="#{landing.preview.expected}">Expected</div>
-                        <div class="stat-value">4.2M</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat-label" th:text="#{landing.preview.collected}">Collected</div>
-                        <div class="stat-value">3.1M</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat-label" th:text="#{landing.preview.occupancy}">Occupancy</div>
-                        <div class="stat-value">92%</div>
-                    </div>
-                </div>
-                <div class="preview-row">
-                    <div><strong>Unit A2 · Neema J.</strong><small>TZS 450,000</small></div>
-                    <span class="badge badge-success" th:text="#{status.paid}">Paid</span>
-                </div>
-                <div class="preview-row">
-                    <div><strong>Unit B1 · Baraka M.</strong><small>TZS 380,000</small></div>
-                    <span class="badge badge-warning" th:text="#{status.partial}">Partial</span>
-                </div>
-                <div class="preview-row">
-                    <div><strong>Unit C4 · Rehema S.</strong><small>TZS 520,000</small></div>
-                    <span class="badge badge-danger" th:text="#{status.overdue}">Overdue</span>
-                </div>
-                <div class="ai-bubble">
-                    <b th:text="#{landing.preview.ai}">Claude draft:</b>
-                    <span th:text="#{landing.preview.aiText}">Habari Rehema…</span>
                 </div>
             </div>
         </div>

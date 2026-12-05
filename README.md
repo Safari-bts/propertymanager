@@ -11,7 +11,7 @@ Built by **Bright Safari** (BSc Computer Science & AI, University of Cape Town) 
 
 ## The problem
 
-Many landlords in East Africa still track rent in notebooks, spreadsheets and WhatsApp threads. Payments arrive through M-Pesa, Tigo Pesa, Airtel Money, bank transfers and cash. It is hard to see who has paid, who is behind and by how much. Chasing tenants is also awkward, especially when landlord and tenant prefer different languages.
+Many landlords in East Africa still track rent and repairs in notebooks, spreadsheets and WhatsApp threads. Payments arrive through M-Pesa, Tigo Pesa, Airtel Money, bank transfers and cash. It is hard to see who has paid, who is behind and by how much, and tenants' repair requests get lost in chat threads. Chasing tenants is also awkward, especially when landlord and tenant prefer different languages.
 
 ## What it does
 
@@ -23,7 +23,8 @@ Many landlords in East Africa still track rent in notebooks, spreadsheets and Wh
 | Landlord sign-up / sign-in, each landlord's data fully isolated | 🔜 Day 2 |
 | Properties, units, tenants | 🔜 Day 2 |
 | Leases, payments (with mobile-money reference codes), arrears calculation, live dashboard | 🔜 Day 3 |
-| **Claude-drafted reminders**: polite, accurate, in the tenant's language; landlord reviews before sending | 🔜 Day 4 |
+| **Maintenance requests**: log tenant issues per unit, set priority, track Open → In progress → Resolved | 🔜 Day 3 (database table ready) |
+| **Claude-drafted reminders**: polite and accurate, in the tenant's language, covering outstanding balances and maintenance updates; landlord reviews before sending | 🔜 Day 4 |
 
 **Try the dashboard preview:** run the app and open <http://localhost:8000/demo/dashboard>. No login needed; it uses invented sample data.
 
@@ -107,6 +108,7 @@ My decisions so far:
 - Use an original visual design instead of one imitating another company's brand.
 - Make the AI feature reminder *drafting* with a human in the loop: nothing is sent automatically.
 - Add a support/FAQ chat bubble and an analytics-style dashboard.
+- Add maintenance-request tracking so reminders can cover tenant repair issues as well as balances.
 
 Every feature is checked in the browser in both languages and both themes before it is committed. A fuller account, including what was corrected along the way, will be added for the submission.
 

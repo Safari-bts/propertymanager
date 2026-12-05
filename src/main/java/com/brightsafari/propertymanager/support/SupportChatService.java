@@ -25,7 +25,7 @@ import org.springframework.stereotype.Service;
 public class SupportChatService {
 
     static final int FAQ_COUNT = 8;
-    private static final int MAX_SUGGESTIONS = 3;
+    private static final int MAX_SUGGESTIONS = 2;
 
     private final MessageSource messages;
 
