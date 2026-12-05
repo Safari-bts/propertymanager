@@ -1,0 +1,60 @@
+package com.brightsafari.propertymanager.domain;
+
+import java.time.Instant;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+/** A landlord account: the SaaS customer. Not itself landlord-scoped (it is the scope). */
+@Entity
+@Table(name = "landlords")
+public class Landlord {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 150)
+    private String email;
+
+    @Column(name = "password_hash", nullable = false)
+    private String passwordHash;
+
+    @Column(name = "full_name", nullable = false, length = 120)
+    private String fullName;
+
+    @Column(length = 30)
+    private String phone;
+
+    @Column(name = "preferred_locale", nullable = false, length = 5)
+    private String preferredLocale = "en";
+
+    @Column(nullable = false, length = 3)
+    private String currency = "TZS";
+
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private Instant createdAt;
+
+    protected Landlord() {}
+
+    public Landlord(String email, String passwordHash, String fullName, String phone, String preferredLocale) {
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.fullName = fullName;
+        this.phone = phone;
+        this.preferredLocale = preferredLocale;
+    }
+
+    public Long getId() { return id; }
+    public String getEmail() { return email; }
+    public String getPasswordHash() { return passwordHash; }
+    public String getFullName() { return fullName; }
+    public String getPhone() { return phone; }
+    public String getPreferredLocale() { return preferredLocale; }
+    public String getCurrency() { return currency; }
+    public Instant getCreatedAt() { return createdAt; }
+}

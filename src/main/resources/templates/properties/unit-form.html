@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(#{units.edit}, 'properties', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(#{units.edit} + ' ' + ${unit.label}, ${property.name}, ~{})}"></header>
+    <div class="app-content narrow">
+        <form class="card form" method="post" th:object="${unitForm}" novalidate
+              th:action="@{/properties/{id}/units/{u}(id=${property.id},u=${unit.id})}">
+            <div th:replace="~{fragments/forms :: field('label', #{f.unitLabel}, 'text', 'off')}"></div>
+            <div class="field-row">
+                <div th:replace="~{fragments/forms :: field('bedrooms', #{f.bedrooms}, 'number', 'off')}"></div>
+                <div th:replace="~{fragments/forms :: field('defaultRent', #{f.defaultRentTzs}, 'number', 'off')}"></div>
+            </div>
+            <div class="form-actions">
+                <a class="btn btn-ghost" th:href="@{/properties/{id}(id=${property.id})}" th:text="#{f.cancel}">Cancel</a>
+                <button type="submit" class="btn btn-primary" th:text="#{f.save}">Save</button>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

@@ -11,7 +11,7 @@
 
     <nav class="side-nav" th:aria-label="#{app.nav.label}">
         <p class="side-label" th:text="#{app.nav.portfolio}">Portfolio</p>
-        <a th:href="@{/demo/dashboard}" th:classappend="${active == 'overview'} ? 'active'"
+        <a th:href="${me != null} ? @{/dashboard} : @{/demo/dashboard}" th:classappend="${active == 'overview'} ? 'active'"
            th:attr="aria-current=${active == 'overview'} ? 'page' : null">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/></svg>
             <span th:text="#{app.nav.overview}">Overview</span>
@@ -24,21 +24,45 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>
             <span th:text="#{app.nav.tenants}">Tenants</span>
         </a>
-        <a th:href="@{/leases}" th:classappend="${active == 'leases'} ? 'active'">
+        <span class="side-soon" th:if="${me != null}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></svg>
-            <span th:text="#{app.nav.leases}">Leases</span>
+            <span th:text="#{app.nav.leases}">leases</span><small th:text="#{app.soon}">Soon</small>
+        </span>
+        <a th:unless="${me != null}" href="#" th:classappend="${active == 'leases'} ? 'active'">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></svg>
+            <span th:text="#{app.nav.leases}">leases</span>
         </a>
 
         <p class="side-label" th:text="#{app.nav.money}">Money</p>
-        <a th:href="@{/payments}" th:classappend="${active == 'payments'} ? 'active'">
+        <span class="side-soon" th:if="${me != null}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
-            <span th:text="#{app.nav.payments}">Payments</span>
+            <span th:text="#{app.nav.payments}">payments</span><small th:text="#{app.soon}">Soon</small>
+        </span>
+        <a th:unless="${me != null}" href="#" th:classappend="${active == 'payments'} ? 'active'">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+            <span th:text="#{app.nav.payments}">payments</span>
         </a>
-        <a th:href="@{/reminders}" th:classappend="${active == 'reminders'} ? 'active'">
+        <span class="side-soon" th:if="${me != null}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
-            <span th:text="#{app.nav.reminders}">AI reminders</span>
+            <span th:text="#{app.nav.reminders}">reminders</span><small th:text="#{app.soon}">Soon</small>
+        </span>
+        <a th:unless="${me != null}" href="#" th:classappend="${active == 'reminders'} ? 'active'">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+            <span th:text="#{app.nav.reminders}">reminders</span>
         </a>
+        <span class="side-soon" th:if="${me != null}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>
+            <span th:text="#{app.nav.maintenance}">Maintenance</span><small th:text="#{app.soon}">Soon</small>
+        </span>
     </nav>
+
+    <form class="side-user" th:if="${me != null}" method="post" th:action="@{/logout}">
+        <span class="avatar sm" th:text="${me.initials()}">AM</span>
+        <span class="side-user-name"><strong th:text="${me.fullName}">Name</strong><small th:text="${me.email}">email</small></span>
+        <button type="submit" class="btn btn-ghost btn-icon" th:aria-label="#{nav.signout}" th:title="#{nav.signout}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        </button>
+    </form>
 
     <div class="sidebar-foot">
         <div class="lang-switch" role="group" th:aria-label="#{nav.language}" th:with="lang=${#locale.language}">
@@ -52,6 +76,29 @@
         </button>
     </div>
 </aside>
+
+<!-- Sticky page header. actions = a fragment of buttons, or ~{} for none -->
+<header th:fragment="topbar(title, subtitle, actions)" class="topbar">
+    <button type="button" class="btn btn-ghost btn-icon menu-toggle" data-sidebar-toggle
+            aria-controls="sidebar" th:aria-label="#{app.menu}">☰</button>
+    <div class="topbar-title">
+        <h1 th:text="${title}">Title</h1>
+        <p th:if="${subtitle}" th:text="${subtitle}">Subtitle</p>
+    </div>
+    <div class="topbar-actions" th:replace="${actions}"></div>
+</header>
+
+<!-- One-shot messages after a redirect -->
+<div th:fragment="toasts" class="toasts" aria-live="polite">
+    <div class="toast" th:if="${toast}" data-toast>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        <span th:text="#{${toast}}">Saved</span>
+    </div>
+    <div class="toast toast-error" th:if="${toastError}" data-toast role="alert">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 16h.01"/><circle cx="12" cy="12" r="9"/></svg>
+        <span th:text="#{${toastError}}">Error</span>
+    </div>
+</div>
 
 </body>
 </html>

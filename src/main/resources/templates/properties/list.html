@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(#{props.title}, 'properties', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(#{props.title}, #{props.count(${#lists.size(properties)})}, ~{::.page-actions})}">
+        <div class="topbar-actions page-actions">
+            <a class="btn btn-primary" th:href="@{/properties/new}" th:text="'+ ' + #{props.add}">+ Add property</a>
+        </div>
+    </header>
+    <div class="app-content">
+        <div class="empty card" th:if="${#lists.isEmpty(properties)}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>
+            <h2 th:text="#{props.empty.title}">No properties yet</h2>
+            <p th:text="#{props.empty.text}">Add your first building.</p>
+            <a class="btn btn-primary" th:href="@{/properties/new}" th:text="#{props.add}">Add property</a>
+        </div>
+
+        <div class="tile-grid" th:unless="${#lists.isEmpty(properties)}">
+            <a class="card prop-card link-card" th:each="p : ${properties}" th:href="@{/properties/{id}(id=${p.id})}">
+                <div class="prop-card-head">
+                    <span class="prop-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg></span>
+                    <span class="badge badge-neutral" th:text="#{'type.' + ${p.type}}">Apartment</span>
+                </div>
+                <h2 th:text="${p.name}">Name</h2>
+                <p class="muted" th:text="${p.address} + (${p.city} != null ? ', ' + ${p.city} : '')">Address</p>
+                <p class="prop-meta" th:text="#{props.unitsOf(${p.units})}">0 units</p>
+            </a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

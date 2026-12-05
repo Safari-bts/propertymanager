@@ -36,8 +36,11 @@
                 <span class="icon-sun" aria-hidden="true">☀</span>
                 <span class="icon-moon" aria-hidden="true">☾</span>
             </button>
-            <a class="btn btn-ghost hide-sm" th:href="@{/login}" th:text="#{nav.signin}">Sign in</a>
-            <a class="btn btn-primary" th:href="@{/signup}" th:text="#{nav.getstarted}">Get started</a>
+            <th:block th:if="${me == null}">
+                <a class="btn btn-ghost hide-sm" th:href="@{/login}" th:text="#{nav.signin}">Sign in</a>
+                <a class="btn btn-primary" th:href="@{/signup}" th:text="#{nav.getstarted}">Get started</a>
+            </th:block>
+            <a th:if="${me != null}" class="btn btn-primary" th:href="@{/dashboard}" th:text="#{nav.dashboard}">Dashboard</a>
         </div>
     </nav>
     <div class="weave" aria-hidden="true"></div>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- Signed-in page layout.
+     Usage: <html th:replace="~{fragments/page :: page(#{x.title}, 'properties', ~{::main})}"> … <main>…</main> -->
+<html xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, active, content)" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(${title})}"></head>
+<body class="app-body">
+<div class="app">
+    <aside th:replace="~{fragments/app :: sidebar(${active})}"></aside>
+    <div class="app-main">
+        <div th:replace="~{fragments/app :: toasts}"></div>
+        <th:block th:replace="${content}"></th:block>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: chat}"></div>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

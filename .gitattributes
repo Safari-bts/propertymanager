@@ -1,2 +1,6 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+
+# Generated Maven wrapper scripts are not project source
+/mvnw linguist-vendored
+/mvnw.cmd linguist-vendored

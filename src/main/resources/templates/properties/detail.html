@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(${property.name}, 'properties', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(${property.name}, ${property.address} + (${property.city} != null ? ', ' + ${property.city} : ''), ~{::.page-actions})}">
+        <div class="topbar-actions page-actions">
+            <span class="badge badge-neutral" th:text="#{'type.' + ${property.type}}">Apartment</span>
+            <a class="btn btn-secondary" th:href="@{/properties/{id}/edit(id=${property.id})}" th:text="#{f.edit}">Edit</a>
+        </div>
+    </header>
+    <div class="app-content">
+        <a class="back-link" th:href="@{/properties}" th:text="'← ' + #{props.title}">← Properties</a>
+
+        <section class="grid-2-1">
+            <article class="card table-card">
+                <header class="card-head"><div>
+                    <h2 th:text="#{units.title}">Units</h2>
+                    <p th:text="#{units.count(${#lists.size(units)})}">0 units</p>
+                </div></header>
+                <p class="muted" th:if="${#lists.isEmpty(units)}" th:text="#{units.empty}">No units yet.</p>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(units)}">
+                    <table class="table">
+                        <thead><tr>
+                            <th th:text="#{f.unitLabel}">Unit</th>
+                            <th class="num" th:text="#{f.bedrooms}">Bedrooms</th>
+                            <th class="num" th:text="#{f.defaultRent}">Usual rent</th>
+                            <th><span class="sr-only" th:text="#{dash.col.action}">Action</span></th>
+                        </tr></thead>
+                        <tbody>
+                        <tr th:each="u : ${units}">
+                            <td><strong th:text="${u.label}">A1</strong></td>
+                            <td class="num" th:text="${u.bedrooms} ?: '—'">2</td>
+                            <td class="num" th:text="${u.defaultRent} != null ? 'TZS ' + ${#numbers.formatDecimal(u.defaultRent, 1, 'COMMA', 0, 'POINT')} : '—'">TZS</td>
+                            <td class="row-action">
+                                <a class="btn btn-ghost" th:href="@{/properties/{id}/units/{u}/edit(id=${property.id},u=${u.id})}" th:text="#{f.edit}">Edit</a>
+                                <form method="post" class="inline" th:action="@{/properties/{id}/units/{u}/delete(id=${property.id},u=${u.id})}"
+                                      th:attr="data-confirm=#{units.delete.confirm(${u.label})}">
+                                    <button type="submit" class="btn btn-ghost text-danger" th:text="#{f.delete}">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <form class="card form" method="post" th:object="${unitForm}" novalidate
+                  th:action="@{/properties/{id}/units(id=${property.id})}">
+                <header class="card-head"><div>
+                    <h2 th:text="#{units.add}">Add a unit</h2>
+                    <p th:text="#{units.add.sub}">e.g. A1, Shop 3</p>
+                </div></header>
+                <div th:replace="~{fragments/forms :: field('label', #{f.unitLabel}, 'text', 'off')}"></div>
+                <div class="field-row">
+                    <div th:replace="~{fragments/forms :: field('bedrooms', #{f.bedrooms}, 'number', 'off')}"></div>
+                    <div th:replace="~{fragments/forms :: field('defaultRent', #{f.defaultRentTzs}, 'number', 'off')}"></div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" th:text="#{units.add}">Add unit</button>
+            </form>
+        </section>
+    </div>
+</main>
+</body>
+</html>

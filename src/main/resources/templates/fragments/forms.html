@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- A labelled input bound to *{name} with its validation message.
+     field(name, label, type, auto): auto = autocomplete value, or '' -->
+<div th:fragment="field(name, label, type, auto)" class="field"
+     th:classappend="${#fields.hasErrors(name)} ? 'has-error'">
+    <label th:for="${name}" th:text="${label}">Label</label>
+    <input th:type="${type}" th:field="*{__${name}__}"
+           th:attr="autocomplete=${auto != '' ? auto : null},
+                    inputmode=${type == 'tel' ? 'tel' : (type == 'number' ? 'decimal' : null)},
+                    aria-invalid=${#fields.hasErrors(name)}">
+    <p class="field-error" th:if="${#fields.hasErrors(name)}" th:errors="*{__${name}__}">Error</p>
+</div>
+
+</body>
+</html>

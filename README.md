@@ -20,8 +20,8 @@ Many landlords in East Africa still track rent and repairs in notebooks, spreads
 | Landing page, language chooser, EN ⇄ SW switch on every page, light/dark theme | ✅ Done |
 | Support & FAQ chat bubble (bilingual, works on every page) | ✅ Done |
 | Analytical dashboard design (KPIs, collection chart, arrears ageing, occupancy, payment methods, overdue list) | ✅ Design preview with sample data |
-| Landlord sign-up / sign-in, each landlord's data fully isolated | 🔜 Day 2 |
-| Properties, units, tenants | 🔜 Day 2 |
+| Landlord sign-up / sign-in, each landlord's data fully isolated (proven by integration tests) | ✅ Done |
+| Properties, units, tenants (add, edit, delete, search) | ✅ Done |
 | Leases, payments (with mobile-money reference codes), arrears calculation, live dashboard | 🔜 Day 3 |
 | **Maintenance requests**: log tenant issues per unit, set priority, track Open → In progress → Resolved | 🔜 Day 3 (database table ready) |
 | **Claude-drafted reminders**: polite and accurate, in the tenant's language, covering outstanding balances and maintenance updates; landlord reviews before sending | 🔜 Day 4 |
@@ -52,9 +52,13 @@ Many landlords in East Africa still track rent and repairs in notebooks, spreads
 
 ```
 src/main/java/com/brightsafari/propertymanager/
+├── account/       Sign-up, landlord login, current-landlord resolver for data isolation
 ├── config/        Locale (EN/SW) configuration
+├── domain/        JPA entities (Landlord, Property, Unit, Tenant)
 ├── dashboard/     Dashboard view model, SVG chart geometry, sample data
+├── repository/    Spring Data repositories
 ├── security/      Spring Security configuration
+├── service/       Business rules (ownership checks, CRUD)
 ├── support/       FAQ chat service + JSON API
 └── web/           Page controllers
 src/main/resources/

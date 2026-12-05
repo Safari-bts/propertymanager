@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page(${property} != null ? #{props.edit} : #{props.add}, 'properties', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(${property} != null ? #{props.edit} : #{props.add}, ${property} != null ? ${property.name} : #{props.form.sub}, ~{})}"></header>
+    <div class="app-content narrow">
+        <form class="card form" method="post" th:object="${form}" novalidate
+              th:action="${property} != null ? @{/properties/{id}(id=${property.id})} : @{/properties}">
+            <div th:replace="~{fragments/forms :: field('name', #{f.propertyName}, 'text', 'off')}"></div>
+            <div th:replace="~{fragments/forms :: field('address', #{f.address}, 'text', 'street-address')}"></div>
+            <div class="field-row">
+                <div th:replace="~{fragments/forms :: field('city', #{f.city}, 'text', 'address-level2')}"></div>
+                <div class="field" th:classappend="${#fields.hasErrors('type')} ? 'has-error'">
+                    <label for="type" th:text="#{f.type}">Type</label>
+                    <select th:field="*{type}">
+                        <option th:each="t : ${types}" th:value="${t}" th:text="#{'type.' + ${t}}">Apartment</option>
+                    </select>
+                    <p class="field-error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}">Error</p>
+                </div>
+            </div>
+            <div class="form-actions">
+                <a class="btn btn-ghost" th:href="${property} != null ? @{/properties/{id}(id=${property.id})} : @{/properties}" th:text="#{f.cancel}">Cancel</a>
+                <button type="submit" class="btn btn-primary" th:text="#{f.save}">Save</button>
+            </div>
+        </form>
+
+        <form th:if="${property}" class="card danger-zone" method="post" th:action="@{/properties/{id}/delete(id=${property.id})}"
+              th:attr="data-confirm=#{props.delete.confirm}">
+            <div><strong th:text="#{props.delete}">Delete property</strong><p class="muted" th:text="#{props.delete.text}">Removes its units too.</p></div>
+            <button type="submit" class="btn btn-danger" th:text="#{f.delete}">Delete</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

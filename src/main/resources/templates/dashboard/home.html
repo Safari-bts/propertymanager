@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(#{dash.title}, 'overview', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(#{home.greeting(${me.firstName()})}, #{home.subtitle}, ~{})}"></header>
+    <div class="app-content">
+        <section class="kpis kpis-3">
+            <a class="card stat-tile link-card" th:href="@{/properties}">
+                <p class="kpi-label" th:text="#{app.nav.properties}">Properties</p>
+                <p class="stat-big" th:text="${propertyCount}">0</p>
+            </a>
+            <a class="card stat-tile link-card" th:href="@{/properties}">
+                <p class="kpi-label" th:text="#{home.units}">Units</p>
+                <p class="stat-big" th:text="${unitCount}">0</p>
+            </a>
+            <a class="card stat-tile link-card" th:href="@{/tenants}">
+                <p class="kpi-label" th:text="#{app.nav.tenants}">Tenants</p>
+                <p class="stat-big" th:text="${tenantCount}">0</p>
+            </a>
+        </section>
+
+        <section class="card">
+            <header class="card-head"><div>
+                <h2 th:text="#{home.setup.title}">Set up your portfolio</h2>
+                <p th:text="#{home.setup.sub}">Three steps.</p>
+            </div></header>
+            <ol class="checklist">
+                <li th:classappend="${propertyCount > 0} ? 'done'">
+                    <span class="check" aria-hidden="true"></span>
+                    <div><strong th:text="#{home.step1}">Add a property</strong><small th:text="#{home.step1.text}">…</small></div>
+                    <a class="btn btn-secondary" th:href="@{/properties/new}" th:text="#{props.add}">Add property</a>
+                </li>
+                <li th:classappend="${unitCount > 0} ? 'done'">
+                    <span class="check" aria-hidden="true"></span>
+                    <div><strong th:text="#{home.step2}">Add its units</strong><small th:text="#{home.step2.text}">…</small></div>
+                    <a class="btn btn-secondary" th:href="@{/properties}" th:text="#{home.openProperties}">Open properties</a>
+                </li>
+                <li th:classappend="${tenantCount > 0} ? 'done'">
+                    <span class="check" aria-hidden="true"></span>
+                    <div><strong th:text="#{home.step3}">Add your tenants</strong><small th:text="#{home.step3.text}">…</small></div>
+                    <a class="btn btn-secondary" th:href="@{/tenants/new}" th:text="#{tenants.add}">Add tenant</a>
+                </li>
+            </ol>
+        </section>
+
+        <p class="muted center-note">
+            <span th:text="#{home.analyticsSoon}">Analytics arrive with leases and payments.</span>
+            <a th:href="@{/demo/dashboard}" th:text="#{home.previewLink}">Preview the analytics dashboard</a>
+        </p>
+    </div>
+</main>
+</body>
+</html>

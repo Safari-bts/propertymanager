@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page(${tenant} != null ? #{tenants.edit} : #{tenants.add}, 'tenants', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(${tenant} != null ? #{tenants.edit} : #{tenants.add}, ${tenant} != null ? ${tenant.fullName} : #{tenants.form.sub}, ~{})}"></header>
+    <div class="app-content narrow">
+        <form class="card form" method="post" th:object="${form}" novalidate
+              th:action="${tenant} != null ? @{/tenants/{id}(id=${tenant.id})} : @{/tenants}">
+            <div th:replace="~{fragments/forms :: field('fullName', #{f.fullName}, 'text', 'off')}"></div>
+            <div class="field-row">
+                <div th:replace="~{fragments/forms :: field('phone', #{f.phone}, 'tel', 'off')}"></div>
+                <div th:replace="~{fragments/forms :: field('email', #{f.emailOptional}, 'email', 'off')}"></div>
+            </div>
+            <fieldset class="field">
+                <legend th:text="#{f.tenantLanguage}">Language for messages</legend>
+                <div class="choice-row">
+                    <label class="choice"><input type="radio" th:field="*{preferredLocale}" value="sw"> Kiswahili</label>
+                    <label class="choice"><input type="radio" th:field="*{preferredLocale}" value="en"> English</label>
+                </div>
+                <p class="hint" th:text="#{f.tenantLanguage.hint}">Used for reminders.</p>
+            </fieldset>
+            <div class="field" th:classappend="${#fields.hasErrors('notes')} ? 'has-error'">
+                <label for="notes" th:text="#{f.notes}">Notes</label>
+                <textarea th:field="*{notes}" rows="3" maxlength="500"></textarea>
+                <p class="field-error" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}">Error</p>
+            </div>
+            <div class="form-actions">
+                <a class="btn btn-ghost" th:href="@{/tenants}" th:text="#{f.cancel}">Cancel</a>
+                <button type="submit" class="btn btn-primary" th:text="#{f.save}">Save</button>
+            </div>
+        </form>
+
+        <form th:if="${tenant}" class="card danger-zone" method="post" th:action="@{/tenants/{id}/delete(id=${tenant.id})}"
+              th:attr="data-confirm=#{tenants.delete.confirm(${tenant.fullName})}">
+            <div><strong th:text="#{tenants.delete}">Delete tenant</strong><p class="muted" th:text="#{tenants.delete.text}">Cannot be undone.</p></div>
+            <button type="submit" class="btn btn-danger" th:text="#{f.delete}">Delete</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

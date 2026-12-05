@@ -42,11 +42,6 @@ document.addEventListener("DOMContentLoaded", function () {
     col.addEventListener("blur", function () { tip.hidden = true; });
   });
 
-  // 3. Sidebar drawer on small screens.
-  var app = document.querySelector(".app");
-  document.querySelectorAll("[data-sidebar-toggle]").forEach(function (b) {
-    b.addEventListener("click", function () { app.classList.toggle("sidebar-open"); });
-  });
 
   // 4. Period switch (visual only in the preview; wired to real data on Day 3).
   document.querySelectorAll(".segmented").forEach(function (group) {

@@ -8,13 +8,15 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Day 1: public pages only. Form login and the landlord account store are added on Day 2.
+ * Public: landing, language, sign-in/up, the dashboard design preview and the FAQ API.
+ * Everything else requires a signed-in landlord.
  */
 @Configuration
 public class SecurityConfig {
 
     private static final String[] PUBLIC_PATHS = {
-            "/", "/language", "/demo/**", "/api/support/**", "/css/**", "/js/**", "/img/**", "/favicon.svg", "/actuator/health", "/error"
+            "/", "/language", "/login", "/signup", "/demo/**", "/api/support/**",
+            "/css/**", "/js/**", "/img/**", "/favicon.svg", "/actuator/health", "/error"
     };
 
     @Bean
@@ -23,14 +25,25 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PUBLIC_PATHS).permitAll()
                         .anyRequest().authenticated())
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .usernameParameter("email")
+                        .defaultSuccessUrl("/dashboard", true)
+                        .failureUrl("/login?error")
+                        .permitAll())
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login?logout")
+                        .deleteCookies("JSESSIONID"))
                 .headers(headers -> headers
                         .contentSecurityPolicy(csp -> csp.policyDirectives(
                                 "default-src 'self'; style-src 'self' https://fonts.googleapis.com; "
                                         + "font-src https://fonts.gstatic.com; img-src 'self' data:; "
-                                        + "frame-ancestors 'none'")));
+                                        + "form-action 'self'; frame-ancestors 'none'")));
         return http.build();
     }
 
+    /** BCrypt by default, with a {bcrypt} prefix so the algorithm can be upgraded later. */
     @Bean
     PasswordEncoder passwordEncoder() {
         return PasswordEncoderFactories.createDelegatingPasswordEncoder();

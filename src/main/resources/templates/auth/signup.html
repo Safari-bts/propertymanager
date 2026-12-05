@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{signup.title})}"></head>
+<body>
+<div class="auth">
+    <main class="auth-main">
+        <a class="brand" th:href="@{/}"><img class="brand-mark" th:src="@{/favicon.svg}" alt=""><span>Property Manager</span></a>
+        <div class="auth-card">
+            <h1 th:text="#{signup.title}">Create your account</h1>
+            <p class="muted" th:text="#{signup.subtitle}">Free during beta.</p>
+
+            <form method="post" th:action="@{/signup}" th:object="${form}" class="form" novalidate>
+                <div th:replace="~{fragments/forms :: field('fullName', #{f.fullName}, 'text', 'name')}"></div>
+                <div th:replace="~{fragments/forms :: field('email', #{f.email}, 'email', 'email')}"></div>
+                <div th:replace="~{fragments/forms :: field('phone', #{f.phoneOptional}, 'tel', 'tel')}"></div>
+                <div th:replace="~{fragments/forms :: field('password', #{f.passwordNew}, 'password', 'new-password')}"></div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block" th:text="#{signup.submit}">Create account</button>
+            </form>
+            <p class="auth-switch"><span th:text="#{signup.haveAccount}">Already registered?</span>
+                <a th:href="@{/login}" th:text="#{nav.signin}">Sign in</a></p>
+        </div>
+    </main>
+
+    <aside th:fragment="brandPanel" class="auth-panel" aria-hidden="true">
+        <div class="auth-panel-inner">
+            <h2 th:text="#{auth.panel.title}">Every shilling, every unit, in one place.</h2>
+            <ul>
+                <li th:text="#{auth.panel.p1}">Rent tracking with M-Pesa references</li>
+                <li th:text="#{auth.panel.p2}">Reminders drafted by Claude</li>
+                <li th:text="#{auth.panel.p3}">English and Kiswahili</li>
+                <li th:text="#{auth.panel.p4}">Your data visible only to you</li>
+            </ul>
+        </div>
+        <div class="weave"></div>
+    </aside>
+</div>
+<div th:replace="~{fragments/layout :: chat}"></div>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(#{tenants.title}, 'tenants', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(#{tenants.title}, #{tenants.count(${#lists.size(tenants)})}, ~{::.page-actions})}">
+        <div class="topbar-actions page-actions">
+            <a class="btn btn-primary" th:href="@{/tenants/new}" th:text="'+ ' + #{tenants.add}">+ Add tenant</a>
+        </div>
+    </header>
+    <div class="app-content">
+        <form class="search" method="get" th:action="@{/tenants}" role="search">
+            <label class="sr-only" for="q" th:text="#{tenants.search}">Search</label>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="q" name="q" type="search" th:value="${q}" th:placeholder="#{tenants.search}">
+        </form>
+
+        <div class="empty card" th:if="${#lists.isEmpty(tenants)}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/></svg>
+            <h2 th:text="${q} ? #{tenants.noMatch} : #{tenants.empty.title}">No tenants yet</h2>
+            <p th:unless="${q}" th:text="#{tenants.empty.text}">Add the people who rent from you.</p>
+            <a th:unless="${q}" class="btn btn-primary" th:href="@{/tenants/new}" th:text="#{tenants.add}">Add tenant</a>
+        </div>
+
+        <article class="card table-card" th:unless="${#lists.isEmpty(tenants)}">
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr>
+                        <th th:text="#{dash.col.tenant}">Tenant</th>
+                        <th th:text="#{f.phone}">Phone</th>
+                        <th th:text="#{f.email}">Email</th>
+                        <th th:text="#{f.tenantLanguage}">Language</th>
+                        <th><span class="sr-only" th:text="#{dash.col.action}">Action</span></th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${tenants}">
+                        <td><div class="person"><span class="avatar sm" th:text="${t.initials}">NJ</span><strong th:text="${t.fullName}">Name</strong></div></td>
+                        <td class="num" th:text="${t.phone}">+255</td>
+                        <td th:text="${t.email} ?: '—'">email</td>
+                        <td><span class="badge badge-neutral" th:text="${t.preferredLocale == 'sw'} ? 'Kiswahili' : 'English'">SW</span></td>
+                        <td class="row-action"><a class="btn btn-ghost" th:href="@{/tenants/{id}/edit(id=${t.id})}" th:text="#{f.edit}">Edit</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    </div>
+</main>
+</body>
+</html>
