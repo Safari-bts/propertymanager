@@ -1,51 +1,119 @@
-# PropertyManager (Spring Boot Edition) 🏢
+# Property Manager 🏠
 
-**A secure, bilingual (English & Kiswahili), multi-tenant SaaS platform for modern rental property management.**
+**A bilingual (English & Kiswahili) rent-management web app for small landlords in Tanzania and East Africa, with Claude-drafted rent reminders.**
 
-> **Note on this Repository:** This is the Java/Spring Boot implementation of the PropertyManager platform. It is a direct architectural port of a previously built Python/Django system, designed to deepen expertise in enterprise Java ecosystems, Spring Boot, and modern UI/UX practices.
+Built by **Bright Safari** (BSc Computer Science & AI, University of Cape Town) for the **Claude Builder Club @ UCT – Claude Buildathon Showcase (December 2026)**.
 
-Prepared by **Bright Safari** *(BSc Computer Science & AI, University of Cape Town)*
-
----
-
-## 📖 Overview
-
-**PropertyManager** is a centralized, web-based SaaS platform designed to replace manual, fragmented property management workflows. Built specifically with East Africa and Tanzania in mind, it empowers landlords to automate rent tracking, communicate seamlessly with tenants, and manage portfolios in either **English** or **Kiswahili**.
-
-### 🚧 Current Progress (Phases 1 & 2 Complete)
-The application currently features a fully containerized Spring Boot backend, a dynamic localized user interface, and a high-converting SaaS landing page.
-*   **Modern UI Shell:** Dark/Light mode toggle, responsive design, and reusable Thymeleaf layout fragments.
-*   **Full Bilingual Support:** Seamless switching between English and Kiswahili using Spring's `MessageSource` and `LocaleResolver` (persisted via HTTP-only cookies).
-*   **Infrastructure as Code:** Dockerized MySQL 8 and Redis 7 environments with automated Flyway database migrations.
+> **Status:** prototype in progress. See [BUILD_PLAN.md](BUILD_PLAN.md) for the day-by-day plan and what is finished.
+> All names, properties and figures in the app and screenshots are **invented demo data**.
 
 ---
 
-## 🛠️ Tech Stack & Architecture
+## The problem
 
-This project follows a pragmatic, containerized **monolith-first architecture** using the latest enterprise Java standards.
+Many landlords in East Africa still track rent in notebooks, spreadsheets and WhatsApp threads. Payments arrive through M-Pesa, Tigo Pesa, Airtel Money, bank transfers and cash. It is hard to see who has paid, who is behind and by how much. Chasing tenants is also awkward, especially when landlord and tenant prefer different languages.
 
-*   **Backend:** Java 21 (LTS), Spring Boot 4.x
-*   **Data Access:** Spring Data JPA + Hibernate
-*   **Database Migrations:** Flyway
-*   **Database:** MySQL 8
-*   **Caching & Async:** Redis (configured, ready for Phase 7 jobs)
-*   **Frontend:** Thymeleaf, Vanilla CSS (Custom Design System), Progressive JS
-*   **Localization:** Spring `MessageSource` + `i18n` property bundles
-*   **Containerization:** Docker & Docker Compose
+## What it does
+
+| Feature | Status |
+|---|---|
+| Landing page, language chooser, EN ⇄ SW switch on every page, light/dark theme | ✅ Done |
+| Support & FAQ chat bubble (bilingual, works on every page) | ✅ Done |
+| Analytical dashboard design (KPIs, collection chart, arrears ageing, occupancy, payment methods, overdue list) | ✅ Design preview with sample data |
+| Landlord sign-up / sign-in, each landlord's data fully isolated | 🔜 Day 2 |
+| Properties, units, tenants | 🔜 Day 2 |
+| Leases, payments (with mobile-money reference codes), arrears calculation, live dashboard | 🔜 Day 3 |
+| **Claude-drafted reminders**: polite, accurate, in the tenant's language; landlord reviews before sending | 🔜 Day 4 |
+
+**Try the dashboard preview:** run the app and open <http://localhost:8000/demo/dashboard>. No login needed; it uses invented sample data.
+
+## Tech stack
+
+| Layer | Choice |
+|---|---|
+| Language / framework | Java 21, Spring Boot 4 (Spring MVC, Spring Security, Spring Data JPA) |
+| Database | MySQL 8, schema managed by Flyway migrations |
+| Cache / jobs | Redis 7 |
+| UI | Server-rendered Thymeleaf, hand-written CSS design system ("Savanna"), small vanilla-JS enhancements |
+| Charts | Server-rendered SVG (no chart library); colours checked for colour-blind safety and contrast |
+| i18n | Spring `MessageSource` bundles (`messages.properties`, `messages_sw.properties`), cookie-based locale |
+| AI | Anthropic Claude API via the official Java SDK (Day 4) |
+| Dev environment | Docker Compose (MySQL + Redis) |
+
+### Design and security choices
+
+- **Multi-landlord isolation.** Every business table carries `landlord_id`, and every query is scoped to the signed-in landlord.
+- **Strict Content-Security-Policy.** No inline scripts or styles, so chart widths and tooltips are applied through JS/SVG attributes.
+- **No secrets in the repo.** Database and API credentials come from environment variables. `.env` is git-ignored.
+- **Accessible charts.** Every chart has a legend, a keyboard-reachable tooltip and a "View as table" fallback. Status is never shown by colour alone.
+
+## Project structure
+
+```
+src/main/java/com/brightsafari/propertymanager/
+├── config/        Locale (EN/SW) configuration
+├── dashboard/     Dashboard view model, SVG chart geometry, sample data
+├── security/      Spring Security configuration
+├── support/       FAQ chat service + JSON API
+└── web/           Page controllers
+src/main/resources/
+├── db/migration/  Flyway SQL migrations
+├── i18n/          English + Kiswahili message bundles
+├── static/        CSS design system, JS (theme, chat, dashboard)
+└── templates/     Thymeleaf pages and fragments
+```
+
+## Running locally
+
+**Prerequisites:** JDK 21, Docker Desktop (running) and Git.
+
+```bash
+git clone <this-repo-url>
+cd propertymanager
+```
+
+Start MySQL and Redis:
+
+```bash
+docker compose up -d
+```
+
+Run the app (Flyway creates the tables on first start):
+
+```bash
+./mvnw spring-boot:run
+```
+
+Then open <http://localhost:8000>.
+
+### Configuration
+
+The defaults match `docker-compose.yml` and are for local development only. Override them with environment variables:
+
+| Variable | Default |
+|---|---|
+| `DB_URL` | `jdbc:mysql://localhost:3306/propertymanager?...` |
+| `DB_USER` / `DB_PASSWORD` | `pm_user` / `pm_password` |
+| `REDIS_HOST` / `REDIS_PORT` | `localhost` / `6379` |
+| `PORT` | `8000` |
+| `ANTHROPIC_API_KEY` | *(Day 4: needed only for AI reminders)* |
+
+## How Claude was used
+
+This project is being built with **Claude Code** (Claude Opus) as a pair-programmer. Claude wrote most of the code from my instructions. I make the product decisions, review what it produces and test it in the browser.
+
+My decisions so far:
+- Rebuild from scratch on the same stack, rather than keep an earlier AI-generated prototype.
+- Use an original visual design instead of one imitating another company's brand.
+- Make the AI feature reminder *drafting* with a human in the loop: nothing is sent automatically.
+- Add a support/FAQ chat bubble and an analytics-style dashboard.
+
+Every feature is checked in the browser in both languages and both themes before it is committed. A fuller account, including what was corrected along the way, will be added for the submission.
+
+## Privacy
+
+The app is demonstrated only with invented data. No real tenant information is used, in line with South Africa's POPIA and Tanzania's data-protection law.
 
 ---
 
-## 🚀 Getting Started (Local Development)
-
-### Prerequisites
-*   [JDK 21](https://adoptium.net/) (Temurin recommended)
-*   [Docker Desktop](https://www.docker.com/products/docker-desktop/) (running)
-*   Maven (or use the included `./mvnw` wrapper)
-*   Git
-
-### Installation & Setup
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/your-username/propertymanager-springboot.git
-   cd propertymanager-springboot
+© 2026 Bright Safari. All rights reserved.

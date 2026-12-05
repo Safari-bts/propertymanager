@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Signed-in app sidebar. Param: active = nav key of the current page -->
+<aside th:fragment="sidebar(active)" class="sidebar" id="sidebar">
+    <a class="brand sidebar-brand" th:href="@{/}">
+        <img class="brand-mark" th:src="@{/favicon.svg}" alt="">
+        <span>Property Manager</span>
+    </a>
+
+    <nav class="side-nav" th:aria-label="#{app.nav.label}">
+        <p class="side-label" th:text="#{app.nav.portfolio}">Portfolio</p>
+        <a th:href="@{/demo/dashboard}" th:classappend="${active == 'overview'} ? 'active'"
+           th:attr="aria-current=${active == 'overview'} ? 'page' : null">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/></svg>
+            <span th:text="#{app.nav.overview}">Overview</span>
+        </a>
+        <a th:href="@{/properties}" th:classappend="${active == 'properties'} ? 'active'">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>
+            <span th:text="#{app.nav.properties}">Properties</span>
+        </a>
+        <a th:href="@{/tenants}" th:classappend="${active == 'tenants'} ? 'active'">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>
+            <span th:text="#{app.nav.tenants}">Tenants</span>
+        </a>
+        <a th:href="@{/leases}" th:classappend="${active == 'leases'} ? 'active'">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></svg>
+            <span th:text="#{app.nav.leases}">Leases</span>
+        </a>
+
+        <p class="side-label" th:text="#{app.nav.money}">Money</p>
+        <a th:href="@{/payments}" th:classappend="${active == 'payments'} ? 'active'">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+            <span th:text="#{app.nav.payments}">Payments</span>
+        </a>
+        <a th:href="@{/reminders}" th:classappend="${active == 'reminders'} ? 'active'">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+            <span th:text="#{app.nav.reminders}">AI reminders</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-foot">
+        <div class="lang-switch" role="group" th:aria-label="#{nav.language}" th:with="lang=${#locale.language}">
+            <a th:href="@{''(lang='en')}" th:attr="aria-current=${lang == 'en'}">EN</a>
+            <a th:href="@{''(lang='sw')}" th:attr="aria-current=${lang == 'sw'}">SW</a>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon theme-toggle" data-theme-toggle
+                th:aria-label="#{nav.theme}" th:title="#{nav.theme}">
+            <span class="icon-sun" aria-hidden="true">☀</span>
+            <span class="icon-moon" aria-hidden="true">☾</span>
+        </button>
+    </div>
+</aside>
+
+</body>
+</html>

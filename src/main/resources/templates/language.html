@@ -1,161 +1,26 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Choose your language · Chagua lugha yako</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style>
-        :root {
-            --bg-base: #0f172a;       /* Deep dark blue */
-            --bg-card: #1e293b;       /* Slightly lighter card */
-            --bg-item: #0f172a;       /* Darker inset item */
-            --border-color: #334155;  /* Subtle borders */
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --accent: #3b82f6;
-        }
-        
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        
-        body {
-            background-color: var(--bg-base);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1.5rem;
-            color: var(--text-main);
-        }
-
-        .card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 1.5rem; /* 24px */
-            padding: 2.5rem;
-            max-width: 440px;
-            width: 100%;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            text-align: center;
-        }
-
-        /* The glowing app icon */
-        .app-icon {
-            width: 4rem;
-            height: 4rem;
-            margin: 0 auto 1.5rem auto;
-            background: linear-gradient(135deg, #06b6d4, #3b82f6);
-            border-radius: 1rem;
-            box-shadow: 0 0 25px rgba(59, 130, 246, 0.4);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        /* Inner glow to match the screenshot */
-        .app-icon::after {
-            content: "";
-            width: 2rem;
-            height: 2rem;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 50%;
-            filter: blur(8px);
-        }
-
-        h1 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-            letter-spacing: -0.025em;
-        }
-
-        .subtitle {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            margin-bottom: 2rem;
-            line-height: 1.5;
-        }
-
-        .options {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        button {
-            background-color: var(--bg-item);
-            border: 1px solid var(--border-color);
-            border-radius: 1rem;
-            padding: 1.25rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-align: left;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            width: 100%;
-            color: var(--text-main);
-            font-family: inherit;
-        }
-
-        button:hover {
-            border-color: #475569;
-            background-color: #1e293b;
-            transform: translateY(-1px);
-        }
-
-        button:active {
-            transform: translateY(0);
-        }
-
-        .flag {
-            font-size: 2rem;
-            line-height: 1;
-        }
-
-        .lang-details {
-            display: flex;
-            flex-direction: column;
-            gap: 0.25rem;
-        }
-
-        .lang-name {
-            font-size: 1.1rem;
-            font-weight: 600;
-        }
-
-        .lang-sub {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-    </style>
-</head>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{language.title})}"></head>
 <body>
-    <div class="card">
-        <!-- Glowing Icon -->
-        <div class="app-icon"></div>
+<main class="lang-page">
+    <div class="card lang-card">
+        <img th:src="@{/favicon.svg}" alt="" width="56" height="56">
+        <h2>Welcome · Karibu</h2>
+        <p>Choose your language to continue.<br>Chagua lugha yako ili kuendelea.</p>
 
-        <h1>Choose your language</h1>
-        <p class="subtitle" th:text="#{language.welcome}">Karibu! Please select your preferred language to continue.</p>
-
-        <form method="post" th:action="@{/language}" class="options">
-            <!-- Hidden field to preserve the ?next= parameter -->
-            <input type="hidden" name="next" th:if="${next != null}" th:value="${next}">
-            
-            <button type="submit" name="lang" value="en">
-                <span class="flag">🇬🇧</span>
-                <div class="lang-details">
-                    <span class="lang-name" th:text="#{language.english}">English</span>
-                    <span class="lang-sub" th:text="#{language.english.sub}">Continue in English</span>
-                </div>
+        <form class="lang-options" method="post" th:action="@{/language}">
+            <button class="lang-option" type="submit" name="lang" value="en">
+                <span class="code">EN</span>
+                <span><strong>English</strong><small>Continue in English</small></span>
             </button>
-            
-            <button type="submit" name="lang" value="sw">
-                <span class="flag">🇹🇿</span>
-                <div class="lang-details">
-                    <span class="lang-name" th:text="#{language.swahili}">Kiswahili</span>
-                    <span class="lang-sub" th:text="#{language.swahili.sub}">Endelea kwa Kiswahili</span>
-                </div>
+            <button class="lang-option" type="submit" name="lang" value="sw">
+                <span class="code">SW</span>
+                <span><strong>Kiswahili</strong><small>Endelea kwa Kiswahili</small></span>
             </button>
         </form>
+        <p class="muted lang-foot">You can change this any time · Unaweza kubadilisha wakati wowote</p>
     </div>
+</main>
+<div class="weave" aria-hidden="true"></div>
 </body>
 </html>

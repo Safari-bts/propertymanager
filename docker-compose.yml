@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: rootpass
-      MYSQL_DATABASE: propertymanager_db
+      MYSQL_DATABASE: propertymanager
       MYSQL_USER: pm_user
       MYSQL_PASSWORD: pm_password
     ports:

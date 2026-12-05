@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{dash.title})}"></head>
+<body class="app-body">
+
+<div class="app">
+    <aside th:replace="~{fragments/app :: sidebar('overview')}"></aside>
+
+    <div class="app-main">
+        <!-- Top bar -->
+        <header class="topbar">
+            <button type="button" class="btn btn-ghost btn-icon menu-toggle" data-sidebar-toggle
+                    aria-controls="sidebar" th:aria-label="#{app.menu}">☰</button>
+            <div class="topbar-title">
+                <h1 th:text="#{dash.title}">Overview</h1>
+                <p th:text="#{dash.subtitle(${d.periodLabel})}">December 2026 · All properties</p>
+            </div>
+            <div class="topbar-actions">
+                <div class="segmented" role="group" th:aria-label="#{dash.period}">
+                    <button type="button" aria-pressed="true" th:text="#{dash.period.month}">Month</button>
+                    <button type="button" aria-pressed="false" th:text="#{dash.period.quarter}">Quarter</button>
+                    <button type="button" aria-pressed="false" th:text="#{dash.period.year}">Year</button>
+                </div>
+                <a class="btn btn-primary" href="#" th:text="#{dash.recordPayment}">+ Record payment</a>
+                <span class="avatar" aria-hidden="true">AM</span>
+            </div>
+        </header>
+
+        <main class="app-content">
+            <div class="demo-banner" th:if="${demo}">
+                <strong th:text="#{dash.demo.title}">Design preview</strong>
+                <span th:text="#{dash.demo.text}">Sample data.</span>
+            </div>
+
+            <!-- KPI row: hero figure + four stat tiles -->
+            <section class="kpis">
+                <article class="card hero-kpi">
+                    <p class="kpi-label" th:text="#{dash.hero.label}">Rent collected this month</p>
+                    <p class="hero-figure"><span class="hero-cur" th:text="${#strings.substringBefore(d.hero.collected, ' ')}">TZS</span><span th:text="${#strings.substringAfter(d.hero.collected, ' ')}">3,140,000</span></p>
+                    <p class="kpi-sub" th:text="#{dash.hero.of(${d.hero.expected})}">of TZS 4,200,000 expected</p>
+                    <div class="meter" role="meter" aria-valuemin="0" aria-valuemax="100"
+                         th:attr="aria-valuenow=${d.hero.ratePct},aria-label=#{dash.hero.rate}">
+                        <span class="meter-fill" th:attr="data-pct=${d.hero.ratePct}"></span>
+                    </div>
+                    <div class="kpi-foot">
+                        <span><strong th:text="${d.hero.ratePct} + '%'">75%</strong> <span th:text="#{dash.hero.rate}">collection rate</span></span>
+                        <span class="delta" th:classappend="${d.hero.rateDeltaGood} ? 'good' : 'bad'">
+                            <span aria-hidden="true">▲</span> <span th:text="${d.hero.rateDelta}">+6 pts</span>
+                        </span>
+                    </div>
+                </article>
+
+                <article class="card stat-tile" th:each="t : ${d.tiles}">
+                    <p class="kpi-label" th:text="#{${t.labelKey}}">Label</p>
+                    <div class="stat-row">
+                        <p class="stat-big" th:text="${t.value}">1.46M</p>
+                        <svg class="spark" viewBox="0 0 96 28" width="96" height="28" aria-hidden="true">
+                            <polyline th:attr="points=${t.spark.points}"/>
+                            <circle r="4" th:attr="cx=${t.spark.lastX},cy=${t.spark.lastY}"/>
+                        </svg>
+                    </div>
+                    <p class="delta" th:classappend="${t.good} ? 'good' : 'bad'">
+                        <span aria-hidden="true" th:text="${t.up} ? '▲' : '▼'">▲</span>
+                        <span th:text="${t.delta}">+12%</span>
+                        <span class="muted" th:text="#{${t.deltaContextKey}}">vs last month</span>
+                    </p>
+                </article>
+            </section>
+
+            <!-- Charts row -->
+            <section class="grid-2-1">
+                <article class="card chart-card">
+                    <header class="card-head">
+                        <div>
+                            <h2 th:text="#{dash.chart.title}">Rent collection</h2>
+                            <p th:text="#{dash.chart.sub}">Collected vs expected, last 6 months</p>
+                        </div>
+                        <ul class="legend">
+                            <li><span class="key key-bar"></span><span th:text="#{dash.chart.collected}">Collected</span></li>
+                            <li><span class="key key-line"></span><span th:text="#{dash.chart.expected}">Expected</span></li>
+                        </ul>
+                    </header>
+
+                    <svg class="col-chart" role="img" th:attr="viewBox='0 0 ' + ${d.collections.width} + ' ' + ${d.collections.height},aria-label=#{dash.chart.title}">
+                        <g class="grid">
+                            <g th:each="tk : ${d.collections.ticks}">
+                                <line x1="48" th:attr="x2=${d.collections.width - 8},y1=${tk.y},y2=${tk.y}"/>
+                                <text x="40" text-anchor="end" dominant-baseline="middle" th:attr="y=${tk.y}" th:text="${tk.label}">1M</text>
+                            </g>
+                        </g>
+                        <g th:each="c : ${d.collections.columns}" class="col" tabindex="0"
+                           th:attr="data-tip-title=${c.month} + (${c.current} ? ' · ' + #{dash.chart.soFar} : ''),
+                                    data-tip-a=#{dash.chart.collected} + '|' + ${c.collected},
+                                    data-tip-b=#{dash.chart.expected} + '|' + ${c.expected},
+                                    data-tip-c=#{dash.hero.rate} + '|' + ${c.ratePct} + '%'">
+                            <rect class="hit" th:attr="x=${c.slotX},width=${c.slotW},y=0,height=${d.collections.baselineY}"/>
+                            <path class="bar" th:classappend="${c.current} ? 'current'"
+                                  th:attr="d='M' + ${c.barX} + ',' + ${d.collections.baselineY}
+                                    + ' V' + ${c.barY + 4} + ' q0,-4 4,-4 h16 q4,0 4,4 V' + ${d.collections.baselineY} + ' Z'"/>
+                            <line class="marker" th:attr="x1=${c.x - 20},x2=${c.x + 20},y1=${c.markerY},y2=${c.markerY}"/>
+                            <text class="x-label" text-anchor="middle" th:attr="x=${c.x},y=${d.collections.height - 8}" th:text="${c.month}">Dec</text>
+                        </g>
+                        <line class="baseline" x1="48" th:attr="x2=${d.collections.width - 8},y1=${d.collections.baselineY},y2=${d.collections.baselineY}"/>
+                    </svg>
+
+                    <details class="table-view">
+                        <summary th:text="#{dash.viewTable}">View as table</summary>
+                        <table class="table">
+                            <thead><tr>
+                                <th th:text="#{dash.col.month}">Month</th>
+                                <th class="num" th:text="#{dash.chart.collected}">Collected</th>
+                                <th class="num" th:text="#{dash.chart.expected}">Expected</th>
+                                <th class="num" th:text="#{dash.hero.rate}">Rate</th>
+                            </tr></thead>
+                            <tbody><tr th:each="c : ${d.collections.columns}">
+                                <td th:text="${c.month}">Dec</td>
+                                <td class="num" th:text="${c.collected}">–</td>
+                                <td class="num" th:text="${c.expected}">–</td>
+                                <td class="num" th:text="${c.ratePct} + '%'">–</td>
+                            </tr></tbody>
+                        </table>
+                    </details>
+                </article>
+
+                <article class="card">
+                    <header class="card-head">
+                        <div>
+                            <h2 th:text="#{dash.aging.title}">Arrears by age</h2>
+                            <p><span th:text="#{dash.aging.total}">Total outstanding</span> · <strong class="money" th:text="${d.agingTotal}">TZS</strong></p>
+                        </div>
+                    </header>
+                    <ul class="bars bars-accent">
+                        <li th:each="b : ${d.aging}">
+                            <div class="bar-meta">
+                                <span><span th:text="${b.label}">0–30</span> <span class="muted" th:text="#{dash.aging.days}">days</span></span>
+                                <span class="money" th:text="${b.value}">TZS</span>
+                            </div>
+                            <div class="bar-track"><span class="bar-fill" th:attr="data-pct=${b.pct}"></span></div>
+                            <small class="muted" th:text="#{dash.aging.tenants(${b.count})}">3 tenants</small>
+                        </li>
+                    </ul>
+                </article>
+            </section>
+
+            <!-- Table + side panels -->
+            <section class="grid-2-1">
+                <article class="card table-card">
+                    <header class="card-head">
+                        <div>
+                            <h2 th:text="#{dash.overdue.title}">Needs attention</h2>
+                            <p th:text="#{dash.overdue.sub}">Tenants with an unpaid balance, most overdue first</p>
+                        </div>
+                        <a class="btn btn-secondary" href="#" th:text="#{dash.viewAll}">View all</a>
+                    </header>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead><tr>
+                                <th th:text="#{dash.col.tenant}">Tenant</th>
+                                <th th:text="#{dash.col.unit}">Unit</th>
+                                <th class="num" th:text="#{dash.col.owed}">Owed</th>
+                                <th class="num" th:text="#{dash.col.late}">Days late</th>
+                                <th th:text="#{dash.col.status}">Status</th>
+                                <th><span class="sr-only" th:text="#{dash.col.action}">Action</span></th>
+                            </tr></thead>
+                            <tbody>
+                            <tr th:each="r : ${d.overdue}">
+                                <td>
+                                    <div class="person">
+                                        <span class="avatar sm" th:text="${r.initials}">JK</span>
+                                        <strong th:text="${r.tenant}">Name</strong>
+                                    </div>
+                                </td>
+                                <td><span th:text="${r.unit}">B3</span> <small class="muted" th:text="'· ' + ${r.property}">Sinza</small></td>
+                                <td class="num" th:text="${r.owed}">TZS</td>
+                                <td class="num" th:text="${r.daysLate}">38</td>
+                                <td><span class="badge" th:classappend="'badge-' + ${r.badge}" th:text="#{${r.statusKey}}">Overdue</span></td>
+                                <td class="row-action">
+                                    <button type="button" class="btn btn-ai">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+                                        <span th:text="#{dash.draftReminder}">Draft reminder</span>
+                                    </button>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <div class="stack">
+                    <article class="card">
+                        <header class="card-head"><h2 th:text="#{dash.occ.title}">Occupancy by property</h2></header>
+                        <ul class="bars">
+                            <li th:each="b : ${d.occupancy}">
+                                <div class="bar-meta">
+                                    <span th:text="${b.label}">Mbezi</span>
+                                    <span class="num"><span th:text="${b.value}">10/10</span> <span class="muted" th:text="'· ' + ${b.pct} + '%'">100%</span></span>
+                                </div>
+                                <div class="bar-track"><span class="bar-fill" th:attr="data-pct=${b.pct}"></span></div>
+                            </li>
+                        </ul>
+                    </article>
+                    <article class="card">
+                        <header class="card-head"><h2 th:text="#{dash.methods.title}">How tenants pay</h2></header>
+                        <ul class="bars">
+                            <li th:each="b : ${d.methods}">
+                                <div class="bar-meta">
+                                    <span th:text="${b.label}">M-Pesa</span>
+                                    <span class="num" th:text="${b.detail}">60%</span>
+                                </div>
+                                <div class="bar-track"><span class="bar-fill" th:attr="data-pct=${b.pct}"></span></div>
+                                <small class="muted money" th:text="${b.value}">TZS</small>
+                            </li>
+                        </ul>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Activity -->
+            <section class="card">
+                <header class="card-head"><h2 th:text="#{dash.activity.title}">Recent activity</h2></header>
+                <ol class="activity">
+                    <li th:each="a : ${d.activity}" th:class="'act act-' + ${a.kind}">
+                        <span class="act-dot" aria-hidden="true"></span>
+                        <span class="act-text" th:text="${#messages.msgWithParams(a.textKey, a.args)}">Text</span>
+                        <time class="muted" th:text="#{${a.when}}">2h ago</time>
+                    </li>
+                </ol>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div class="chart-tooltip" role="status" hidden></div>
+<div th:replace="~{fragments/layout :: chat}"></div>
+<script th:src="@{/js/dashboard.js}" defer></script>
+</body>
+</html>

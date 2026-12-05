@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{landing.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+
+<main>
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-sun" aria-hidden="true"></div>
+        <div class="container hero-grid">
+            <div>
+                <span class="eyebrow" th:text="#{landing.eyebrow}">For landlords in East Africa</span>
+                <h1 th:utext="#{landing.hero.title}">Rent, tenants and reminders — <span>in one calm place.</span></h1>
+                <p class="hero-lead" th:text="#{landing.hero.lead}">Lead</p>
+                <div class="hero-cta">
+                    <a class="btn btn-primary btn-lg" th:href="@{/signup}" th:text="#{landing.cta.primary}">Create a free account</a>
+                    <a class="btn btn-secondary btn-lg" th:href="@{/login}" th:text="#{landing.cta.secondary}">Sign in</a>
+                </div>
+                <p class="hero-note"><span th:text="#{landing.hero.note}">English &amp; Kiswahili</span> ·
+                    <a th:href="@{/demo/dashboard}" th:text="#{landing.demo}">See the dashboard demo →</a></p>
+            </div>
+
+            <!-- Illustrative product preview (invented sample data) -->
+            <div class="card preview" aria-hidden="true">
+                <div class="preview-head">
+                    <strong th:text="#{landing.preview.title}">December rent</strong>
+                    <span class="badge badge-neutral">Mbezi Heights</span>
+                </div>
+                <div class="preview-stats">
+                    <div class="stat">
+                        <div class="stat-label" th:text="#{landing.preview.expected}">Expected</div>
+                        <div class="stat-value">4.2M</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label" th:text="#{landing.preview.collected}">Collected</div>
+                        <div class="stat-value">3.1M</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label" th:text="#{landing.preview.occupancy}">Occupancy</div>
+                        <div class="stat-value">92%</div>
+                    </div>
+                </div>
+                <div class="preview-row">
+                    <div><strong>Unit A2 · Neema J.</strong><small>TZS 450,000</small></div>
+                    <span class="badge badge-success" th:text="#{status.paid}">Paid</span>
+                </div>
+                <div class="preview-row">
+                    <div><strong>Unit B1 · Baraka M.</strong><small>TZS 380,000</small></div>
+                    <span class="badge badge-warning" th:text="#{status.partial}">Partial</span>
+                </div>
+                <div class="preview-row">
+                    <div><strong>Unit C4 · Rehema S.</strong><small>TZS 520,000</small></div>
+                    <span class="badge badge-danger" th:text="#{status.overdue}">Overdue</span>
+                </div>
+                <div class="ai-bubble">
+                    <b th:text="#{landing.preview.ai}">Claude draft:</b>
+                    <span th:text="#{landing.preview.aiText}">Habari Rehema…</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section section-alt">
+        <div class="container">
+            <div class="section-head">
+                <h2 th:text="#{landing.features.title}">Everything a small landlord needs</h2>
+                <p th:text="#{landing.features.lead}">Lead</p>
+            </div>
+            <div class="features">
+                <article class="card feature">
+                    <div class="icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M9 3v2m1.05 9.5A18 18 0 0 1 6.4 9m6.6 12 5-10 5 10m-8.6-3h7.2M11 5c-.8 4.6-3.5 8.6-7 11"/></svg>
+                    </div>
+                    <h3 th:text="#{landing.f1.title}">Bilingual by default</h3>
+                    <p th:text="#{landing.f1.text}">Text</p>
+                </article>
+                <article class="card feature">
+                    <div class="icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/></svg>
+                    </div>
+                    <h3 th:text="#{landing.f2.title}">AI reminders</h3>
+                    <p th:text="#{landing.f2.text}">Text</p>
+                </article>
+                <article class="card feature">
+                    <div class="icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01M9 7h6M9 11h6"/></svg>
+                    </div>
+                    <h3 th:text="#{landing.f3.title}">Mobile-money ready</h3>
+                    <p th:text="#{landing.f3.text}">Text</p>
+                </article>
+                <article class="card feature">
+                    <div class="icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    </div>
+                    <h3 th:text="#{landing.f4.title}">Your data stays yours</h3>
+                    <p th:text="#{landing.f4.text}">Text</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="cta-band">
+                <div>
+                    <h2 th:text="#{landing.cta.title}">Ready when you are.</h2>
+                    <p th:text="#{landing.cta.text}">Free while in beta.</p>
+                </div>
+                <a class="btn btn-lg" th:href="@{/signup}" th:text="#{landing.cta.primary}">Create a free account</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: chat}"></div>
+</body>
+</html>
