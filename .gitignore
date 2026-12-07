@@ -35,3 +35,6 @@ build/
 ### Local secrets ###
 .env
 *.local.yml
+
+# Demo video and screenshots for the submission (large, generated)
+demo-media/
