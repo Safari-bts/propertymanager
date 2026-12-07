@@ -30,15 +30,4 @@ Each landlord sees only their own data (row-level isolation, tested).
 | 2 | Sat 5 Dec ✅ | Sign-up/sign-in, landlord isolation, Properties + Units + Tenants CRUD |
 | 3 | Sun 6 Dec ✅ | Tanzanian property shapes (rooms / frames / whole house), leases with advance-payment cycles, payments, arrears, maintenance, live dashboard, phone layout |
 | 4 | Mon 7 Dec ✅ | Deployed on Render (PostgreSQL) at propertymanager.co.tz; Claude reminder drafting (arrears, rent due soon, repair updates) in Kiswahili + English, template fallback, review → send via WhatsApp/SMS → history, tests |
-| 5 | Mon 7 Dec ✅ / Wed 9 Dec | Email codes + emailed reminders (Resend), admin centre, one-click demo account with invented data ✅; still to do: mobile/Kiswahili pass, screenshots / short recording |
-| — | Thu 10 Dec | Draft survey answers in a doc, check links in a private window, **submit** |
-| — | Fri 11 Dec | Deadline (buffer only) |
-
-## Submission checklist (from the participant guide)
-
-- [ ] Registered for the Claude Builder Club and on Amathuba
-- [ ] Title + 1–2 sentence summary
-- [ ] Problem, how it is used, current stage
-- [ ] Honest account of what Claude did vs. what I decided, checked and corrected
-- [ ] Repo link / screenshots / recording (checked in a private window)
-- [ ] No passwords, API keys or real personal data anywhere (demo data is invented)
+| 5 | Mon 7 Dec ✅ | Email codes + emailed reminders (Resend), admin centre, one-click demo account with invented data, demo video and screenshots |
