@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(#{admin.title}, 'admin', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(#{admin.title}, #{admin.subtitle}, ~{})}"></header>
+    <div class="app-content">
+        <nav th:replace="~{admin/bits :: tabs}"></nav>
+
+        <section class="kpis kpis-4">
+            <a class="card stat-tile link-card" th:href="@{/admin/landlords}">
+                <p class="kpi-label" th:text="#{admin.kpi.landlords}">Landlords</p>
+                <p class="stat-big" th:text="${o.landlords}">0</p>
+                <p class="kpi-sub muted" th:text="#{admin.kpi.landlords.sub(${o.new7}, ${o.new30})}">+2 this week</p>
+            </a>
+            <div class="card stat-tile">
+                <p class="kpi-label" th:text="#{admin.kpi.active}">Signed in, last 7 days</p>
+                <p class="stat-big" th:text="${o.active7}">0</p>
+                <p class="kpi-sub muted" th:text="#{admin.kpi.active.sub}">Landlords who used the app</p>
+            </div>
+            <a class="card stat-tile link-card" th:href="@{/admin/landlords(show='unverified')}">
+                <p class="kpi-label" th:text="#{admin.kpi.unverified}">Waiting for email code</p>
+                <p class="stat-big" th:text="${o.unverified}">0</p>
+                <p class="kpi-sub muted" th:text="#{admin.kpi.unverified.sub}">Signed up, code not entered</p>
+            </a>
+            <a class="card stat-tile link-card" th:href="@{/admin/landlords(show='suspended')}">
+                <p class="kpi-label" th:text="#{admin.kpi.suspended}">Suspended</p>
+                <p class="stat-big" th:text="${o.suspended}">0</p>
+                <p class="kpi-sub muted" th:text="#{admin.kpi.suspended.sub}">Can't sign in</p>
+            </a>
+        </section>
+
+        <section class="grid-2-1">
+            <article class="card">
+                <header class="card-head"><div>
+                    <h2 th:text="#{admin.platform}">Across the platform</h2>
+                    <p th:text="#{admin.platform.sub}">Totals from every landlord's records. Counts only.</p>
+                </div></header>
+                <dl class="facts">
+                    <div><dt th:text="#{app.nav.properties}">Properties</dt><dd class="num" th:text="${o.properties}">0</dd></div>
+                    <div><dt th:text="#{home.units}">Spaces</dt><dd class="num" th:text="${o.units}">0</dd></div>
+                    <div><dt th:text="#{app.nav.tenants}">Tenants</dt><dd class="num" th:text="${o.tenants}">0</dd></div>
+                    <div><dt th:text="#{admin.activeLeases}">Active leases</dt><dd class="num" th:text="${o.activeLeases}">0</dd></div>
+                    <div><dt th:text="#{admin.openIssues}">Open repairs</dt><dd class="num" th:text="${o.openIssues}">0</dd></div>
+                    <div><dt th:text="#{admin.rentMonth}">Rent recorded this month</dt>
+                        <dd class="money" th:text="${@fmt.money(o.rentThisMonth)}">TZS 0</dd>
+                        <small class="muted" th:text="#{admin.payments(${o.paymentsThisMonth})}">3 payments</small></div>
+                </dl>
+            </article>
+
+            <div class="stack">
+                <article class="card">
+                    <header class="card-head"><div>
+                        <h2 th:text="#{admin.claude}">Claude reminders, 30 days</h2>
+                        <p th:text="#{admin.claude.sub(${o.drafts30}, ${o.sent30})}">12 drafted, 8 sent</p>
+                    </div></header>
+                    <div class="stat-row">
+                        <p class="stat-big" th:text="${o.claudeShare()} + '%'">0%</p>
+                        <span class="muted" th:text="#{admin.claude.share}">written by Claude</span>
+                    </div>
+                    <div class="meter" role="meter" aria-valuemin="0" aria-valuemax="100"
+                         th:attr="aria-valuenow=${o.claudeShare()},aria-label=#{admin.claude.share}">
+                        <span class="meter-fill" th:attr="data-pct=${o.claudeShare()}"></span>
+                    </div>
+                    <p class="hint" th:text="#{admin.claude.template(${o.byTemplate30})}">3 used the template.</p>
+                </article>
+
+                <article class="card">
+                    <header class="card-head"><div>
+                        <h2 th:text="#{admin.email}">Email sent by the app</h2>
+                        <p th:text="#{admin.email.sub}">Sign-up codes and emailed reminders, against Resend's free limits.</p>
+                    </div></header>
+                    <dl class="facts">
+                        <div><dt th:text="#{admin.email.today}">Today (UTC)</dt>
+                            <dd class="num" th:text="${o.emailsToday} + ' / ' + ${perDay}">0 / 100</dd></div>
+                        <div><dt th:text="#{admin.email.month}">This month</dt>
+                            <dd class="num" th:text="${o.emailsThisMonth} + ' / ' + ${perMonth}">0 / 3000</dd></div>
+                        <div><dt th:text="#{admin.email.reminders}">Reminders emailed, 30 days</dt>
+                            <dd class="num" th:text="${o.emailed30}">0</dd></div>
+                    </dl>
+                </article>
+            </div>
+        </section>
+
+        <article class="card table-card">
+            <header class="card-head"><div>
+                <h2 th:text="#{admin.newest}">Newest landlords</h2>
+            </div><a class="btn btn-ghost" th:href="@{/admin/landlords}" th:text="#{admin.seeAll}">See all</a></header>
+            <div class="table-wrap">
+                <table class="table">
+                    <tbody>
+                    <tr th:each="r : ${o.newest}">
+                        <td><a class="person" th:href="@{/admin/landlords/{id}(id=${r.id})}"><span class="avatar sm" th:text="${r.initials()}">AM</span>
+                            <span><strong th:text="${r.fullName}">Name</strong><br><small class="muted" th:text="${r.email}">email</small></span></a></td>
+                        <td th:text="#{admin.joined(${@fmt.date(r.createdAt)})}">Joined</td>
+                        <td><span th:replace="~{admin/bits :: status(${r})}"></span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(o.newest)}"><td class="muted" th:text="#{admin.none}">Nobody yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    </div>
+</main>
+</body>
+</html>

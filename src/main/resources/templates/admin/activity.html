@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(#{admin.tab.activity}, 'admin', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(#{admin.title}, #{admin.activity.sub}, ~{})}"></header>
+    <div class="app-content">
+        <nav th:replace="~{admin/bits :: tabs}"></nav>
+        <div class="empty card" th:if="${#lists.isEmpty(log)}"><h2 th:text="#{admin.history.none}">No admin actions yet.</h2></div>
+        <article class="card table-card" th:unless="${#lists.isEmpty(log)}">
+            <div class="table-wrap"><table th:replace="~{admin/bits :: log(${log}, true)}"></table></div>
+        </article>
+    </div>
+</main>
+</body>
+</html>

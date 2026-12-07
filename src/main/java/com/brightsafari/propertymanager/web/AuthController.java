@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.brightsafari.propertymanager.account.AccountService;
+import com.brightsafari.propertymanager.admin.AppSettings;
 import com.brightsafari.propertymanager.account.LandlordPrincipal;
 import com.brightsafari.propertymanager.web.form.SignupForm;
 
@@ -23,9 +24,16 @@ import com.brightsafari.propertymanager.web.form.SignupForm;
 public class AuthController {
 
     private final AccountService accounts;
+    private final AppSettings settings;
 
-    public AuthController(AccountService accounts) {
+    public AuthController(AccountService accounts, AppSettings settings) {
         this.accounts = accounts;
+        this.settings = settings;
+    }
+
+    @ModelAttribute("signupsClosed")
+    boolean signupsClosed() {
+        return !settings.signupsOpen();
     }
 
     @GetMapping("/login")
@@ -41,6 +49,9 @@ public class AuthController {
     @PostMapping("/signup")
     public String signup(@Valid @ModelAttribute("form") SignupForm form, BindingResult errors,
                          HttpServletRequest request, Locale locale, RedirectAttributes flash) {
+        if (!settings.signupsOpen()) { // paused by an admin
+            return "auth/signup";
+        }
         if (errors.hasErrors()) {
             return "auth/signup";
         }

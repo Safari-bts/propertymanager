@@ -12,15 +12,17 @@ import com.brightsafari.propertymanager.repository.LandlordRepository;
 public class LandlordUserDetailsService implements UserDetailsService {
 
     private final LandlordRepository landlords;
+    private final AdminAccess admins;
 
-    public LandlordUserDetailsService(LandlordRepository landlords) {
+    public LandlordUserDetailsService(LandlordRepository landlords, AdminAccess admins) {
         this.landlords = landlords;
+        this.admins = admins;
     }
 
     @Override
     public UserDetails loadUserByUsername(String email) {
         return landlords.findByEmailIgnoreCase(email.trim())
-                .map(LandlordPrincipal::of)
+                .map(l -> LandlordPrincipal.of(l, admins.isAdmin(l.getEmail())))
                 .orElseThrow(() -> new UsernameNotFoundException("No account for that email"));
     }
 }

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(${d.row.fullName}, 'admin', ~{::main})}">
+<body>
+<main th:with="r=${d.row}">
+    <header th:replace="~{fragments/app :: topbar(${d.row.fullName}, ${d.row.email}, ~{::.page-actions})}">
+        <div class="topbar-actions page-actions"><span th:replace="~{admin/bits :: status(${d.row})}"></span></div>
+    </header>
+    <div class="app-content">
+        <nav th:replace="~{admin/bits :: tabs}"></nav>
+        <a class="back-link" th:href="@{/admin/landlords}" th:text="'← ' + #{admin.tab.landlords}">← Landlords</a>
+
+        <div class="alert alert-error" th:if="${r.suspended}" role="status">
+            <strong th:text="#{admin.suspendedOn(${@fmt.date(r.suspendedAt)})}">Suspended on</strong>
+            <span th:if="${d.suspendedReason}" th:text="' ' + #{admin.reason(${d.suspendedReason})}">Reason</span>
+        </div>
+
+        <section class="grid-2-1">
+            <div class="stack">
+                <article class="card">
+                    <header class="card-head"><div>
+                        <h2 th:text="#{admin.account}">Account</h2>
+                        <p th:text="#{admin.privacy}">You see the account and counts, not their tenants' details.</p>
+                    </div></header>
+                    <dl class="facts">
+                        <div><dt th:text="#{f.email}">Email</dt><dd th:text="${r.email}">email</dd></div>
+                        <div><dt th:text="#{f.phone}">Phone</dt><dd th:text="${d.phone} ?: '—'">—</dd></div>
+                        <div><dt th:text="#{admin.language}">Language</dt><dd th:text="${d.preferredLocale == 'sw'} ? 'Kiswahili' : 'English'">EN</dd></div>
+                        <div><dt th:text="#{admin.col.joined}">Joined</dt><dd th:text="${@fmt.dateTime(r.createdAt)}">Dec 1</dd></div>
+                        <div><dt th:text="#{admin.emailVerified}">Email verified</dt><dd th:text="${r.verifiedAt} ? ${@fmt.dateTime(r.verifiedAt)} : #{admin.notYet}">—</dd></div>
+                        <div><dt th:text="#{admin.col.lastSeen}">Last sign-in</dt><dd th:text="${r.lastLoginAt} ? ${@fmt.dateTime(r.lastLoginAt)} : '—'">—</dd></div>
+                    </dl>
+                </article>
+
+                <article class="card">
+                    <header class="card-head"><div><h2 th:text="#{admin.usage}">Their records</h2></div></header>
+                    <dl class="facts">
+                        <div><dt th:text="#{app.nav.properties}">Properties</dt><dd class="num" th:text="${r.properties}">0</dd></div>
+                        <div><dt th:text="#{home.units}">Spaces</dt><dd class="num" th:text="${r.units}">0</dd></div>
+                        <div><dt th:text="#{app.nav.tenants}">Tenants</dt><dd class="num" th:text="${r.tenants}">0</dd></div>
+                        <div><dt th:text="#{admin.activeLeases}">Active leases</dt><dd class="num" th:text="${r.activeLeases}">0</dd></div>
+                        <div><dt th:text="#{app.nav.payments}">Payments</dt><dd class="num" th:text="${d.payments}">0</dd>
+                            <small class="muted" th:text="${@fmt.money(d.paymentsTotal)}">TZS</small></div>
+                        <div><dt th:text="#{app.nav.reminders}">Reminders</dt><dd class="num" th:text="${d.reminders}">0</dd>
+                            <small class="muted" th:text="#{admin.emailedCount(${d.emailed})}">0 emailed</small></div>
+                        <div><dt th:text="#{admin.openIssues}">Open repairs</dt><dd class="num" th:text="${d.openIssues}">0</dd></div>
+                    </dl>
+                </article>
+
+                <article class="card table-card">
+                    <header class="card-head"><div><h2 th:text="#{admin.history}">Admin history</h2></div></header>
+                    <div class="table-wrap" th:unless="${#lists.isEmpty(d.history)}">
+                        <table th:replace="~{admin/bits :: log(${d.history}, false)}"></table>
+                    </div>
+                    <p class="hint pad" th:if="${#lists.isEmpty(d.history)}" th:text="#{admin.history.none}">No admin actions yet.</p>
+                </article>
+            </div>
+
+            <div class="stack">
+                <article class="card" th:unless="${r.verified}">
+                    <header class="card-head"><div>
+                        <h2 th:text="#{admin.code}">Email code</h2>
+                        <p th:text="#{admin.code.sub}">They haven't entered their sign-up code yet.</p>
+                    </div></header>
+                    <form method="post" th:action="@{/admin/landlords/{id}/send-code(id=${r.id})}">
+                        <button type="submit" class="btn btn-primary btn-block" th:text="#{admin.code.send}">Send a new code</button>
+                    </form>
+                    <form method="post" th:action="@{/admin/landlords/{id}/verify(id=${r.id})}" class="mt"
+                          th:attr="data-confirm=#{admin.verify.confirm(${r.email})}">
+                        <button type="submit" class="btn btn-ghost btn-block" th:text="#{admin.verify}">Mark as verified</button>
+                    </form>
+                    <p class="hint" th:text="#{admin.verify.hint}">Only if you've confirmed the email belongs to them another way.</p>
+                </article>
+
+                <form class="card" method="post" th:if="${r.suspended}" th:action="@{/admin/landlords/{id}/reactivate(id=${r.id})}">
+                    <header class="card-head"><div>
+                        <h2 th:text="#{admin.reactivate}">Reactivate</h2>
+                        <p th:text="#{admin.reactivate.sub}">They can sign in again, with all their records as they were.</p>
+                    </div></header>
+                    <button type="submit" class="btn btn-primary btn-block" th:text="#{admin.reactivate}">Reactivate</button>
+                </form>
+
+                <form class="card danger-zone-card" method="post" th:if="${!r.suspended and !r.admin}"
+                      th:action="@{/admin/landlords/{id}/suspend(id=${r.id})}"
+                      th:attr="data-confirm=#{admin.suspend.confirm(${r.fullName})}">
+                    <header class="card-head"><div>
+                        <h2 th:text="#{admin.suspend}">Suspend account</h2>
+                        <p th:text="#{admin.suspend.sub}">Signs them out and blocks sign-in. Nothing is deleted; you can reactivate later.</p>
+                    </div></header>
+                    <div class="field">
+                        <label for="reason" th:text="#{admin.suspend.reason}">Reason (only admins see it)</label>
+                        <input id="reason" name="reason" type="text" maxlength="200">
+                    </div>
+                    <button type="submit" class="btn btn-danger btn-block" th:text="#{admin.suspend}">Suspend account</button>
+                </form>
+                <p class="hint" th:if="${r.admin}" th:text="#{admin.isAdmin}">This is an admin account. Remove it from ADMIN_EMAILS first to suspend it.</p>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

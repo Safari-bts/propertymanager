@@ -16,6 +16,8 @@ services:
         sync: false
       - key: RESEND_API_KEY      # email (sign-up codes, reminders) from noreply@propertymanager.co.tz; dashboard only
         sync: false
+      - key: ADMIN_EMAILS        # who may open the admin centre (comma-separated); dashboard only
+        sync: false
       - key: DB_HOST
         fromDatabase: { name: propertymanager-db, property: host }
       - key: DB_PORT

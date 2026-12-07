@@ -9,7 +9,8 @@
             <h1 th:text="#{signup.title}">Create your account</h1>
             <p class="muted" th:text="#{signup.subtitle}">Free during beta.</p>
 
-            <form method="post" th:action="@{/signup}" th:object="${form}" class="form" novalidate>
+            <div class="alert alert-warning" th:if="${signupsClosed}" role="status" th:text="#{signup.closed}">Sign-ups are paused.</div>
+            <form method="post" th:action="@{/signup}" th:object="${form}" class="form" novalidate th:unless="${signupsClosed}">
                 <div th:replace="~{fragments/forms :: field('fullName', #{f.fullName}, 'text', 'name')}"></div>
                 <div th:replace="~{fragments/forms :: field('email', #{f.email}, 'email', 'email')}"></div>
                 <div th:replace="~{fragments/forms :: field('phone', #{f.phoneOptional}, 'tel', 'tel')}"></div>

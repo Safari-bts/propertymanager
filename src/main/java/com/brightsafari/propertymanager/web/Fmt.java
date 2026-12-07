@@ -55,6 +55,25 @@ public class Fmt {
         return at == null ? "—" : date(LocalDate.ofInstant(at, ClockConfig.EAT));
     }
 
+    /** A moment in East Africa Time with the clock time, e.g. "Dec 7, 2026, 16:05" (admin activity log). */
+    public String dateTime(Instant at) {
+        if (at == null) {
+            return "—";
+        }
+        return at.atZone(ClockConfig.EAT).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+                .withLocale(LocaleContextHolder.getLocale())) + ", " + at.atZone(ClockConfig.EAT).format(HH_MM);
+    }
+
+    /** Bytes as "12.4 MB". */
+    public String bytes(long n) {
+        if (n < 1024 * 1024) {
+            return Math.max(1, n / 1024) + " KB";
+        }
+        return new DecimalFormat("#,##0.0", SYMBOLS).format(n / (1024.0 * 1024.0)) + " MB";
+    }
+
+    private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
+
     /** Plain number for form defaults: 1200000.00 → "1200000". */
     public String plain(BigDecimal amount) {
         return amount == null ? "" : amount.stripTrailingZeros().toPlainString();

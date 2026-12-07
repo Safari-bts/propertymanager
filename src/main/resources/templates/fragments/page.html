@@ -8,6 +8,7 @@
     <aside th:replace="~{fragments/app :: sidebar(${active})}"></aside>
     <div class="app-main">
         <div th:replace="~{fragments/app :: toasts}"></div>
+        <div th:replace="~{fragments/app :: announce}"></div>
         <th:block th:replace="${content}"></th:block>
     </div>
 </div>

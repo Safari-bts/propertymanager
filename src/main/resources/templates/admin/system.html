@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(#{admin.tab.system}, 'admin', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(#{admin.title}, #{admin.tab.system}, ~{})}"></header>
+    <div class="app-content">
+        <nav th:replace="~{admin/bits :: tabs}"></nav>
+
+        <section class="grid-2-1">
+            <form class="card form" method="post" th:action="@{/admin/settings}">
+                <header class="card-head"><div>
+                    <h2 th:text="#{admin.settings}">Switches</h2>
+                    <p th:text="#{admin.settings.sub}">Take effect straight away, no redeploy.</p>
+                </div></header>
+
+                <label class="toggle">
+                    <input type="checkbox" name="signupsOpen" value="true" th:checked="${signupsOpen}">
+                    <span><strong th:text="#{admin.settings.signups}">Allow new sign-ups</strong>
+                        <small class="muted" th:text="#{admin.settings.signups.sub}">When off, the sign-up page says sign-ups are paused. Existing landlords are not affected.</small></span>
+                </label>
+                <label class="toggle">
+                    <input type="checkbox" name="aiEnabled" value="true" th:checked="${aiEnabled}">
+                    <span><strong th:text="#{admin.settings.ai}">Draft reminders with Claude</strong>
+                        <small class="muted" th:text="#{admin.settings.ai.sub}">When off, every reminder uses the built-in template (no API cost).</small></span>
+                </label>
+
+                <div class="field">
+                    <label for="announcementEn" th:text="#{admin.settings.announceEn}">Announcement (English)</label>
+                    <textarea id="announcementEn" name="announcementEn" rows="2" maxlength="300" data-count="300" th:text="${announcementEn}"></textarea>
+                </div>
+                <div class="field">
+                    <label for="announcementSw" th:text="#{admin.settings.announceSw}">Announcement (Kiswahili)</label>
+                    <textarea id="announcementSw" name="announcementSw" rows="2" maxlength="300" data-count="300" th:text="${announcementSw}"></textarea>
+                    <p class="hint" th:text="#{admin.settings.announce.hint}">Shown at the top of every landlord's pages. Leave both empty to hide it.</p>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" th:text="#{reminder.save}">Save changes</button>
+                </div>
+            </form>
+
+            <div class="stack">
+                <article class="card">
+                    <header class="card-head"><div><h2 th:text="#{admin.services}">Services</h2></div></header>
+                    <ul class="status-list">
+                        <li><span class="dot" th:classappend="${s.claudeKeySet and s.aiEnabled} ? 'ok' : 'warn'"></span>
+                            <span><strong>Claude</strong>
+                            <small class="muted" th:text="${!s.claudeKeySet} ? #{admin.svc.claude.noKey} : (${s.aiEnabled} ? #{admin.svc.claude.on(${s.model})} : #{admin.svc.claude.off})">on</small></span></li>
+                        <li><span class="dot" th:classappend="${s.emailLive} ? 'ok' : 'warn'"></span>
+                            <span><strong th:text="#{admin.svc.email}">Email (Resend)</strong>
+                            <small class="muted" th:text="${s.emailLive} ? #{admin.svc.email.on(${s.fromAddress})} : #{admin.svc.email.off}">on</small></span></li>
+                        <li><span class="dot ok"></span>
+                            <span><strong th:text="#{admin.svc.admins}">Admins</strong>
+                            <small class="muted" th:text="#{admin.svc.admins.sub(${s.admins})}">1 in ADMIN_EMAILS</small></span></li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <header class="card-head"><div><h2 th:text="#{admin.db}">Database</h2></div></header>
+                    <div class="stat-row">
+                        <p class="stat-big" th:text="${@fmt.bytes(s.dbBytes)}">12 MB</p>
+                        <span class="muted" th:text="#{admin.db.of}">of 1 GB (free plan)</span>
+                    </div>
+                    <div class="meter" role="meter" aria-valuemin="0" aria-valuemax="100"
+                         th:attr="aria-valuenow=${s.dbPercent()},aria-label=#{admin.db}">
+                        <span class="meter-fill" th:attr="data-pct=${s.dbPercent()}"></span>
+                    </div>
+                    <dl class="facts mt">
+                        <div><dt>PostgreSQL</dt><dd th:text="${s.dbVersion}">17</dd></div>
+                        <div><dt th:text="#{admin.db.schema}">Schema version</dt><dd th:text="'V' + ${s.schemaVersion}">V6</dd></div>
+                    </dl>
+                </article>
+
+                <article class="card">
+                    <header class="card-head"><div><h2 th:text="#{admin.server}">Server</h2></div></header>
+                    <dl class="facts">
+                        <div><dt th:text="#{admin.server.uptime}">Running for</dt><dd th:text="${s.uptime()}">2h</dd></div>
+                        <div><dt th:text="#{admin.server.memory}">Memory</dt><dd th:text="${s.memoryUsedMb} + ' / ' + ${s.memoryMaxMb} + ' MB'">MB</dd></div>
+                        <div><dt>Java</dt><dd th:text="${s.javaVersion}">21</dd></div>
+                        <div><dt>Spring Boot</dt><dd th:text="${s.springBootVersion}">4</dd></div>
+                        <div><dt th:text="#{admin.server.profile}">Profile</dt><dd th:text="${s.profiles}">prod</dd></div>
+                    </dl>
+                </article>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

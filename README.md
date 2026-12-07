@@ -21,6 +21,7 @@ Many landlords in East Africa still track rent and repairs in notebooks, spreads
 | Support & FAQ chat bubble (bilingual, works on every page) | ✅ Done |
 | Live analytical dashboard: collected vs due this month, arrears by age, occupancy, renewals due in 30 days, open repairs, payment methods, needs-attention list | ✅ Done (public preview with sample data at `/demo/dashboard`) |
 | Landlord sign-up / sign-in, each landlord's data fully isolated (proven by integration tests) | ✅ Done |
+| **Admin centre** (`/admin`, for accounts named in `ADMIN_EMAILS`): platform totals, Claude and email usage against free limits, landlord accounts with search, suspend/reactivate, resend code or mark verified, switches for sign-ups, Claude drafts and a bilingual announcement banner, system health (database size, schema, memory), and an audit log of every admin action. Shows counts only, never tenants' details | ✅ Done |
 | **Email verification**: a 6-digit code from `noreply@propertymanager.co.tz` (15 minutes, 5 tries, only a hash stored) before the workspace opens | ✅ Done |
 | Properties shaped the Tanzanian way: **apartments let by the room** (single, self-contained, room + sitting room), **commercial plazas let by the frame** (fremu), and **whole houses** rented as one | ✅ Done |
 | Tenants (add, edit, search, preferred message language) | ✅ Done |
@@ -126,6 +127,7 @@ The defaults match `docker-compose.yml` and are for local development only. Over
 | `ANTHROPIC_API_KEY` | *(unset)*; needed for Claude drafts. Without it, reminders are filled in from a built-in template |
 | `ANTHROPIC_MODEL` | `claude-opus-5-5` |
 | `RESEND_API_KEY` | *(unset)*; sends email through [Resend](https://resend.com). Without it, sign-up codes are written to the server log and reminders can't be emailed |
+| `ADMIN_EMAILS` | *(unset)*; comma-separated emails of the accounts that may open the admin centre at `/admin` |
 | `MAIL_FROM_ADDRESS` | `noreply@propertymanager.co.tz` (must be on a domain verified in Resend) |
 
 ## Deploying to Render

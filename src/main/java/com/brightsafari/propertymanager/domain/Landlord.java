@@ -43,6 +43,16 @@ public class Landlord {
     @Column(name = "email_verified_at")
     private Instant emailVerifiedAt;
 
+    /** Set by an admin: the landlord can't sign in until reactivated. Their data is kept. */
+    @Column(name = "suspended_at")
+    private Instant suspendedAt;
+
+    @Column(name = "suspended_reason", length = 200)
+    private String suspendedReason;
+
+    @Column(name = "last_login_at")
+    private Instant lastLoginAt;
+
     protected Landlord() {}
 
     public Landlord(String email, String passwordHash, String fullName, String phone, String preferredLocale) {
@@ -63,6 +73,21 @@ public class Landlord {
     public Instant getCreatedAt() { return createdAt; }
     public Instant getEmailVerifiedAt() { return emailVerifiedAt; }
     public boolean isEmailVerified() { return emailVerifiedAt != null; }
+
+    public Instant getSuspendedAt() { return suspendedAt; }
+    public String getSuspendedReason() { return suspendedReason; }
+    public boolean isSuspended() { return suspendedAt != null; }
+    public Instant getLastLoginAt() { return lastLoginAt; }
+
+    public void suspend(Instant when, String reason) {
+        this.suspendedAt = when;
+        this.suspendedReason = reason;
+    }
+
+    public void reactivate() {
+        this.suspendedAt = null;
+        this.suspendedReason = null;
+    }
 
     public void markEmailVerified(Instant when) {
         if (emailVerifiedAt == null) {

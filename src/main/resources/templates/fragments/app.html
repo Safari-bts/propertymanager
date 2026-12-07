@@ -43,6 +43,14 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
             <span th:text="#{app.nav.reminders}">Reminders</span>
         </a>
+
+        <th:block th:if="${me != null and me.admin}">
+            <p class="side-label" th:text="#{app.nav.adminGroup}">Platform</p>
+            <a th:href="@{/admin}" th:classappend="${active == 'admin'} ? 'active'">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM9 12l2 2 4-4"/></svg>
+                <span th:text="#{app.nav.admin}">Admin centre</span>
+            </a>
+        </th:block>
     </nav>
 
     <form class="side-user" th:if="${me != null}" method="post" th:action="@{/logout}">
@@ -76,6 +84,12 @@
     </div>
     <div class="topbar-actions" th:replace="${actions}"></div>
 </header>
+
+<!-- The admin's announcement, at the top of every signed-in page -->
+<div th:fragment="announce" class="announce" th:if="${announcement}" role="status">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15.5 8.5a5 5 0 0 1 0 7"/></svg>
+    <span th:text="${announcement}">Notice</span>
+</div>
 
 <!-- One-shot messages after a redirect -->
 <div th:fragment="toasts" class="toasts" aria-live="polite">

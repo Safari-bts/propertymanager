@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Tabs across the admin centre. Uses ${tab}. -->
+<nav th:fragment="tabs" class="admin-tabs" th:aria-label="#{admin.title}">
+    <a th:href="@{/admin}" th:classappend="${tab == 'overview'} ? 'active'" th:attr="aria-current=${tab == 'overview'} ? 'page' : null" th:text="#{admin.tab.overview}">Overview</a>
+    <a th:href="@{/admin/landlords}" th:classappend="${tab == 'landlords'} ? 'active'" th:attr="aria-current=${tab == 'landlords'} ? 'page' : null" th:text="#{admin.tab.landlords}">Landlords</a>
+    <a th:href="@{/admin/system}" th:classappend="${tab == 'system'} ? 'active'" th:attr="aria-current=${tab == 'system'} ? 'page' : null" th:text="#{admin.tab.system}">Settings &amp; system</a>
+    <a th:href="@{/admin/activity}" th:classappend="${tab == 'activity'} ? 'active'" th:attr="aria-current=${tab == 'activity'} ? 'page' : null" th:text="#{admin.tab.activity}">Activity log</a>
+</nav>
+
+<!-- Account status badge for a LandlordRow -->
+<span th:fragment="status(r)" class="badge"
+      th:classappend="${r.suspended} ? 'badge-danger' : (${r.verified} ? 'badge-success' : 'badge-warning')"
+      th:text="${r.suspended} ? #{admin.status.suspended} : (${r.verified} ? #{admin.status.active} : #{admin.status.unverified})">Active</span>
+
+<!-- Activity table rows -->
+<table th:fragment="log(rows, showTarget)" class="table">
+    <thead><tr>
+        <th th:text="#{admin.log.when}">When</th>
+        <th th:text="#{admin.log.action}">Action</th>
+        <th th:if="${showTarget}" th:text="#{admin.log.account}">Account</th>
+        <th th:text="#{admin.log.by}">By</th>
+    </tr></thead>
+    <tbody>
+    <tr th:each="a : ${rows}">
+        <td class="num" th:text="${@fmt.dateTime(a.at)}">Dec 7, 16:05</td>
+        <td><strong th:text="#{'admin.action.' + ${a.action}}">Suspended</strong>
+            <span class="muted" th:if="${a.detail}" th:text="' · ' + ${a.detail}">reason</span></td>
+        <td th:if="${showTarget}">
+            <a th:if="${a.targetId}" th:href="@{/admin/landlords/{id}(id=${a.targetId})}" th:text="${a.targetName} ?: ('#' + ${a.targetId})">Name</a>
+            <span th:unless="${a.targetId}" class="muted">—</span>
+        </td>
+        <td class="muted" th:text="${a.adminEmail}">admin</td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

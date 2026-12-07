@@ -14,6 +14,11 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
+  // Meters fill to their data-pct (set here because the CSP forbids inline styles).
+  document.querySelectorAll(".meter-fill[data-pct]").forEach(function (el) {
+    requestAnimationFrame(function () { el.style.width = Math.min(100, +el.getAttribute("data-pct")) + "%"; });
+  });
+
   // Sidebar drawer on small screens.
   var app = document.querySelector(".app");
   document.querySelectorAll("[data-sidebar-toggle]").forEach(function (b) {
@@ -59,9 +64,11 @@ document.addEventListener("DOMContentLoaded", function () {
     var out = document.createElement("small");
     out.className = "char-count";
     area.insertAdjacentElement("afterend", out);
+    var max = area.getAttribute("maxlength") || 1000;
+    var soft = area.getAttribute("data-count") || 320; // past this, SMS splits into several messages
     function sync() {
-      out.textContent = area.value.length + " / 1000";
-      out.classList.toggle("is-long", area.value.length > 320);
+      out.textContent = area.value.length + " / " + max;
+      out.classList.toggle("is-long", area.value.length > soft);
     }
     area.addEventListener("input", sync);
     sync();

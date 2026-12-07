@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.brightsafari.propertymanager.account.CurrentLandlordResolver;
 import com.brightsafari.propertymanager.account.LandlordPrincipal;
+import com.brightsafari.propertymanager.admin.AppSettings;
 import com.brightsafari.propertymanager.ai.DraftUnavailableException;
 import com.brightsafari.propertymanager.ai.DraftedReminder;
 import com.brightsafari.propertymanager.ai.ReminderFacts;
@@ -70,10 +71,12 @@ public class ReminderService {
     private final Clock clock;
     private final Mailer mailer;
     private final Emails emails;
+    private final AppSettings settings;
 
     public ReminderService(ReminderRepository reminders, LeaseService leases, LeaseRepository leaseRepo,
                            MaintenanceService maintenance, ReminderWriter claude, ReminderTemplates templates, Fmt fmt,
-                           CurrentLandlordResolver current, Clock clock, Mailer mailer, Emails emails) {
+                           CurrentLandlordResolver current, Clock clock, Mailer mailer, Emails emails,
+                           AppSettings settings) {
         this.reminders = reminders;
         this.leases = leases;
         this.leaseRepo = leaseRepo;
@@ -85,6 +88,7 @@ public class ReminderService {
         this.clock = clock;
         this.mailer = mailer;
         this.emails = emails;
+        this.settings = settings;
     }
 
     // ----- Who needs a reminder -----
@@ -173,6 +177,9 @@ public class ReminderService {
         ReminderSource source;
         String fallback = null;
         try {
+            if (!settings.aiEnabled()) { // switched off in the admin centre
+                throw new DraftUnavailableException("reminder.ai.disabled", "Claude drafts are switched off", null);
+            }
             text = claude.write(facts);
             source = ReminderSource.CLAUDE;
         } catch (DraftUnavailableException e) {

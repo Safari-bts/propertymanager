@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(#{admin.tab.landlords}, 'admin', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(#{admin.title}, #{admin.landlords.count(${#lists.size(rows)})}, ~{})}"></header>
+    <div class="app-content">
+        <nav th:replace="~{admin/bits :: tabs}"></nav>
+
+        <div class="toolbar">
+            <form class="search" method="get" th:action="@{/admin/landlords}" role="search">
+                <label class="sr-only" for="q" th:text="#{admin.search}">Search</label>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input id="q" name="q" type="search" th:value="${q}" th:placeholder="#{admin.search}">
+                <input type="hidden" name="show" th:value="${show}">
+            </form>
+            <nav class="segmented" th:aria-label="#{admin.filter}">
+                <a th:href="@{/admin/landlords(q=${q})}" th:attr="aria-current=${show == 'all'} ? 'true' : null" th:text="#{admin.filter.all}">All</a>
+                <a th:href="@{/admin/landlords(q=${q},show='unverified')}" th:attr="aria-current=${show == 'unverified'} ? 'true' : null" th:text="#{admin.status.unverified}">Unverified</a>
+                <a th:href="@{/admin/landlords(q=${q},show='suspended')}" th:attr="aria-current=${show == 'suspended'} ? 'true' : null" th:text="#{admin.status.suspended}">Suspended</a>
+            </nav>
+        </div>
+
+        <div class="empty card" th:if="${#lists.isEmpty(rows)}">
+            <h2 th:text="#{admin.none}">Nobody here.</h2>
+        </div>
+
+        <article class="card table-card" th:unless="${#lists.isEmpty(rows)}">
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr>
+                        <th th:text="#{admin.col.landlord}">Landlord</th>
+                        <th th:text="#{admin.col.status}">Status</th>
+                        <th class="num" th:text="#{app.nav.properties}">Properties</th>
+                        <th class="num" th:text="#{home.units}">Spaces</th>
+                        <th class="num" th:text="#{app.nav.tenants}">Tenants</th>
+                        <th th:text="#{admin.col.joined}">Joined</th>
+                        <th th:text="#{admin.col.lastSeen}">Last sign-in</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td><a class="person" th:href="@{/admin/landlords/{id}(id=${r.id})}"><span class="avatar sm" th:text="${r.initials()}">AM</span>
+                            <span><strong th:text="${r.fullName}">Name</strong>
+                                <span class="badge badge-neutral" th:if="${r.admin}" th:text="#{admin.badge}">Admin</span><br>
+                                <small class="muted" th:text="${r.email}">email</small></span></a></td>
+                        <td><span th:replace="~{admin/bits :: status(${r})}"></span></td>
+                        <td class="num" th:text="${r.properties}">0</td>
+                        <td class="num" th:text="${r.units}">0</td>
+                        <td class="num" th:text="${r.tenants}">0</td>
+                        <td th:text="${@fmt.date(r.createdAt)}">Dec 1</td>
+                        <td th:text="${r.lastLoginAt} ? ${@fmt.date(r.lastLoginAt)} : '—'">Dec 7</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    </div>
+</main>
+</body>
+</html>
