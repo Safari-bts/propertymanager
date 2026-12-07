@@ -5,6 +5,7 @@
     <header th:replace="~{fragments/app :: topbar(${lease.tenant.fullName}, ${lease.unit.displayName}, ~{::.page-actions})}">
         <div class="topbar-actions page-actions">
             <span th:replace="~{leases/bits :: badge(${standing}, ${lease.active})}"></span>
+            <div class="inline" th:if="${lease.active}"><div th:replace="~{reminders/bits :: draft(${lease.id}, null, ${standing.status.name() == 'OVERDUE' and standing.daysLate > 30} ? 'FIRM' : 'FRIENDLY', #{reminder.draft})}"></div></div>
         </div>
     </header>
     <div class="app-content">

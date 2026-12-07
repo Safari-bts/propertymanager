@@ -39,10 +39,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
             <span th:text="#{app.nav.payments}">Payments</span>
         </a>
-        <span class="side-soon">
+        <a th:href="@{/reminders}" th:classappend="${active == 'reminders'} ? 'active'">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
-            <span th:text="#{app.nav.reminders}">AI reminders</span><small th:text="#{app.soon}">Soon</small>
-        </span>
+            <span th:text="#{app.nav.reminders}">Reminders</span>
+        </a>
     </nav>
 
     <form class="side-user" th:if="${me != null}" method="post" th:action="@{/logout}">

@@ -17,7 +17,7 @@ Many landlords in East Africa still track rent and repairs in notebooks, spreads
 
 | Feature | Status |
 |---|---|
-| Landing page, language chooser, EN ⇄ SW switch on every page, light/dark theme | ✅ Done |
+| Landing page, EN ⇄ SW switch on every page, light/dark theme | ✅ Done |
 | Support & FAQ chat bubble (bilingual, works on every page) | ✅ Done |
 | Live analytical dashboard: collected vs due this month, arrears by age, occupancy, renewals due in 30 days, open repairs, payment methods, needs-attention list | ✅ Done (public preview with sample data at `/demo/dashboard`) |
 | Landlord sign-up / sign-in, each landlord's data fully isolated (proven by integration tests) | ✅ Done |
@@ -26,9 +26,18 @@ Many landlords in East Africa still track rent and repairs in notebooks, spreads
 | Leases with **advance-payment cycles** (1, 3, 6 or 12 months): the app works out "paid through", credit, what is owed and what is due soon | ✅ Done |
 | Payments with M-Pesa, Mixx by Yas, Airtel Money, HaloPesa, bank and cash reference codes | ✅ Done |
 | **Maintenance requests**: log tenant issues per room/frame/house, set priority, track Open → In progress → Resolved, record repair cost | ✅ Done |
-| **Claude-drafted reminders**: polite and accurate, in the tenant's language, covering outstanding balances and maintenance updates; landlord reviews before sending | 🔜 Day 4 |
+| **Claude-drafted reminders**: for overdue rent, rent due soon and repair updates, written by Claude in Kiswahili *and* English from the real figures; the landlord edits, sends from their own WhatsApp/SMS and marks it sent | ✅ Done |
 
 **Try the public dashboard preview:** run the app and open <http://localhost:8000/demo/dashboard>. No login needed; it uses invented sample data.
+
+## How the Claude reminders work
+
+1. **Reminders** lists who needs one: overdue tenants (most late first), rent due in the next 30 days, and open repairs. The same "Draft with Claude" button is on the dashboard, each lease and each maintenance issue.
+2. The app gathers the facts from the database (amount, due date, days late, place, repair status) and sends them to Claude in **one API call**. Claude returns the message in Kiswahili and English as **structured output** (two typed fields, no text parsing).
+3. The landlord reviews both versions, can edit them, chooses the language (the tenant's preference is preselected), and sends it from **their own phone** with the WhatsApp / SMS buttons. Nothing is ever sent automatically. "Mark as sent" keeps a history.
+4. If Claude can't be reached (no key, rate limit, network), a plain **built-in template** fills in the draft so the landlord is never stuck, and the page says so.
+
+**Privacy:** Claude receives only the tenant's first name, the landlord's name, the property and room/frame, amounts and dates. Never phone numbers, emails or surnames. The prompt forbids inventing fees, deadlines or threats. Only invented demo data is used.
 
 ## How rent works in the app
 
@@ -47,7 +56,7 @@ Before building leases I asked Claude to research how renting typically works in
 | UI | Server-rendered Thymeleaf, hand-written CSS design system ("Savanna"), small vanilla-JS enhancements |
 | Charts | Server-rendered SVG (no chart library); colours checked for colour-blind safety and contrast |
 | i18n | Spring `MessageSource` bundles (`messages.properties`, `messages_sw.properties`), cookie-based locale |
-| AI | Anthropic Claude API via the official Java SDK (Day 4) |
+| AI | Claude Opus 5.5 via the official Anthropic Java SDK (structured output, low effort, server-side refusal fallback) |
 | Dev environment | Docker Compose (PostgreSQL + Redis) |
 | Hosting | Render: Docker web service + managed PostgreSQL, defined in `render.yaml` |
 
@@ -63,8 +72,9 @@ Before building leases I asked Claude to research how renting typically works in
 ```
 src/main/java/com/brightsafari/propertymanager/
 ├── account/       Sign-up, landlord login, current-landlord resolver for data isolation
+├── ai/            Claude reminder writer (Anthropic Java SDK), prompt, built-in template fallback
 ├── config/        Locale (EN/SW) configuration
-├── domain/        JPA entities (Property, Unit = room/frame/whole house, Tenant, Lease, Payment, MaintenanceRequest)
+├── domain/        JPA entities (Property, Unit = room/frame/whole house, Tenant, Lease, Payment, MaintenanceRequest, Reminder)
 ├── dashboard/     Live dashboard, view model, SVG chart geometry, preview sample data
 ├── repository/    Spring Data repositories
 ├── security/      Spring Security configuration
@@ -112,7 +122,8 @@ The defaults match `docker-compose.yml` and are for local development only. Over
 | `REDIS_HOST` / `REDIS_PORT` | `localhost` / `6379` |
 | `PORT` | `8000` |
 | `SPRING_PROFILES_ACTIVE` | *(unset)*; `prod` turns on template caching, secure cookies and proxy headers |
-| `ANTHROPIC_API_KEY` | *(Day 4: needed only for AI reminders)* |
+| `ANTHROPIC_API_KEY` | *(unset)*; needed for Claude drafts. Without it, reminders are filled in from a built-in template |
+| `ANTHROPIC_MODEL` | `claude-opus-5-5` |
 
 ## Deploying to Render
 
@@ -138,6 +149,7 @@ My decisions so far:
 - Before Day 3, have Claude research Tanzanian renting practice and give feedback on my model; I then chose frames / rooms / whole houses and advance-payment cycles instead of a monthly due day.
 - The overview shows a setup checklist only for a brand-new account, then switches to analytics automatically.
 - To host on Render, switch the database from MySQL to Render's managed PostgreSQL (Render has no managed MySQL).
+- Claude writes both languages in one call; the landlord picks which to send. Tenants' phone numbers never go to Claude, and a template takes over when Claude is unavailable.
 
 Every feature is checked in the browser in both languages and both themes before it is committed. A fuller account, including what was corrected along the way, will be added for the submission.
 

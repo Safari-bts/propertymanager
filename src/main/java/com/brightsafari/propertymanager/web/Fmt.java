@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
@@ -11,6 +12,8 @@ import java.util.Locale;
 
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
+
+import com.brightsafari.propertymanager.config.ClockConfig;
 
 /**
  * Formatting helpers for templates, used as {@code ${@fmt.money(x)}}.
@@ -45,6 +48,11 @@ public class Fmt {
             return "—";
         }
         return d.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(LocaleContextHolder.getLocale()));
+    }
+
+    /** A moment shown as its day in East Africa Time, e.g. when a reminder was sent. */
+    public String date(Instant at) {
+        return at == null ? "—" : date(LocalDate.ofInstant(at, ClockConfig.EAT));
     }
 
     /** Plain number for form defaults: 1200000.00 → "1200000". */

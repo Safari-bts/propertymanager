@@ -34,3 +34,52 @@ document.addEventListener("DOMContentLoaded", function () {
     sync();
   });
 });
+
+// Reminders (Day 4).
+document.addEventListener("DOMContentLoaded", function () {
+  // Drafting waits for Claude (a few seconds): show it on the button and block double submits.
+  document.querySelectorAll("form[data-busy]").forEach(function (form) {
+    form.addEventListener("submit", function (e) {
+      if (form.classList.contains("is-busy")) { e.preventDefault(); return; }
+      form.classList.add("is-busy");
+      var label = form.querySelector("button span");
+      if (label) label.textContent = form.getAttribute("data-busy");
+    });
+  });
+
+  // Character count under each message (SMS gets long after ~160 characters per part).
+  document.querySelectorAll("textarea[data-count]").forEach(function (area) {
+    var out = document.createElement("small");
+    out.className = "char-count";
+    area.insertAdjacentElement("afterend", out);
+    function sync() {
+      out.textContent = area.value.length + " / 1000";
+      out.classList.toggle("is-long", area.value.length > 320);
+    }
+    area.addEventListener("input", sync);
+    sync();
+  });
+
+  // The send links use the saved text: once the message is edited, ask to save first.
+  var guarded = document.querySelector("form[data-dirty-guard]");
+  var links = document.querySelector("[data-send-links]");
+  var hint = document.querySelector("[data-dirty-hint]");
+  if (guarded && links) {
+    guarded.addEventListener("input", function () {
+      links.classList.add("is-disabled");
+      if (hint) hint.hidden = false;
+    });
+  }
+
+  // Copy the message text.
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(b.getAttribute("data-copy")).then(function () {
+        var old = b.textContent;
+        b.textContent = b.getAttribute("data-copied");
+        setTimeout(function () { b.textContent = old; }, 1500);
+      });
+    });
+  });
+});

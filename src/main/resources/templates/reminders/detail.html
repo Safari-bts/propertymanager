@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(#{reminder.to(${reminder.tenant.fullName})}, 'reminders', ~{::main})}">
+<body>
+<main th:with="r=${reminder}">
+    <header th:replace="~{fragments/app :: topbar(#{reminder.to(${reminder.tenant.fullName})}, #{'reminder.topic.' + ${reminder.topic}}, ~{::.page-actions})}">
+        <div class="topbar-actions page-actions">
+            <span class="badge" th:classappend="${reminder.sent} ? 'badge-success' : 'badge-neutral'"
+                  th:text="${reminder.sent} ? #{reminder.sentOn(${@fmt.date(reminder.sentAt)})} : #{reminder.status.DRAFT}">Draft</span>
+        </div>
+    </header>
+    <div class="app-content">
+        <a class="back-link" th:href="@{/reminders}" th:text="'← ' + #{reminder.title}">← Reminders</a>
+
+        <div class="alert alert-warning" th:if="${fallbackReason}" role="status">
+            <strong th:text="#{reminder.fallback}">Claude couldn't write this one, so it was filled in from a template.</strong>
+            <span th:text="#{${fallbackReason}}">Reason</span>
+        </div>
+
+        <section class="grid-2-1">
+            <form class="card form" method="post" th:action="@{/reminders/{id}(id=${r.id})}" th:object="${form}" novalidate
+                  data-dirty-guard>
+                <header class="card-head"><div>
+                    <h2 th:text="#{reminder.review}">Review the message</h2>
+                    <p th:text="${r.source.name() == 'CLAUDE'} ? #{reminder.byClaude} : #{reminder.byTemplate}">Drafted by Claude. Check it before sending.</p>
+                </div></header>
+
+                <fieldset class="lang-pick" th:disabled="${r.sent}">
+                    <legend th:text="#{reminder.sendIn}">Send in</legend>
+                    <label><input type="radio" th:field="*{locale}" value="sw"> <span th:text="#{reminder.lang.sw}">Kiswahili</span></label>
+                    <label><input type="radio" th:field="*{locale}" value="en"> <span th:text="#{reminder.lang.en}">English</span></label>
+                    <small class="muted" th:text="#{reminder.tenantPrefers(${#messages.msg('reminder.lang.' + (r.tenant.preferredLocale == 'en' ? 'en' : 'sw'))})}">Tenant prefers Kiswahili</small>
+                </fieldset>
+
+                <div class="field" th:classappend="${#fields.hasErrors('bodySw')} ? 'has-error'">
+                    <label for="bodySw" th:text="#{reminder.lang.sw}">Kiswahili</label>
+                    <textarea th:field="*{bodySw}" rows="5" maxlength="1000" th:readonly="${r.sent}" data-count></textarea>
+                    <p class="field-error" th:if="${#fields.hasErrors('bodySw')}" th:errors="*{bodySw}">Error</p>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('bodyEn')} ? 'has-error'">
+                    <label for="bodyEn" th:text="#{reminder.lang.en}">English</label>
+                    <textarea th:field="*{bodyEn}" rows="5" maxlength="1000" th:readonly="${r.sent}" data-count></textarea>
+                    <p class="field-error" th:if="${#fields.hasErrors('bodyEn')}" th:errors="*{bodyEn}">Error</p>
+                </div>
+
+                <div class="form-actions" th:unless="${r.sent}">
+                    <button type="submit" name="action" value="save" class="btn btn-ghost" th:text="#{reminder.save}">Save changes</button>
+                    <button type="submit" name="action" value="sent" class="btn btn-primary" th:text="#{reminder.markSent}">Mark as sent</button>
+                </div>
+            </form>
+
+            <div class="stack">
+                <article class="card">
+                    <header class="card-head"><div>
+                        <h2 th:text="#{reminder.send}">Send it</h2>
+                        <p th:text="#{reminder.send.sub(${r.tenant.phone})}">Opens your phone with the message filled in.</p>
+                    </div></header>
+                    <div class="send-links" data-send-links>
+                        <a class="btn btn-primary btn-block" th:href="${whatsappLink}" target="_blank" rel="noopener" th:text="#{reminder.whatsapp}">Open in WhatsApp</a>
+                        <a class="btn btn-ghost btn-block" th:href="${smsLink}" th:text="#{reminder.sms}">Open in SMS</a>
+                        <button type="button" class="btn btn-ghost btn-block" th:attr="data-copy=${r.body},data-copied=#{reminder.copied}" th:text="#{reminder.copy}">Copy text</button>
+                    </div>
+                    <p class="hint" hidden data-dirty-hint th:text="#{reminder.saveFirst}">Save your changes first so the links use them.</p>
+                    <p class="hint" th:unless="${r.sent}" th:text="#{reminder.afterSending}">After sending, come back and press "Mark as sent".</p>
+                </article>
+
+                <article class="card">
+                    <header class="card-head"><div><h2 th:text="#{reminder.about}">About</h2></div></header>
+                    <dl class="facts">
+                        <div><dt th:text="#{dash.col.tenant}">Tenant</dt><dd th:text="${r.tenant.fullName}">Name</dd></div>
+                        <div th:if="${r.lease}"><dt th:text="#{lease.col.space}">Space</dt>
+                            <dd><a th:href="@{/leases/{id}(id=${r.lease.id})}" th:text="${r.lease.unit.displayName}">Sinza · F2</a></dd></div>
+                        <div th:if="${r.issue}"><dt th:text="#{maint.f.title}">Issue</dt>
+                            <dd><a th:href="@{/maintenance/{id}/edit(id=${r.issue.id})}" th:text="${r.issue.title}">Sink</a></dd></div>
+                        <div th:if="${r.amountDue}"><dt th:text="#{reminder.amount}">Amount</dt><dd class="money" th:text="${@fmt.money(r.amountDue)}">TZS</dd></div>
+                        <div><dt th:text="#{reminder.tone}">Tone</dt><dd th:text="#{'reminder.tone.' + ${r.tone}}">Friendly</dd></div>
+                        <div><dt th:text="#{reminder.created}">Drafted</dt><dd th:text="${@fmt.date(r.createdAt)}">5 Dec</dd></div>
+                    </dl>
+                    <div class="redraft" th:unless="${r.sent}">
+                        <div th:replace="~{reminders/bits :: draft(${r.lease?.id}, ${r.issue?.id}, ${r.tone.name() == 'FIRM'} ? 'FRIENDLY' : 'FIRM', ${r.tone.name() == 'FIRM'} ? #{reminder.redraft.friendly} : #{reminder.redraft.firm})}"></div>
+                    </div>
+                </article>
+
+                <form class="card danger-zone" method="post" th:action="@{/reminders/{id}/delete(id=${r.id})}"
+                      th:attr="data-confirm=#{reminder.delete.confirm}">
+                    <div><strong th:text="#{reminder.delete}">Delete</strong><p class="muted" th:text="#{reminder.delete.text}">Removes it from your history.</p></div>
+                    <button type="submit" class="btn btn-danger" th:text="#{f.delete}">Delete</button>
+                </form>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

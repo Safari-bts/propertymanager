@@ -171,7 +171,7 @@
                                 <td>
                                     <div class="person">
                                         <span class="avatar sm" th:text="${r.initials}">JK</span>
-                                        <span class="person-text"><strong th:text="${r.tenant}">Name</strong>
+                                        <span class="person-text"><a th:if="${r.leaseId}" class="row-link" th:href="@{/leases/{id}(id=${r.leaseId})}"><strong th:text="${r.tenant}">Name</strong></a><strong th:unless="${r.leaseId}" th:text="${r.tenant}">Name</strong>
                                             <small class="muted" th:text="(${r.unit} != null ? ${r.unit} + ' · ' : '') + ${r.property}">B3 · Sinza</small></span>
                                     </div>
                                 </td>
@@ -179,7 +179,7 @@
                                 <td class="num" th:text="${r.statusKey == 'status.dueSoon'} ? #{dash.dueIn(${r.dueIn})} : #{dash.daysLate(${r.daysLate})}">38 days</td>
                                 <td><span class="badge" th:classappend="'badge-' + ${r.badge}" th:text="#{${r.statusKey}}">Overdue</span></td>
                                 <td class="row-action">
-                                    <a th:if="${r.leaseId}" class="btn btn-ghost" th:href="@{/leases/{id}(id=${r.leaseId})}" th:text="#{f.open}">Open</a>
+                                    <div class="inline" th:if="${r.leaseId}"><div th:replace="~{reminders/bits :: draft(${r.leaseId}, null, ${r.statusKey == 'status.overdue' and r.daysLate > 30} ? 'FIRM' : 'FRIENDLY', #{dash.draftReminder})}"></div></div>
                                     <button th:unless="${r.leaseId}" type="button" class="btn btn-ai">
                                         <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
                                         <span th:text="#{dash.draftReminder}">Draft reminder</span>

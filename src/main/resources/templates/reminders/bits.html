@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- "Draft with Claude" for a lease or a maintenance issue. tone = FRIENDLY or FIRM. -->
+<form th:fragment="draft(leaseId, issueId, tone, label)" class="inline" method="post" th:action="@{/reminders/draft}"
+      th:attr="data-busy=#{reminder.drafting}">
+    <input type="hidden" name="leaseId" th:if="${leaseId}" th:value="${leaseId}">
+    <input type="hidden" name="issueId" th:if="${issueId}" th:value="${issueId}">
+    <input type="hidden" name="tone" th:value="${tone}">
+    <button type="submit" class="btn btn-ai">
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+        <span th:text="${label}">Draft reminder</span>
+    </button>
+</form>
+
+<span th:fragment="topic(t)" class="badge"
+      th:classappend="${t.name() == 'ARREARS'} ? 'badge-danger' : (${t.name() == 'RENT_DUE'} ? 'badge-warning' : 'badge-neutral')"
+      th:text="#{'reminder.topic.' + ${t}}">Arrears</span>
+
+</body>
+</html>

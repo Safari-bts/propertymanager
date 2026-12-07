@@ -29,6 +29,10 @@ public interface LeaseRepository extends JpaRepository<Lease, Long> {
     @Query("select l.unit.id from Lease l where l.status = com.brightsafari.propertymanager.domain.LeaseStatus.ACTIVE")
     List<Long> activeUnitIds();
 
+    /** The current lease on one space, with its tenant (at most one is active per space). */
+    @Query("select l from Lease l join fetch l.tenant where l.unit.id = :unitId and l.status = com.brightsafari.propertymanager.domain.LeaseStatus.ACTIVE")
+    Optional<Lease> findActiveByUnit(@Param("unitId") Long unitId);
+
     boolean existsByUnitIdAndStatus(Long unitId, LeaseStatus status);
 
     long countByStatus(LeaseStatus status);

@@ -53,3 +53,6 @@ management:
 
 app:
   default-currency: TZS
+  ai:
+    # Reminder drafting. Credentials come from ANTHROPIC_API_KEY; without them the built-in template is used.
+    model: ${ANTHROPIC_MODEL:claude-opus-5-5}

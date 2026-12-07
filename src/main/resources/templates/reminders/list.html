@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(#{reminder.title}, 'reminders', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(#{reminder.title}, #{reminder.sub}, ~{})}"></header>
+    <div class="app-content">
+        <p class="ai-note">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+            <span th:text="#{reminder.how}">Claude writes each message in Kiswahili and English. Nothing is sent until you send it from your own phone.</span>
+        </p>
+
+        <article class="card table-card">
+            <header class="card-head"><div>
+                <h2 th:text="#{reminder.who}">Who needs a reminder</h2>
+                <p th:text="#{reminder.who.sub}">Overdue rent, rent due in the next 30 days and open repairs</p>
+            </div></header>
+            <p class="muted card-empty" th:if="${#lists.isEmpty(suggestions)}" th:text="#{reminder.who.none}">Nobody needs a reminder right now.</p>
+            <div class="table-wrap" th:unless="${#lists.isEmpty(suggestions)}">
+                <table class="table">
+                    <thead><tr>
+                        <th th:text="#{dash.col.tenant}">Tenant</th>
+                        <th th:text="#{reminder.col.why}">Why</th>
+                        <th th:text="#{reminder.col.last}">Last reminder</th>
+                        <th><span class="sr-only" th:text="#{dash.col.action}">Action</span></th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="s : ${suggestions}">
+                        <td>
+                            <div class="person">
+                                <span class="avatar sm" th:text="${s.tenantInitials}">NJ</span>
+                                <span class="person-text"><strong th:text="${s.tenantName}">Name</strong>
+                                    <small class="muted" th:text="${s.place}">Sinza · F2</small></span>
+                            </div>
+                        </td>
+                        <td>
+                            <span th:replace="~{reminders/bits :: topic(${s.topic})}"></span>
+                            <small class="muted cell-sub" th:switch="${s.topic.name()}">
+                                <span th:case="'ARREARS'" th:text="#{reminder.why.arrears(${s.amount}, ${s.days})}">TZS 400,000 · 12 days late</span>
+                                <span th:case="'RENT_DUE'" th:text="#{reminder.why.due(${s.amount}, ${s.days})}">TZS 1,200,000 · due in 9 days</span>
+                                <span th:case="*" th:text="${s.issueTitle}">Sink leaking</span>
+                            </small>
+                        </td>
+                        <td th:text="${s.lastSentOn} != null ? ${@fmt.date(s.lastSentOn)} : '—'">—</td>
+                        <td class="row-action">
+                            <div th:replace="~{reminders/bits :: draft(${s.leaseId}, ${s.issueId}, ${s.topic.name() == 'ARREARS' and s.days > 30} ? 'FIRM' : 'FRIENDLY', #{reminder.draft})}"></div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+
+        <article class="card table-card">
+            <header class="card-head"><div>
+                <h2 th:text="#{reminder.history}">History</h2>
+                <p th:text="#{reminder.history.sub}">Drafts and reminders you have sent</p>
+            </div></header>
+            <p class="muted card-empty" th:if="${#lists.isEmpty(reminders)}" th:text="#{reminder.history.none}">No reminders yet.</p>
+            <div class="table-wrap" th:unless="${#lists.isEmpty(reminders)}">
+                <table class="table">
+                    <thead><tr>
+                        <th th:text="#{dash.col.tenant}">Tenant</th>
+                        <th th:text="#{reminder.col.topic}">About</th>
+                        <th th:text="#{dash.col.status}">Status</th>
+                        <th th:text="#{reminder.col.date}">Date</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${reminders}">
+                        <td><a class="row-link" th:href="@{/reminders/{id}(id=${r.id})}"><strong th:text="${r.tenant.fullName}">Name</strong></a>
+                            <small class="muted cell-sub" th:text="${r.body}">Habari…</small></td>
+                        <td><span th:replace="~{reminders/bits :: topic(${r.topic})}"></span></td>
+                        <td><span class="badge" th:classappend="${r.sent} ? 'badge-success' : 'badge-neutral'"
+                                  th:text="${r.sent} ? #{reminder.status.SENT} : #{reminder.status.DRAFT}">Draft</span></td>
+                        <td th:text="${r.sent} ? ${@fmt.date(r.sentAt)} : ${@fmt.date(r.createdAt)}">5 Dec</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    </div>
+</main>
+</body>
+</html>

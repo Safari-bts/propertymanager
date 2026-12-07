@@ -3,7 +3,11 @@
       th:replace="~{fragments/page :: page(${issue} != null ? #{maint.edit} : #{maint.add}, 'maintenance', ~{::main})}">
 <body>
 <main>
-    <header th:replace="~{fragments/app :: topbar(${issue} != null ? #{maint.edit} : #{maint.add}, ${issue} != null ? ${issue.unit.displayName} : #{maint.form.sub}, ~{})}"></header>
+    <header th:replace="~{fragments/app :: topbar(${issue} != null ? #{maint.edit} : #{maint.add}, ${issue} != null ? ${issue.unit.displayName} : #{maint.form.sub}, ~{::.page-actions})}">
+        <div class="topbar-actions page-actions">
+            <div class="inline" th:if="${issue}"><div th:replace="~{reminders/bits :: draft(null, ${issue.id}, 'FRIENDLY', #{reminder.draftUpdate})}"></div></div>
+        </div>
+    </header>
     <div class="app-content narrow">
         <form class="card form" method="post" th:object="${form}" novalidate
               th:action="${issue} != null ? @{/maintenance/{id}(id=${issue.id})} : @{/maintenance}">
