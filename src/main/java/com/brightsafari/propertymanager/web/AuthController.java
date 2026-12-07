@@ -55,7 +55,6 @@ public class AuthController {
         } catch (ServletException e) {
             return "redirect:/login";
         }
-        flash.addFlashAttribute("toast", "toast.welcome");
-        return "redirect:/dashboard";
+        return "redirect:/verify"; // the code is emailed there
     }
 }

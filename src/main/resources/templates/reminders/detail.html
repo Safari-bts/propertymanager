@@ -5,7 +5,7 @@
     <header th:replace="~{fragments/app :: topbar(#{reminder.to(${reminder.tenant.fullName})}, #{'reminder.topic.' + ${reminder.topic}}, ~{::.page-actions})}">
         <div class="topbar-actions page-actions">
             <span class="badge" th:classappend="${reminder.sent} ? 'badge-success' : 'badge-neutral'"
-                  th:text="${reminder.sent} ? #{reminder.sentOn(${@fmt.date(reminder.sentAt)})} : #{reminder.status.DRAFT}">Draft</span>
+                  th:text="${!reminder.sent} ? #{reminder.status.DRAFT} : (${reminder.sentByEmail} ? #{reminder.emailedOn(${@fmt.date(reminder.sentAt)})} : #{reminder.sentOn(${@fmt.date(reminder.sentAt)})})">Draft</span>
         </div>
     </header>
     <div class="app-content">
@@ -17,7 +17,7 @@
         </div>
 
         <section class="grid-2-1">
-            <form class="card form" method="post" th:action="@{/reminders/{id}(id=${r.id})}" th:object="${form}" novalidate
+            <form id="reminder-form" class="card form" method="post" th:action="@{/reminders/{id}(id=${r.id})}" th:object="${form}" novalidate
                   data-dirty-guard>
                 <header class="card-head"><div>
                     <h2 th:text="#{reminder.review}">Review the message</h2>
@@ -61,6 +61,23 @@
                     </div>
                     <p class="hint" hidden data-dirty-hint th:text="#{reminder.saveFirst}">Save your changes first so the links use them.</p>
                     <p class="hint" th:unless="${r.sent}" th:text="#{reminder.afterSending}">After sending, come back and press "Mark as sent".</p>
+                </article>
+
+                <article class="card" th:if="${!r.sent and emailLive}">
+                    <header class="card-head"><div>
+                        <h2 th:text="#{reminder.email.title}">Or send by email</h2>
+                        <p th:if="${hasEmail}" th:text="#{reminder.email.sub(${r.tenant.email})}">From noreply@propertymanager.co.tz to the tenant. Replies come to you.</p>
+                    </div></header>
+                    <div th:if="${hasEmail}">
+                        <button type="submit" form="reminder-form" name="action" value="email" class="btn btn-primary btn-block"
+                                th:attr="data-confirm-click=#{reminder.email.confirm(${r.tenant.email})}"
+                                th:text="#{reminder.email.send}">Send by email</button>
+                        <p class="hint" th:text="#{reminder.email.hint}">Your edits are saved first, then it is sent and recorded.</p>
+                    </div>
+                    <p class="hint" th:unless="${hasEmail}">
+                        <span th:text="#{reminder.email.none}">This tenant has no email address.</span>
+                        <a th:href="@{/tenants/{id}/edit(id=${r.tenant.id})}" th:text="#{reminder.email.add}">Add one</a>
+                    </p>
                 </article>
 
                 <article class="card">

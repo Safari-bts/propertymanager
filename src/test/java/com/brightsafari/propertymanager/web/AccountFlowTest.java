@@ -46,12 +46,12 @@ class AccountFlowTest {
     }
 
     @Test
-    void signUpCreatesAccountWithHashedPasswordAndSignsIn() throws Exception {
+    void signUpCreatesAccountWithHashedPasswordSignsInAndAsksForTheCode() throws Exception {
         String email = email();
         mvc.perform(post("/signup").with(csrf())
                         .param("fullName", "Asha Mollel").param("email", email).param("password", "correct-horse"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/dashboard"))
+                .andExpect(redirectedUrl("/verify")) // the email code comes next
                 .andExpect(authenticated().withUsername(email.toLowerCase()));
 
         String hash = jdbc.queryForObject("select password_hash from landlords where email = ?", String.class,

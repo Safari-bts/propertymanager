@@ -6,6 +6,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.LocalDate;
@@ -39,6 +40,8 @@ import com.brightsafari.propertymanager.ai.ReminderFacts;
 import com.brightsafari.propertymanager.ai.ReminderWriter;
 import com.brightsafari.propertymanager.config.ClockConfig;
 import com.brightsafari.propertymanager.domain.Landlord;
+import com.brightsafari.propertymanager.mail.CapturingMailer;
+import com.brightsafari.propertymanager.mail.Mail;
 import com.brightsafari.propertymanager.repository.LandlordRepository;
 
 /**
@@ -47,7 +50,7 @@ import com.brightsafari.propertymanager.repository.LandlordRepository;
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import({TestcontainersConfig.class, ReminderFlowTest.FakeClaude.class})
+@Import({TestcontainersConfig.class, ReminderFlowTest.FakeClaude.class, CapturingMailer.class})
 class ReminderFlowTest {
 
     /** Stands in for Claude: echoes the facts back, or fails like an unreachable API. */
@@ -83,13 +86,16 @@ class ReminderFlowTest {
     void setUp() {
         FakeClaude.down = false;
         FakeClaude.lastFacts.set(null);
+        CapturingMailer.reset();
         alice = register("Alice Mwakyusa");
         bob = register("Bob Lyimo");
     }
 
     private LandlordPrincipal register(String name) {
         String email = UUID.randomUUID() + "@example.test";
-        return LandlordPrincipal.of(landlords.save(new Landlord(email, encoder.encode("secret-pass"), name, null, "en")));
+        Landlord l = new Landlord(email, encoder.encode("secret-pass"), name, null, "en");
+        l.markEmailVerified(java.time.Instant.now());
+        return LandlordPrincipal.of(landlords.save(l));
     }
 
     /** A room in an apartment block, rented to a new tenant from {@code start}, paying monthly, nothing paid yet. */
@@ -252,5 +258,65 @@ class ReminderFlowTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.not(Matchers.containsString("Halima Said"))));
         assertThat(jdbc.queryForObject("select status from reminders where id = ?", String.class, id)).isEqualTo("DRAFT");
+    }
+
+    @Test
+    void aReminderCanBeEmailedFromTheNoReplyAddressWithRepliesToTheLandlord() throws Exception {
+        long[] l = roomLease(alice, "Imani Kweka", today.minusMonths(1));
+        long id = draft(alice, "leaseId", l[0]);
+
+        // No email address yet: the page says so and sending is refused.
+        mvc.perform(get("/reminders/" + id).with(user(alice)))
+                .andExpect(content().string(Matchers.containsString("has no email address")));
+        mvc.perform(post("/reminders/" + id).with(user(alice)).with(csrf())
+                        .param("bodySw", "Habari Imani – Alice").param("bodyEn", "Hello Imani – Alice")
+                        .param("locale", "sw").param("action", "email"))
+                .andExpect(flash().attribute("toastError", "reminder.email.none"));
+        assertThat(CapturingMailer.sent).isEmpty();
+        assertThat(jdbc.queryForObject("select status from reminders where id = ?", String.class, id)).isEqualTo("DRAFT");
+
+        String tenantEmail = UUID.randomUUID() + "@example.test";
+        jdbc.update("update tenants set email = ? where id = ?", tenantEmail, l[2]);
+
+        // The provider refuses: nothing is recorded as sent.
+        CapturingMailer.failWith = "mail.error.quota";
+        mvc.perform(post("/reminders/" + id).with(user(alice)).with(csrf())
+                        .param("bodySw", "Habari Imani, kodi bado. – Alice").param("bodyEn", "Hello Imani – Alice")
+                        .param("locale", "sw").param("action", "email"))
+                .andExpect(flash().attribute("toastError", "mail.error.quota"));
+        assertThat(jdbc.queryForObject("select status from reminders where id = ?", String.class, id)).isEqualTo("DRAFT");
+
+        CapturingMailer.failWith = null;
+        mvc.perform(post("/reminders/" + id).with(user(alice)).with(csrf())
+                        .param("bodySw", "Habari Imani, kodi <bado>. – Alice").param("bodyEn", "Hello Imani – Alice")
+                        .param("locale", "sw").param("action", "email"))
+                .andExpect(flash().attribute("toast", "toast.reminderEmailed"));
+
+        assertThat(CapturingMailer.sent).hasSize(1);
+        Mail mail = CapturingMailer.sent.getFirst();
+        assertThat(mail.to()).isEqualTo(tenantEmail);
+        assertThat(mail.replyTo()).isEqualTo(alice.email());
+        assertThat(mail.fromName()).isEqualTo("Alice Mwakyusa via Property Manager");
+        assertThat(mail.subject()).startsWith("Kikumbusho cha kodi").contains("A2");
+        assertThat(mail.text()).startsWith("Habari Imani, kodi <bado>. – Alice"); // the edited Kiswahili text
+        assertThat(mail.html()).contains("kodi &lt;bado&gt;").doesNotContain("<bado>");
+
+        Map<String, Object> r = jdbc.queryForMap("select * from reminders where id = ?", id);
+        assertThat(r.get("status")).isEqualTo("SENT");
+        assertThat(r.get("sent_via")).isEqualTo("EMAIL");
+
+        // Sending again does nothing: it already went out.
+        mvc.perform(post("/reminders/" + id).with(user(alice)).with(csrf())
+                .param("bodySw", "x").param("bodyEn", "x").param("locale", "sw").param("action", "email"));
+        assertThat(CapturingMailer.sent).hasSize(1);
+        mvc.perform(get("/reminders/" + id).with(user(alice)))
+                .andExpect(content().string(Matchers.containsString("Emailed")));
+
+        // Bob can't email Alice's reminders.
+        long other = draft(alice, "leaseId", l[0]);
+        mvc.perform(post("/reminders/" + other).with(user(bob)).with(csrf())
+                .param("bodySw", "x").param("bodyEn", "x").param("locale", "sw").param("action", "email"))
+                .andExpect(status().isNotFound());
+        assertThat(CapturingMailer.sent).hasSize(1);
     }
 }

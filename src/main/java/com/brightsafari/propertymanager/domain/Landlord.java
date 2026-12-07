@@ -39,6 +39,10 @@ public class Landlord {
     @Column(name = "created_at", insertable = false, updatable = false)
     private Instant createdAt;
 
+    /** When the landlord entered the code we emailed them; null until then. */
+    @Column(name = "email_verified_at")
+    private Instant emailVerifiedAt;
+
     protected Landlord() {}
 
     public Landlord(String email, String passwordHash, String fullName, String phone, String preferredLocale) {
@@ -57,4 +61,12 @@ public class Landlord {
     public String getPreferredLocale() { return preferredLocale; }
     public String getCurrency() { return currency; }
     public Instant getCreatedAt() { return createdAt; }
+    public Instant getEmailVerifiedAt() { return emailVerifiedAt; }
+    public boolean isEmailVerified() { return emailVerifiedAt != null; }
+
+    public void markEmailVerified(Instant when) {
+        if (emailVerifiedAt == null) {
+            emailVerifiedAt = when;
+        }
+    }
 }

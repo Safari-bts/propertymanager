@@ -56,3 +56,7 @@ app:
   ai:
     # Reminder drafting. Credentials come from ANTHROPIC_API_KEY; without them the built-in template is used.
     model: ${ANTHROPIC_MODEL:claude-opus-5-5}
+  mail:
+    # Sent through Resend's API from a domain verified there. Without a key, emails are only logged.
+    resend-api-key: ${RESEND_API_KEY:}
+    from-address: ${MAIL_FROM_ADDRESS:noreply@propertymanager.co.tz}

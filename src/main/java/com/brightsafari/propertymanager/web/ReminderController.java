@@ -17,7 +17,10 @@ import com.brightsafari.propertymanager.domain.Reminder;
 import com.brightsafari.propertymanager.domain.ReminderTone;
 import com.brightsafari.propertymanager.service.ReminderService;
 import com.brightsafari.propertymanager.service.ReminderService.DraftResult;
+import com.brightsafari.propertymanager.service.ReminderService.NoEmailException;
 import com.brightsafari.propertymanager.service.ReminderService.NoTenantException;
+import com.brightsafari.propertymanager.mail.MailFailedException;
+import com.brightsafari.propertymanager.mail.Mailer;
 import com.brightsafari.propertymanager.web.form.ReminderForm;
 
 /**
@@ -28,9 +31,11 @@ import com.brightsafari.propertymanager.web.form.ReminderForm;
 public class ReminderController {
 
     private final ReminderService service;
+    private final Mailer mailer;
 
-    public ReminderController(ReminderService service) {
+    public ReminderController(ReminderService service, Mailer mailer) {
         this.service = service;
+        this.mailer = mailer;
     }
 
     @GetMapping
@@ -78,10 +83,13 @@ public class ReminderController {
         String phone = r.getTenant().getPhone();
         model.addAttribute("whatsappLink", SendLinks.whatsapp(phone, r.getBody()));
         model.addAttribute("smsLink", SendLinks.sms(phone, r.getBody()));
+        String email = r.getTenant().getEmail();
+        model.addAttribute("hasEmail", email != null && !email.isBlank());
+        model.addAttribute("emailLive", mailer.isLive());
         return "reminders/detail";
     }
 
-    /** Save edits; with action=sent also record that the landlord has sent it. */
+    /** Save edits; then with action=sent record that the landlord sent it, with action=email email it now. */
     @PostMapping("/{id}")
     public String update(@PathVariable Long id, @Valid @ModelAttribute("form") ReminderForm form, BindingResult errors,
                          @RequestParam(defaultValue = "save") String action, Model model, RedirectAttributes flash) {
@@ -96,6 +104,15 @@ public class ReminderController {
         if ("sent".equals(action)) {
             service.markSent(id);
             flash.addFlashAttribute("toast", "toast.reminderSent");
+        } else if ("email".equals(action)) {
+            try {
+                service.sendByEmail(id);
+                flash.addFlashAttribute("toast", "toast.reminderEmailed");
+            } catch (NoEmailException e) {
+                flash.addFlashAttribute("toastError", "reminder.email.none");
+            } catch (MailFailedException e) {
+                flash.addFlashAttribute("toastError", e.getReasonKey());
+            }
         } else {
             flash.addFlashAttribute("toast", "toast.saved");
         }

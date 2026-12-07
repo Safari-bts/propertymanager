@@ -14,7 +14,8 @@ import jakarta.persistence.Table;
 
 /**
  * A message to a tenant, drafted in English and Kiswahili (usually by Claude) and reviewed by the landlord.
- * Nothing is sent automatically: the landlord edits it, sends it from their own phone and marks it sent.
+ * Nothing is sent automatically: the landlord edits it, then sends it from their own phone (and marks it sent)
+ * or has the app email it from the no-reply address.
  */
 @Entity
 @Table(name = "reminders")
@@ -64,6 +65,13 @@ public class Reminder extends LandlordOwnedEntity {
     @Column(name = "sent_at")
     private Instant sentAt;
 
+    /** How it went out: MANUAL (from the landlord's phone) or EMAIL (sent by the app). */
+    @Column(name = "sent_via", length = 10)
+    private String sentVia;
+
+    public static final String VIA_MANUAL = "MANUAL";
+    public static final String VIA_EMAIL = "EMAIL";
+
     protected Reminder() {}
 
     public Reminder(Tenant tenant, Lease lease, MaintenanceRequest issue, ReminderTopic topic, ReminderTone tone,
@@ -90,10 +98,13 @@ public class Reminder extends LandlordOwnedEntity {
         this.locale = "en".equals(locale) ? "en" : "sw";
     }
 
-    public void markSent(Instant when) {
+    public void markSent(Instant when, String via) {
         this.status = ReminderStatus.SENT;
         this.sentAt = when;
+        this.sentVia = via;
     }
+
+    public boolean isSentByEmail() { return VIA_EMAIL.equals(sentVia); }
 
     public boolean isSent() { return status == ReminderStatus.SENT; }
 
@@ -112,4 +123,5 @@ public class Reminder extends LandlordOwnedEntity {
     public ReminderSource getSource() { return source; }
     public ReminderStatus getStatus() { return status; }
     public Instant getSentAt() { return sentAt; }
+    public String getSentVia() { return sentVia; }
 }

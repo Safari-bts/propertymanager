@@ -21,12 +21,13 @@ Many landlords in East Africa still track rent and repairs in notebooks, spreads
 | Support & FAQ chat bubble (bilingual, works on every page) | ✅ Done |
 | Live analytical dashboard: collected vs due this month, arrears by age, occupancy, renewals due in 30 days, open repairs, payment methods, needs-attention list | ✅ Done (public preview with sample data at `/demo/dashboard`) |
 | Landlord sign-up / sign-in, each landlord's data fully isolated (proven by integration tests) | ✅ Done |
+| **Email verification**: a 6-digit code from `noreply@propertymanager.co.tz` (15 minutes, 5 tries, only a hash stored) before the workspace opens | ✅ Done |
 | Properties shaped the Tanzanian way: **apartments let by the room** (single, self-contained, room + sitting room), **commercial plazas let by the frame** (fremu), and **whole houses** rented as one | ✅ Done |
 | Tenants (add, edit, search, preferred message language) | ✅ Done |
 | Leases with **advance-payment cycles** (1, 3, 6 or 12 months): the app works out "paid through", credit, what is owed and what is due soon | ✅ Done |
 | Payments with M-Pesa, Mixx by Yas, Airtel Money, HaloPesa, bank and cash reference codes | ✅ Done |
 | **Maintenance requests**: log tenant issues per room/frame/house, set priority, track Open → In progress → Resolved, record repair cost | ✅ Done |
-| **Claude-drafted reminders**: for overdue rent, rent due soon and repair updates, written by Claude in Kiswahili *and* English from the real figures; the landlord edits, sends from their own WhatsApp/SMS and marks it sent | ✅ Done |
+| **Claude-drafted reminders**: for overdue rent, rent due soon and repair updates, written by Claude in Kiswahili *and* English from the real figures; the landlord edits, sends from their own WhatsApp/SMS and marks it sent, **or emails it** from the no-reply address with replies going to the landlord | ✅ Done |
 
 **Try the public dashboard preview:** run the app and open <http://localhost:8000/demo/dashboard>. No login needed; it uses invented sample data.
 
@@ -124,6 +125,8 @@ The defaults match `docker-compose.yml` and are for local development only. Over
 | `SPRING_PROFILES_ACTIVE` | *(unset)*; `prod` turns on template caching, secure cookies and proxy headers |
 | `ANTHROPIC_API_KEY` | *(unset)*; needed for Claude drafts. Without it, reminders are filled in from a built-in template |
 | `ANTHROPIC_MODEL` | `claude-opus-5-5` |
+| `RESEND_API_KEY` | *(unset)*; sends email through [Resend](https://resend.com). Without it, sign-up codes are written to the server log and reminders can't be emailed |
+| `MAIL_FROM_ADDRESS` | `noreply@propertymanager.co.tz` (must be on a domain verified in Resend) |
 
 ## Deploying to Render
 
@@ -133,6 +136,8 @@ The defaults match `docker-compose.yml` and are for local development only. Over
 2. In the Render dashboard choose **New → Blueprint**, connect GitHub and pick this repository.
 3. Render reads `render.yaml`. Review the two resources and click **Deploy Blueprint**.
 4. When the first deploy is live, open the `onrender.com` URL. Flyway creates the tables on first start.
+
+Email goes through Resend's HTTPS API, because Render's free plan blocks outgoing SMTP. Verify the sending domain in Resend (it gives you DNS records to add), then set `RESEND_API_KEY` in the service's **Environment** tab.
 
 Every push to `main` redeploys automatically. On the free plan the app sleeps after 15 minutes without visitors (the first request then takes about a minute), and the free database expires after 30 days unless upgraded.
 

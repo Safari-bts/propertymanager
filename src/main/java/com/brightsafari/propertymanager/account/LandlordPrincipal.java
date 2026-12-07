@@ -9,11 +9,22 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import com.brightsafari.propertymanager.domain.Landlord;
 
-/** The signed-in landlord, as stored in the security context. Carries the id used to scope all data. */
-public record LandlordPrincipal(Long id, String email, String fullName, String passwordHash) implements UserDetails {
+/**
+ * The signed-in landlord, as stored in the security context. Carries the id used to scope all data.
+ * Until the email is verified the only role is UNVERIFIED, which reaches nothing but the code page.
+ */
+public record LandlordPrincipal(Long id, String email, String fullName, String passwordHash, boolean verified)
+        implements UserDetails {
+
+    public static final String ROLE_LANDLORD = "ROLE_LANDLORD";
+    public static final String ROLE_UNVERIFIED = "ROLE_UNVERIFIED";
 
     public static LandlordPrincipal of(Landlord l) {
-        return new LandlordPrincipal(l.getId(), l.getEmail(), l.getFullName(), l.getPasswordHash());
+        return new LandlordPrincipal(l.getId(), l.getEmail(), l.getFullName(), l.getPasswordHash(), l.isEmailVerified());
+    }
+
+    public LandlordPrincipal asVerified() {
+        return new LandlordPrincipal(id, email, fullName, passwordHash, true);
     }
 
     public String firstName() {
@@ -28,7 +39,7 @@ public record LandlordPrincipal(Long id, String email, String fullName, String p
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority("ROLE_LANDLORD"));
+        return List.of(new SimpleGrantedAuthority(verified ? ROLE_LANDLORD : ROLE_UNVERIFIED));
     }
 
     @Override

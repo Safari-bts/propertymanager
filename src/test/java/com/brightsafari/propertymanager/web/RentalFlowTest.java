@@ -54,7 +54,9 @@ class RentalFlowTest {
 
     private LandlordPrincipal register(String name) {
         String email = UUID.randomUUID() + "@example.test";
-        return LandlordPrincipal.of(landlords.save(new Landlord(email, encoder.encode("secret-pass"), name, null, "en")));
+        Landlord l = new Landlord(email, encoder.encode("secret-pass"), name, null, "en");
+        l.markEmailVerified(java.time.Instant.now());
+        return LandlordPrincipal.of(landlords.save(l));
     }
 
     private long property(LandlordPrincipal owner, String type, String... extra) throws Exception {

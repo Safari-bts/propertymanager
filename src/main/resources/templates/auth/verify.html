@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{verify.title})}"></head>
+<body>
+<div class="auth">
+    <main class="auth-main">
+        <a class="brand" th:href="@{/}"><img class="brand-mark" th:src="@{/favicon.svg}" alt=""><span>Property Manager</span></a>
+        <div class="auth-card">
+            <h1 th:text="#{verify.title}">Check your email</h1>
+            <p class="muted" th:utext="#{verify.subtitle(${'<strong>' + #strings.escapeXml(email) + '</strong>'})}">We sent a 6-digit code to you.</p>
+
+            <div class="alert alert-error" th:if="${mailError}" role="alert" th:text="#{${mailError}}">Could not send.</div>
+            <div class="alert alert-error" th:if="${codeError}" role="alert" th:text="#{${codeError}}">Wrong code.</div>
+            <div class="alert alert-error" th:if="${toastError}" role="alert" th:text="#{${toastError}}">Error.</div>
+            <div class="alert alert-success" th:if="${toast}" role="status" th:text="#{${toast}}">Sent.</div>
+            <div class="alert" th:if="${logOnly}" th:text="#{verify.logOnly}">Email is not set up; the code is in the server log.</div>
+
+            <form method="post" th:action="@{/verify}" class="form" data-busy>
+                <div class="field">
+                    <label for="code" th:text="#{verify.code}">6-digit code</label>
+                    <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9 ]*" maxlength="7"
+                           autocomplete="one-time-code" required autofocus class="code-input">
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block" th:text="#{verify.submit}">Verify</button>
+            </form>
+            <p class="muted verify-help" th:text="#{verify.help}">The code works for 15 minutes. Check spam if you can't see it.</p>
+            <div class="verify-actions">
+                <form method="post" th:action="@{/verify/resend}">
+                    <button type="submit" class="btn btn-ghost" th:text="#{verify.resend}">Send a new code</button>
+                </form>
+                <form method="post" th:action="@{/logout}">
+                    <button type="submit" class="btn btn-ghost" th:text="#{verify.signOut}">Use another account</button>
+                </form>
+            </div>
+        </div>
+    </main>
+    <aside th:replace="~{auth/signup :: brandPanel}"></aside>
+</div>
+</body>
+</html>

@@ -22,6 +22,9 @@ import com.brightsafari.propertymanager.ai.ReminderFacts;
 import com.brightsafari.propertymanager.ai.ReminderTemplates;
 import com.brightsafari.propertymanager.ai.ReminderWriter;
 import com.brightsafari.propertymanager.domain.Lease;
+import com.brightsafari.propertymanager.mail.Emails;
+import com.brightsafari.propertymanager.mail.MailFailedException;
+import com.brightsafari.propertymanager.mail.Mailer;
 import com.brightsafari.propertymanager.domain.MaintenanceRequest;
 import com.brightsafari.propertymanager.domain.Reminder;
 import com.brightsafari.propertymanager.domain.ReminderSource;
@@ -37,7 +40,7 @@ import com.brightsafari.propertymanager.web.Fmt;
 
 /**
  * Reminders to tenants: who needs one, drafting (Claude first, the built-in template if Claude is unavailable),
- * the landlord's edits, and marking a reminder sent. Nothing here sends a message by itself.
+ * the landlord's edits, marking a reminder sent, and emailing it when the landlord asks. Nothing is sent by itself.
  */
 @Service
 @Transactional
@@ -45,6 +48,9 @@ public class ReminderService {
 
     /** The reminder could not be drafted because nobody rents the space the issue is on. */
     public static class NoTenantException extends RuntimeException {}
+
+    /** The reminder can't be emailed because the tenant has no email address. */
+    public static class NoEmailException extends RuntimeException {}
 
     /** A draft, plus the reason Claude wasn't used (a message key), or null when Claude wrote it. */
     public record DraftResult(Reminder reminder, String fallbackReasonKey) {}
@@ -62,10 +68,12 @@ public class ReminderService {
     private final Fmt fmt;
     private final CurrentLandlordResolver current;
     private final Clock clock;
+    private final Mailer mailer;
+    private final Emails emails;
 
     public ReminderService(ReminderRepository reminders, LeaseService leases, LeaseRepository leaseRepo,
                            MaintenanceService maintenance, ReminderWriter claude, ReminderTemplates templates, Fmt fmt,
-                           CurrentLandlordResolver current, Clock clock) {
+                           CurrentLandlordResolver current, Clock clock, Mailer mailer, Emails emails) {
         this.reminders = reminders;
         this.leases = leases;
         this.leaseRepo = leaseRepo;
@@ -75,6 +83,8 @@ public class ReminderService {
         this.fmt = fmt;
         this.current = current;
         this.clock = clock;
+        this.mailer = mailer;
+        this.emails = emails;
     }
 
     // ----- Who needs a reminder -----
@@ -197,8 +207,32 @@ public class ReminderService {
     public Reminder markSent(Long id) {
         Reminder r = get(id);
         if (!r.isSent()) {
-            r.markSent(clock.instant());
+            r.markSent(clock.instant(), Reminder.VIA_MANUAL);
         }
+        return r;
+    }
+
+    /**
+     * Email the reminder to the tenant from the app's no-reply address, with replies going to the landlord.
+     *
+     * @throws NoEmailException when the tenant has no email address
+     * @throws MailFailedException when the email provider refused or could not be reached (nothing is recorded)
+     */
+    public Reminder sendByEmail(Long id) {
+        Reminder r = get(id);
+        if (r.isSent()) {
+            return r;
+        }
+        String to = r.getTenant().getEmail();
+        if (to == null || to.isBlank()) {
+            throw new NoEmailException();
+        }
+        if (!mailer.isLive()) { // the log-only mailer would record a send that never happened
+            throw new MailFailedException("mail.error.notConfigured", "No email provider configured", null);
+        }
+        LandlordPrincipal me = principal();
+        mailer.send(emails.reminder(r, me.fullName(), me.email()));
+        r.markSent(clock.instant(), Reminder.VIA_EMAIL);
         return r;
     }
 
@@ -232,5 +266,13 @@ public class ReminderService {
     private static String landlordName() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         return auth != null && auth.getPrincipal() instanceof LandlordPrincipal p ? p.fullName() : "";
+    }
+
+    private static LandlordPrincipal principal() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof LandlordPrincipal p) {
+            return p;
+        }
+        throw new IllegalStateException("No signed-in landlord");
     }
 }

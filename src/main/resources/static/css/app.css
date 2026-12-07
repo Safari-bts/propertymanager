@@ -763,3 +763,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
 .char-count.is-long { color: var(--warning); }
 .redraft { margin-top: 14px; }
 form[data-busy].is-busy .btn { opacity: .7; cursor: progress; }
+
+/* ----- Email code ----- */
+.code-input { font-size: 24px; letter-spacing: .35em; text-align: center; font-variant-numeric: tabular-nums; }
+.verify-help { margin-top: 14px; font-size: 14px; }
+.verify-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 12px; }

@@ -7,6 +7,13 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
+  // Confirm before a single submit button: <button data-confirm-click="Send it?">
+  document.querySelectorAll("[data-confirm-click]").forEach(function (b) {
+    b.addEventListener("click", function (e) {
+      if (!window.confirm(b.getAttribute("data-confirm-click"))) e.preventDefault();
+    });
+  });
+
   // Sidebar drawer on small screens.
   var app = document.querySelector(".app");
   document.querySelectorAll("[data-sidebar-toggle]").forEach(function (b) {
