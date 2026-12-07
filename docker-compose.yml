@@ -1,19 +1,18 @@
 services:
-  mysql:
-    image: mysql:8.4
-    container_name: pm-mysql
+  postgres:
+    image: postgres:17-alpine
+    container_name: pm-postgres
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: rootpass
-      MYSQL_DATABASE: propertymanager
-      MYSQL_USER: pm_user
-      MYSQL_PASSWORD: pm_password
+      POSTGRES_DB: propertymanager
+      POSTGRES_USER: pm_user
+      POSTGRES_PASSWORD: pm_password
     ports:
-      - "3306:3306"
+      - "5432:5432"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - pg_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpass"]
+      test: ["CMD-SHELL", "pg_isready -U pm_user -d propertymanager"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -28,5 +27,5 @@ services:
       - redis_data:/data
 
 volumes:
-  mysql_data:
+  pg_data:
   redis_data:

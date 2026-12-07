@@ -3,7 +3,7 @@
 **Goal:** A working, bilingual (English / Kiswahili), multi-landlord rental-management web app with one
 Claude-powered feature, ready to submit to the UCT Claude Buildathon Showcase before **11 Dec 2026**.
 
-**Stack:** Java 21 · Spring Boot 4 · Spring Security · Spring Data JPA (Hibernate) · Flyway · MySQL 8 ·
+**Stack:** Java 21 · Spring Boot 4 · Spring Security · Spring Data JPA (Hibernate) · Flyway · PostgreSQL 17 ·
 Redis · Thymeleaf + plain CSS/JS · Docker Compose · Anthropic Java SDK.
 
 ## Product scope (MVP)

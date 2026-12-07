@@ -6,15 +6,15 @@
 --     so a lease has a payment cycle and the app works out "paid through" from the payments received.
 
 ALTER TABLE units
-    ADD COLUMN kind      VARCHAR(10)  NOT NULL DEFAULT 'ROOM' AFTER label, -- ROOM, FRAME, WHOLE
-    ADD COLUMN room_type VARCHAR(20)  NULL AFTER kind,                     -- SINGLE, SELF_CONTAINED, ROOM_SITTING, FLAT
-    ADD COLUMN size_sqm  DECIMAL(7, 1) NULL AFTER bedrooms;                -- frames: floor area
+    ADD COLUMN kind      VARCHAR(10)  NOT NULL DEFAULT 'ROOM', -- ROOM, FRAME, WHOLE
+    ADD COLUMN room_type VARCHAR(20),                          -- SINGLE, SELF_CONTAINED, ROOM_SITTING, FLAT
+    ADD COLUMN size_sqm  NUMERIC(7, 1);                        -- frames: floor area
 
-UPDATE units u JOIN properties p ON p.id = u.property_id
-SET u.kind = 'FRAME' WHERE p.property_type = 'COMMERCIAL';
+UPDATE units u SET kind = 'FRAME' FROM properties p
+WHERE p.id = u.property_id AND p.property_type = 'COMMERCIAL';
 
-UPDATE units u JOIN properties p ON p.id = u.property_id
-SET u.kind = 'WHOLE' WHERE p.property_type = 'HOUSE';
+UPDATE units u SET kind = 'WHOLE' FROM properties p
+WHERE p.id = u.property_id AND p.property_type = 'HOUSE';
 
 UPDATE units SET room_type = 'SINGLE' WHERE kind = 'ROOM';
 
@@ -25,8 +25,8 @@ FROM properties p
 WHERE p.property_type = 'HOUSE'
   AND NOT EXISTS (SELECT 1 FROM units u WHERE u.property_id = p.id);
 
-ALTER TABLE leases DROP CHECK ck_lease_due_day;
+ALTER TABLE leases DROP CONSTRAINT ck_lease_due_day;
 ALTER TABLE leases DROP COLUMN due_day;
 ALTER TABLE leases
-    ADD COLUMN cycle_months TINYINT NOT NULL DEFAULT 1 AFTER monthly_rent, -- paid every 1, 3, 6 or 12 months
+    ADD COLUMN cycle_months SMALLINT NOT NULL DEFAULT 1, -- paid every 1, 3, 6 or 12 months
     ADD CONSTRAINT ck_lease_cycle CHECK (cycle_months IN (1, 3, 6, 12));

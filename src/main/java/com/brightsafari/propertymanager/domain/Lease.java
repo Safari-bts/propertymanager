@@ -40,7 +40,7 @@ public class Lease extends LandlordOwnedEntity {
     @Column(name = "monthly_rent", nullable = false, precision = 14, scale = 2)
     private BigDecimal monthlyRent;
 
-    @JdbcTypeCode(SqlTypes.TINYINT)
+    @JdbcTypeCode(SqlTypes.SMALLINT)
     @Column(name = "cycle_months", nullable = false)
     private Integer cycleMonths = 1;
 

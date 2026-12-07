@@ -40,7 +40,7 @@ public class Unit extends LandlordOwnedEntity {
     @Column(name = "room_type", length = 20)
     private RoomType roomType;
 
-    @JdbcTypeCode(SqlTypes.TINYINT) // column is TINYINT
+    @JdbcTypeCode(SqlTypes.SMALLINT) // column is SMALLINT
     private Integer bedrooms;
 
     @Column(name = "size_sqm", precision = 7, scale = 1)

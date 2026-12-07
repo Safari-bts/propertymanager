@@ -1,0 +1,6 @@
+target
+.git
+.claude
+.idea
+*.local.yml
+.env

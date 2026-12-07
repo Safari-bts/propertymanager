@@ -42,13 +42,14 @@ Before building leases I asked Claude to research how renting typically works in
 | Layer | Choice |
 |---|---|
 | Language / framework | Java 21, Spring Boot 4 (Spring MVC, Spring Security, Spring Data JPA) |
-| Database | MySQL 8, schema managed by Flyway migrations |
-| Cache / jobs | Redis 7 |
+| Database | PostgreSQL 17, schema managed by Flyway migrations |
+| Cache / jobs | Redis 7 (local only for now; nothing depends on it yet) |
 | UI | Server-rendered Thymeleaf, hand-written CSS design system ("Savanna"), small vanilla-JS enhancements |
 | Charts | Server-rendered SVG (no chart library); colours checked for colour-blind safety and contrast |
 | i18n | Spring `MessageSource` bundles (`messages.properties`, `messages_sw.properties`), cookie-based locale |
 | AI | Anthropic Claude API via the official Java SDK (Day 4) |
-| Dev environment | Docker Compose (MySQL + Redis) |
+| Dev environment | Docker Compose (PostgreSQL + Redis) |
+| Hosting | Render: Docker web service + managed PostgreSQL, defined in `render.yaml` |
 
 ### Design and security choices
 
@@ -86,7 +87,7 @@ git clone <this-repo-url>
 cd propertymanager
 ```
 
-Start MySQL and Redis:
+Start PostgreSQL and Redis:
 
 ```bash
 docker compose up -d
@@ -106,11 +107,23 @@ The defaults match `docker-compose.yml` and are for local development only. Over
 
 | Variable | Default |
 |---|---|
-| `DB_URL` | `jdbc:mysql://localhost:3306/propertymanager?...` |
+| `DB_HOST` / `DB_PORT` / `DB_NAME` | `localhost` / `5432` / `propertymanager` |
 | `DB_USER` / `DB_PASSWORD` | `pm_user` / `pm_password` |
 | `REDIS_HOST` / `REDIS_PORT` | `localhost` / `6379` |
 | `PORT` | `8000` |
+| `SPRING_PROFILES_ACTIVE` | *(unset)*; `prod` turns on template caching, secure cookies and proxy headers |
 | `ANTHROPIC_API_KEY` | *(Day 4: needed only for AI reminders)* |
+
+## Deploying to Render
+
+`render.yaml` is a Render Blueprint. It creates the web service from the `Dockerfile` and a PostgreSQL database in Frankfurt, and passes the database's connection details to the app. No secrets are stored in the repo.
+
+1. Push the repository to GitHub.
+2. In the Render dashboard choose **New → Blueprint**, connect GitHub and pick this repository.
+3. Render reads `render.yaml`. Review the two resources and click **Deploy Blueprint**.
+4. When the first deploy is live, open the `onrender.com` URL. Flyway creates the tables on first start.
+
+Every push to `main` redeploys automatically. On the free plan the app sleeps after 15 minutes without visitors (the first request then takes about a minute), and the free database expires after 30 days unless upgraded.
 
 ## How Claude was used
 
@@ -124,6 +137,7 @@ My decisions so far:
 - Add maintenance-request tracking so reminders can cover tenant repair issues as well as balances.
 - Before Day 3, have Claude research Tanzanian renting practice and give feedback on my model; I then chose frames / rooms / whole houses and advance-payment cycles instead of a monthly due day.
 - The overview shows a setup checklist only for a brand-new account, then switches to analytics automatically.
+- To host on Render, switch the database from MySQL to Render's managed PostgreSQL (Render has no managed MySQL).
 
 Every feature is checked in the browser in both languages and both themes before it is committed. A fuller account, including what was corrected along the way, will be added for the submission.
 

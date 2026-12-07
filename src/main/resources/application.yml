@@ -5,7 +5,8 @@ spring:
     name: PropertyManager
 
   datasource:
-    url: ${DB_URL:jdbc:mysql://localhost:3306/propertymanager?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    # Render's Blueprint passes the database's host, port and name separately (see render.yaml).
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:propertymanager}
     username: ${DB_USER:pm_user}
     password: ${DB_PASSWORD:pm_password}
 
@@ -13,6 +14,8 @@ spring:
     hibernate:
       ddl-auto: validate   # Flyway owns the schema; Hibernate only checks it
     open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
 
   flyway:
     enabled: true
@@ -44,6 +47,9 @@ management:
     web:
       exposure:
         include: health,info
+  health:
+    redis:
+      enabled: ${REDIS_HEALTH:false} # nothing uses Redis yet, so it must not decide whether the app is up
 
 app:
   default-currency: TZS

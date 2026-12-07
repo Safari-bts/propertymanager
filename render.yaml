@@ -1,0 +1,33 @@
+# Render Blueprint: one Docker web service plus one managed PostgreSQL database.
+# Render -> New -> Blueprint -> pick this repository. Secrets are never stored here.
+services:
+  - type: web
+    name: propertymanager
+    runtime: docker
+    plan: free
+    region: frankfurt          # closest Render region to East Africa
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase: { name: propertymanager-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: propertymanager-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: propertymanager-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: propertymanager-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: propertymanager-db, property: password }
+
+databases:
+  - name: propertymanager-db
+    databaseName: propertymanager
+    user: pm_user
+    plan: free                 # free Postgres expires 30 days after creation; upgrade before then
+    region: frankfurt
+    postgresMajorVersion: "17"
+    ipAllowList: []            # no access from outside Render

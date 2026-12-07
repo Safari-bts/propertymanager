@@ -1,0 +1,15 @@
+# Production profile (Render). Activated with SPRING_PROFILES_ACTIVE=prod.
+spring:
+  thymeleaf:
+    cache: true
+  devtools:
+    restart:
+      enabled: false
+
+server:
+  # Render terminates HTTPS at its proxy; trust X-Forwarded-* so redirects and URLs stay on https.
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        secure: true
