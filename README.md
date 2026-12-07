@@ -2,15 +2,15 @@
 
 **Rent, tenants and repairs in one place, in English and Kiswahili, for landlords in Tanzania and East Africa.**
 
-Live at **[www.propertymanager.co.tz](https://www.propertymanager.co.tz)** · Built by Bright Safari for the Claude Builder Club @ UCT Buildathon (December 2026)
+Live at **[www.propertymanager.co.tz](https://www.propertymanager.co.tz)** 
 
 ---
 
 ## Overview
 
-Many landlords in East Africa track rent in notebooks and spreadsheets and chase tenants on WhatsApp. Payments come in through M-Pesa, other mobile money, bank transfers and cash, which makes it hard to see who has paid, who is behind and by how much. Repair requests also get lost in chat threads.
+Many landlords in East Africa (specifically Tanzania) track rent in notebooks and spreadsheets and chase tenants on WhatsApp. Payments come in through M-Pesa, other mobile money, bank transfers and cash, which makes it hard to see who has paid, who is behind and by how much. Repair requests also get lost in chat threads.
 
-Property Manager gives a landlord one clear view of their properties, tenants, payments and repairs. Claude drafts polite reminders in Kiswahili and English from the real figures. The landlord always reviews a message before it reaches a tenant.
+Property Manager gives a landlord one clear view of their properties, tenants, payments and repairs. Claude drafts friendly reminders in Kiswahili and English from the real figures. The landlord always reviews a message before it reaches a tenant.
 
 ## Features
 
@@ -66,84 +66,6 @@ Claude receives only the tenant's **first name**, the landlord's name, the place
 | Hosting | Render (Docker web service and managed PostgreSQL), domain at Zesha |
 | Testing | JUnit 5, Spring MockMvc, Testcontainers (71 automated tests) |
 
-## Getting started
-
-**Requirements:** JDK 21, Docker Desktop (running) and Git.
-
-```bash
-git clone https://github.com/Safari-bts/propertymanager.git
-cd propertymanager
-docker compose up -d        # PostgreSQL (and Redis) for local development
-./mvnw spring-boot:run      # creates the tables on first start
-```
-
-Open <http://localhost:8000>. To see the dashboard with sample data without signing in, open <http://localhost:8000/demo/dashboard>.
-
-Without API keys the app still runs fully: reminders use the built-in template, and sign-up codes are printed in the server log.
-
-### Running the tests
-
-```bash
-./mvnw test
-```
-
-The integration tests start their own PostgreSQL container, so Docker must be running. No real Claude or email requests are made.
-
-## Configuration
-
-All settings come from environment variables. The defaults are for local development only.
-
-| Variable | Purpose | Default |
-|---|---|---|
-| `DB_HOST`, `DB_PORT`, `DB_NAME` | Database location | `localhost`, `5432`, `propertymanager` |
-| `DB_USER`, `DB_PASSWORD` | Database login | `pm_user`, `pm_password` |
-| `PORT` | HTTP port | `8000` |
-| `SPRING_PROFILES_ACTIVE` | `prod` enables template caching, secure cookies and proxy headers | none |
-| `ANTHROPIC_API_KEY` | Enables Claude-drafted reminders | none (template used) |
-| `ANTHROPIC_MODEL` | Claude model | `claude-opus-5-5` |
-| `RESEND_API_KEY` | Enables sending email | none (codes go to the log) |
-| `MAIL_FROM_ADDRESS` | Sender address, on a domain verified in Resend | `noreply@propertymanager.co.tz` |
-| `ADMIN_EMAILS` | Comma-separated accounts allowed into the admin centre | none |
-
-## Deployment
-
-The repository includes a Render Blueprint (`render.yaml`). It creates the web service from the `Dockerfile` and a managed PostgreSQL database, and connects the two.
-
-1. In Render, choose **New → Blueprint** and select this repository.
-2. Review the two resources and click **Deploy Blueprint**.
-3. In the web service's **Environment** tab, set `ANTHROPIC_API_KEY`, `RESEND_API_KEY` and `ADMIN_EMAILS`.
-
-Every push to `main` redeploys automatically, and database migrations run on startup. Email uses Resend's HTTPS API because Render's free plan blocks outgoing SMTP.
-
-## Project structure
-
-```
-src/main/java/com/brightsafari/propertymanager/
-├── account/      Sign-up, sign-in, email verification, admin access, data isolation
-├── admin/        Admin centre, live settings, demo account
-├── ai/           Claude reminder writer, prompt and template fallback
-├── dashboard/    Dashboard view model and SVG chart geometry
-├── domain/       Entities: Property, Unit, Tenant, Lease, Payment, MaintenanceRequest, Reminder
-├── mail/         Email sending (Resend) and email content
-├── security/     Security rules, suspended-account check, sign-in tracking
-├── service/      Business rules, including rent standing for advance payments
-├── support/      Bilingual FAQ chat
-└── web/          Page controllers and forms
-src/main/resources/
-├── db/migration/ Flyway SQL migrations
-├── i18n/         English and Kiswahili text
-├── static/       CSS and JavaScript
-└── templates/    Thymeleaf pages
-```
-
-## Security and privacy
-
-- **Data isolation:** every record belongs to one landlord, and every database query is limited to the signed-in landlord. Integration tests check this.
-- **Passwords:** hashed with BCrypt.
-- **Email codes:** stored only as SHA-256 hashes. A code expires after 15 minutes and allows 5 attempts.
-- **Browser protections:** a strict Content-Security-Policy (no inline scripts) and CSRF protection on every form.
-- **Secrets:** API keys and passwords are never stored in the repository; they are set only in the hosting environment.
-- **Demo data:** all names, properties and figures are invented. Demo accounts never send email.
 
 ## How it was built
 
