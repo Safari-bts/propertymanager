@@ -39,8 +39,4 @@ public class LocaleConfig implements WebMvcConfigurer {
         interceptor.setIgnoreInvalidLocale(true);
         registry.addInterceptor(interceptor);
     }
-
-    public static boolean isSupported(String tag) {
-        return tag != null && SUPPORTED.stream().anyMatch(l -> l.getLanguage().equals(tag));
-    }
 }

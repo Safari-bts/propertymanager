@@ -214,24 +214,6 @@ a:hover { text-decoration: underline; }
 .cta-band p { opacity: .85; margin-top: 6px; }
 .cta-band .btn { background: var(--on-primary); color: var(--primary); }
 
-/* ---------- Language chooser ---------- */
-.lang-page { min-height: calc(100vh - 140px); display: grid; place-items: center; padding: 48px 24px; }
-.lang-card { max-width: 520px; width: 100%; text-align: center; padding: 40px; }
-.lang-options { display: grid; gap: 12px; margin-top: 28px; }
-.lang-option {
-  display: flex; align-items: center; gap: 16px; width: 100%; text-align: left;
-  font: inherit; color: var(--ink); background: var(--surface);
-  border: 2px solid var(--line); border-radius: var(--radius); padding: 16px 18px; cursor: pointer;
-  transition: border-color .15s, background-color .15s;
-}
-.lang-option:hover { border-color: var(--primary); background: var(--primary-soft); }
-.lang-option .code {
-  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
-  font-weight: 800; background: var(--surface-2); color: var(--primary);
-}
-.lang-option strong { display: block; }
-.lang-option small { color: var(--muted); }
-
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
   .features { grid-template-columns: repeat(2, 1fr); }
@@ -244,7 +226,6 @@ a:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
-.lang-foot { margin-top: 20px; font-size: 13px; }
 
 /* =====================================================================
    Support assistant: glowing orb launcher + chat panel

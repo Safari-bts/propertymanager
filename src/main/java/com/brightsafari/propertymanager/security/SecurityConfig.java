@@ -8,7 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Public: landing, language, sign-in/up, the dashboard design preview and the FAQ API.
+ * Public: landing, sign-in/up, the dashboard design preview and the FAQ API.
  * Everything else requires a signed-in landlord.
  */
 @Configuration
