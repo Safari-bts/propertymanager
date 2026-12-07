@@ -209,6 +209,86 @@ class AdminFlowTest {
                 .andExpect(content().string(Matchers.not(Matchers.containsString("Siri Kificho"))));
     }
 
+    @Test
+    void theDemoAccountIsFilledWithAMixOfTenantsAndCanBeResetButNeverEmails() throws Exception {
+        String demoEmail = "demo-" + UUID.randomUUID() + "@example.test";
+        mvc.perform(post("/admin/demo").with(user(boss)).with(csrf()).param("email", demoEmail).param("password", "short"))
+                .andExpect(flash().attribute("toastError", "admin.demo.shortPassword"));
+        mvc.perform(post("/admin/demo").with(user(boss)).with(csrf()).param("email", demoEmail).param("password", ""))
+                .andExpect(flash().attribute("toastError", "admin.demo.needPassword"));
+
+        mvc.perform(post("/admin/demo").with(user(boss)).with(csrf()).param("email", demoEmail).param("password", "demo-password-1"))
+                .andExpect(flash().attribute("toast", "admin.demo.done"));
+        Landlord demo = landlords.findByEmailIgnoreCase(demoEmail).orElseThrow();
+        assertThat(demo.isDemo()).isTrue();
+        assertThat(demo.isEmailVerified()).isTrue();
+        assertDemoCounts(demo.getId());
+
+        // It signs in like any landlord, and shows overdue, due-soon and paid-ahead tenants.
+        mvc.perform(post("/login").with(csrf()).param("email", demoEmail).param("password", "demo-password-1"))
+                .andExpect(redirectedUrl("/dashboard"));
+        LandlordPrincipal me = LandlordPrincipal.of(demo);
+        mvc.perform(get("/reminders").with(user(me)))
+                .andExpect(content().string(Matchers.containsString("Neema Joseph")))  // overdue
+                .andExpect(content().string(Matchers.containsString("Imani Kweka")))   // overdue
+                .andExpect(content().string(Matchers.containsString("Halima Said")))   // due soon
+                .andExpect(content().string(Matchers.not(Matchers.containsString("Khamis Ali")))); // paid a year ahead
+        mvc.perform(get("/dashboard").with(user(me))).andExpect(status().isOk());
+
+        // Demo accounts never send email, even if a tenant is given an address.
+        long leaseId = jdbc.queryForObject("""
+                SELECT l.id FROM leases l JOIN tenants t ON t.id = l.tenant_id
+                WHERE l.landlord_id = ? AND t.full_name = 'Neema Joseph'""", Long.class, demo.getId());
+        jdbc.update("UPDATE tenants SET email = 'someone@example.test' WHERE landlord_id = ? AND full_name = 'Neema Joseph'",
+                demo.getId());
+        var res = mvc.perform(post("/reminders/draft").with(user(me)).with(csrf()).param("leaseId", "" + leaseId)).andReturn();
+        String reminder = res.getResponse().getRedirectedUrl();
+        mvc.perform(get(reminder).with(user(me)))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("Send by email"))));
+        mvc.perform(post(reminder).with(user(me)).with(csrf())
+                        .param("bodySw", "Habari").param("bodyEn", "Hello").param("locale", "sw").param("action", "email"))
+                .andExpect(flash().attribute("toastError", "mail.error.demo"));
+        assertThat(CapturingMailer.sent).isEmpty();
+
+        // Reset: changes are wiped, the data is refilled, and a blank password keeps the old one.
+        mvc.perform(post("/tenants").with(user(me)).with(csrf())
+                .param("fullName", "Extra Person").param("phone", "0700000999").param("preferredLocale", "sw"));
+        mvc.perform(post("/admin/demo").with(user(boss)).with(csrf()).param("email", demoEmail).param("password", ""))
+                .andExpect(flash().attribute("toast", "admin.demo.done"));
+        assertDemoCounts(demo.getId());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM reminders WHERE landlord_id = ?", Long.class, demo.getId()))
+                .isZero();
+        mvc.perform(post("/login").with(csrf()).param("email", demoEmail).param("password", "demo-password-1"))
+                .andExpect(redirectedUrl("/dashboard"));
+        assertThat(jdbc.queryForList("SELECT action FROM admin_audit WHERE target_landlord_id = ?", String.class,
+                demo.getId())).containsExactly("DEMO_RESET", "DEMO_RESET");
+    }
+
+    @Test
+    void aRealAccountCanNeverBeTurnedIntoTheDemo() throws Exception {
+        mvc.perform(post("/tenants").with(user(alice)).with(csrf())
+                .param("fullName", "Real Tenant").param("phone", "0700000998").param("preferredLocale", "sw"));
+        mvc.perform(post("/admin/demo").with(user(boss)).with(csrf()).param("email", alice.email()).param("password", "whatever-123"))
+                .andExpect(flash().attribute("toastError", "admin.demo.realAccount"));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM tenants WHERE landlord_id = ?", Long.class, alice.id()))
+                .isEqualTo(1);
+        mvc.perform(post("/login").with(csrf()).param("email", alice.email()).param("password", "secret-pass"))
+                .andExpect(redirectedUrl("/dashboard")); // password unchanged
+    }
+
+    private void assertDemoCounts(long id) {
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM properties WHERE landlord_id = ?", Long.class, id)).isEqualTo(3);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM units WHERE landlord_id = ?", Long.class, id)).isEqualTo(13);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM tenants WHERE landlord_id = ?", Long.class, id)).isEqualTo(11);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM leases WHERE landlord_id = ? AND status = 'ACTIVE'", Long.class, id))
+                .isEqualTo(11);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM payments WHERE landlord_id = ?", Long.class, id)).isEqualTo(16);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM maintenance_requests WHERE landlord_id = ?", Long.class, id))
+                .isEqualTo(4);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM tenants WHERE landlord_id = ? AND email IS NOT NULL", Long.class, id))
+                .isZero();
+    }
+
     /** A monthly lease that started a month ago with nothing paid. */
     private long overdueLease(LandlordPrincipal owner) throws Exception {
         String block = "Block " + UUID.randomUUID();

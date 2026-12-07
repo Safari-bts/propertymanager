@@ -62,7 +62,7 @@ public class AdminService {
 
     public record LandlordRow(long id, String fullName, String email, Instant createdAt, Instant verifiedAt,
                               Instant suspendedAt, Instant lastLoginAt, long properties, long units, long tenants,
-                              long activeLeases, boolean admin) {
+                              long activeLeases, boolean admin, boolean demo) {
 
         public boolean verified() { return verifiedAt != null; }
         public boolean suspended() { return suspendedAt != null; }
@@ -95,7 +95,7 @@ public class AdminService {
     }
 
     private static final String ROW_SQL = """
-            SELECT l.id, l.full_name, l.email, l.created_at, l.email_verified_at, l.suspended_at, l.last_login_at,
+            SELECT l.id, l.full_name, l.email, l.created_at, l.email_verified_at, l.suspended_at, l.last_login_at, l.is_demo,
                    (SELECT count(*) FROM properties p WHERE p.landlord_id = l.id) AS properties,
                    (SELECT count(*) FROM units u WHERE u.landlord_id = l.id) AS units,
                    (SELECT count(*) FROM tenants t WHERE t.landlord_id = l.id) AS tenants,
@@ -184,6 +184,7 @@ public class AdminService {
         String filter = switch (show == null ? "" : show) {
             case "unverified" -> " AND l.email_verified_at IS NULL";
             case "suspended" -> " AND l.suspended_at IS NOT NULL";
+            case "demo" -> " AND l.is_demo";
             default -> "";
         };
         return jdbc.query(ROW_SQL + " WHERE (? = '' OR lower(l.full_name) LIKE ? OR lower(l.email) LIKE ?)" + filter
@@ -220,6 +221,12 @@ public class AdminService {
                 (rs, i) -> new AuditRow(rs.getTimestamp(1).toInstant(), rs.getString(2), rs.getString(3),
                         (Long) rs.getObject(4, Long.class), rs.getString(5), rs.getString(6)),
                 landlordId, landlordId, limit);
+    }
+
+    /** The demo accounts, so the system page can offer to reset them. */
+    @Transactional(readOnly = true)
+    public List<LandlordRow> demoAccounts() {
+        return landlords("", "demo", 5);
     }
 
     @Transactional(readOnly = true)
@@ -328,7 +335,7 @@ public class AdminService {
         return (ResultSet rs, int i) -> new LandlordRow(rs.getLong("id"), rs.getString("full_name"), rs.getString("email"),
                 instant(rs, "created_at"), instant(rs, "email_verified_at"), instant(rs, "suspended_at"),
                 instant(rs, "last_login_at"), rs.getLong("properties"), rs.getLong("units"), rs.getLong("tenants"),
-                rs.getLong("leases"), admins.isAdmin(rs.getString("email")));
+                rs.getLong("leases"), admins.isAdmin(rs.getString("email")), rs.getBoolean("is_demo"));
     }
 
     private static Instant instant(ResultSet rs, String column) throws SQLException {

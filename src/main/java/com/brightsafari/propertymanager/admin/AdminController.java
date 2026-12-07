@@ -22,10 +22,12 @@ public class AdminController {
 
     private final AdminService admin;
     private final AppSettings settings;
+    private final DemoAccountService demo;
 
-    public AdminController(AdminService admin, AppSettings settings) {
+    public AdminController(AdminService admin, AppSettings settings, DemoAccountService demo) {
         this.admin = admin;
         this.settings = settings;
+        this.demo = demo;
     }
 
     @GetMapping
@@ -91,6 +93,8 @@ public class AdminController {
         model.addAttribute("aiEnabled", settings.aiEnabled());
         model.addAttribute("announcementEn", settings.announcementEn());
         model.addAttribute("announcementSw", settings.announcementSw());
+        model.addAttribute("demoAccounts", admin.demoAccounts());
+        model.addAttribute("minPassword", DemoAccountService.MIN_PASSWORD);
         model.addAttribute("tab", "system");
         return "admin/system";
     }
@@ -108,6 +112,21 @@ public class AdminController {
         admin.saveSettings(me, signupsOpen, aiEnabled, announcementEn, announcementSw);
         flash.addFlashAttribute("toast", "toast.saved");
         return "redirect:/admin/system";
+    }
+
+    /** Create the demo account, or wipe it and fill it again with fresh invented data. */
+    @PostMapping("/demo")
+    public String resetDemo(@AuthenticationPrincipal LandlordPrincipal me,
+                            @RequestParam(defaultValue = "demo@propertymanager.co.tz") String email,
+                            @RequestParam(defaultValue = "") String password, RedirectAttributes flash) {
+        try {
+            long id = demo.createOrReset(me, email, password);
+            flash.addFlashAttribute("toast", "admin.demo.done");
+            return "redirect:/admin/landlords/" + id;
+        } catch (AdminRuleException e) {
+            flash.addFlashAttribute("toastError", e.getReasonKey());
+            return "redirect:/admin/system";
+        }
     }
 
     @GetMapping("/activity")

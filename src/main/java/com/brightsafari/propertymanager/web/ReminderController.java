@@ -13,7 +13,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.brightsafari.propertymanager.domain.Landlord;
 import com.brightsafari.propertymanager.domain.Reminder;
+import com.brightsafari.propertymanager.repository.LandlordRepository;
 import com.brightsafari.propertymanager.domain.ReminderTone;
 import com.brightsafari.propertymanager.service.ReminderService;
 import com.brightsafari.propertymanager.service.ReminderService.DraftResult;
@@ -32,10 +34,12 @@ public class ReminderController {
 
     private final ReminderService service;
     private final Mailer mailer;
+    private final LandlordRepository landlords;
 
-    public ReminderController(ReminderService service, Mailer mailer) {
+    public ReminderController(ReminderService service, Mailer mailer, LandlordRepository landlords) {
         this.service = service;
         this.mailer = mailer;
+        this.landlords = landlords;
     }
 
     @GetMapping
@@ -85,7 +89,8 @@ public class ReminderController {
         model.addAttribute("smsLink", SendLinks.sms(phone, r.getBody()));
         String email = r.getTenant().getEmail();
         model.addAttribute("hasEmail", email != null && !email.isBlank());
-        model.addAttribute("emailLive", mailer.isLive());
+        boolean demo = landlords.findById(r.getLandlordId()).map(Landlord::isDemo).orElse(false);
+        model.addAttribute("emailLive", mailer.isLive() && !demo);
         return "reminders/detail";
     }
 

@@ -3,7 +3,10 @@
 <body>
 <main th:with="r=${d.row}">
     <header th:replace="~{fragments/app :: topbar(${d.row.fullName}, ${d.row.email}, ~{::.page-actions})}">
-        <div class="topbar-actions page-actions"><span th:replace="~{admin/bits :: status(${d.row})}"></span></div>
+        <div class="topbar-actions page-actions">
+            <span class="badge badge-neutral" th:if="${d.row.demo}" th:text="#{admin.demo.badge}">Demo</span>
+            <span th:replace="~{admin/bits :: status(${d.row})}"></span>
+        </div>
     </header>
     <div class="app-content">
         <nav th:replace="~{admin/bits :: tabs}"></nav>

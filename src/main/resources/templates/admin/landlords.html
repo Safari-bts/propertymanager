@@ -17,6 +17,7 @@
                 <a th:href="@{/admin/landlords(q=${q})}" th:attr="aria-current=${show == 'all'} ? 'true' : null" th:text="#{admin.filter.all}">All</a>
                 <a th:href="@{/admin/landlords(q=${q},show='unverified')}" th:attr="aria-current=${show == 'unverified'} ? 'true' : null" th:text="#{admin.status.unverified}">Unverified</a>
                 <a th:href="@{/admin/landlords(q=${q},show='suspended')}" th:attr="aria-current=${show == 'suspended'} ? 'true' : null" th:text="#{admin.status.suspended}">Suspended</a>
+                <a th:href="@{/admin/landlords(q=${q},show='demo')}" th:attr="aria-current=${show == 'demo'} ? 'true' : null" th:text="#{admin.demo.badge}">Demo</a>
             </nav>
         </div>
 
@@ -40,7 +41,8 @@
                     <tr th:each="r : ${rows}">
                         <td><a class="person" th:href="@{/admin/landlords/{id}(id=${r.id})}"><span class="avatar sm" th:text="${r.initials()}">AM</span>
                             <span><strong th:text="${r.fullName}">Name</strong>
-                                <span class="badge badge-neutral" th:if="${r.admin}" th:text="#{admin.badge}">Admin</span><br>
+                                <span class="badge badge-neutral" th:if="${r.admin}" th:text="#{admin.badge}">Admin</span>
+                                <span class="badge badge-neutral" th:if="${r.demo}" th:text="#{admin.demo.badge}">Demo</span><br>
                                 <small class="muted" th:text="${r.email}">email</small></span></a></td>
                         <td><span th:replace="~{admin/bits :: status(${r})}"></span></td>
                         <td class="num" th:text="${r.properties}">0</td>

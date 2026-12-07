@@ -22,6 +22,7 @@ import com.brightsafari.propertymanager.ai.DraftedReminder;
 import com.brightsafari.propertymanager.ai.ReminderFacts;
 import com.brightsafari.propertymanager.ai.ReminderTemplates;
 import com.brightsafari.propertymanager.ai.ReminderWriter;
+import com.brightsafari.propertymanager.domain.Landlord;
 import com.brightsafari.propertymanager.domain.Lease;
 import com.brightsafari.propertymanager.mail.Emails;
 import com.brightsafari.propertymanager.mail.MailFailedException;
@@ -34,6 +35,7 @@ import com.brightsafari.propertymanager.domain.ReminderTopic;
 import com.brightsafari.propertymanager.domain.SpaceKind;
 import com.brightsafari.propertymanager.domain.Tenant;
 import com.brightsafari.propertymanager.domain.Unit;
+import com.brightsafari.propertymanager.repository.LandlordRepository;
 import com.brightsafari.propertymanager.repository.LeaseRepository;
 import com.brightsafari.propertymanager.repository.ReminderRepository;
 import com.brightsafari.propertymanager.service.LeaseService.LeaseRow;
@@ -72,11 +74,12 @@ public class ReminderService {
     private final Mailer mailer;
     private final Emails emails;
     private final AppSettings settings;
+    private final LandlordRepository landlordRepo;
 
     public ReminderService(ReminderRepository reminders, LeaseService leases, LeaseRepository leaseRepo,
                            MaintenanceService maintenance, ReminderWriter claude, ReminderTemplates templates, Fmt fmt,
                            CurrentLandlordResolver current, Clock clock, Mailer mailer, Emails emails,
-                           AppSettings settings) {
+                           AppSettings settings, LandlordRepository landlordRepo) {
         this.reminders = reminders;
         this.leases = leases;
         this.leaseRepo = leaseRepo;
@@ -89,6 +92,7 @@ public class ReminderService {
         this.mailer = mailer;
         this.emails = emails;
         this.settings = settings;
+        this.landlordRepo = landlordRepo;
     }
 
     // ----- Who needs a reminder -----
@@ -238,6 +242,9 @@ public class ReminderService {
             throw new MailFailedException("mail.error.notConfigured", "No email provider configured", null);
         }
         LandlordPrincipal me = principal();
+        if (landlordRepo.findById(me.id()).map(Landlord::isDemo).orElse(true)) { // demo data must never reach a real inbox
+            throw new MailFailedException("mail.error.demo", "Demo accounts don't send email", null);
+        }
         mailer.send(emails.reminder(r, me.fullName(), me.email()));
         r.markSent(clock.instant(), Reminder.VIA_EMAIL);
         return r;

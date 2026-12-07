@@ -39,6 +39,33 @@
             </form>
 
             <div class="stack">
+                <form class="card form" method="post" th:action="@{/admin/demo}"
+                      th:attr="data-confirm=#{admin.demo.confirm}">
+                    <header class="card-head"><div>
+                        <h2 th:text="#{admin.demo}">Demo account</h2>
+                        <p th:text="#{admin.demo.sub}">A separate account filled with invented Tanzanian data, for judges and showing people around.</p>
+                    </div></header>
+                    <ul class="status-list" th:unless="${#lists.isEmpty(demoAccounts)}">
+                        <li th:each="a : ${demoAccounts}"><span class="dot ok"></span>
+                            <span><a th:href="@{/admin/landlords/{id}(id=${a.id})}" th:text="${a.email}">demo@</a>
+                            <small class="muted" th:text="#{admin.demo.counts(${a.properties}, ${a.units}, ${a.tenants})}">3 properties</small></span></li>
+                    </ul>
+                    <div class="field">
+                        <label for="demoEmail" th:text="#{f.email}">Email</label>
+                        <input id="demoEmail" name="email" type="email" required
+                               th:value="${#lists.isEmpty(demoAccounts)} ? 'demo@propertymanager.co.tz' : ${demoAccounts[0].email}">
+                    </div>
+                    <div class="field">
+                        <label for="demoPassword" th:text="#{admin.demo.password}">Password</label>
+                        <input id="demoPassword" name="password" type="password" autocomplete="new-password"
+                               th:attr="minlength=${minPassword}">
+                        <p class="hint" th:text="#{admin.demo.password.hint(${minPassword})}">At least 10 characters. Leave empty when resetting to keep the current one.</p>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block"
+                            th:text="${#lists.isEmpty(demoAccounts)} ? #{admin.demo.create} : #{admin.demo.reset}">Create demo account</button>
+                    <p class="hint" th:text="#{admin.demo.hint}">Resetting deletes everything in the demo account and fills it again, dated from today. Demo accounts never send email.</p>
+                </form>
+
                 <article class="card">
                     <header class="card-head"><div><h2 th:text="#{admin.services}">Services</h2></div></header>
                     <ul class="status-list">

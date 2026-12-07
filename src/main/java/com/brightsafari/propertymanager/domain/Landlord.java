@@ -53,6 +53,10 @@ public class Landlord {
     @Column(name = "last_login_at")
     private Instant lastLoginAt;
 
+    /** Filled with invented data by an admin; can be wiped and refilled, and never sends email. */
+    @Column(name = "is_demo", nullable = false)
+    private boolean demo;
+
     protected Landlord() {}
 
     public Landlord(String email, String passwordHash, String fullName, String phone, String preferredLocale) {
@@ -78,6 +82,11 @@ public class Landlord {
     public String getSuspendedReason() { return suspendedReason; }
     public boolean isSuspended() { return suspendedAt != null; }
     public Instant getLastLoginAt() { return lastLoginAt; }
+    public boolean isDemo() { return demo; }
+
+    public void markDemo() { this.demo = true; }
+
+    public void changePasswordHash(String hash) { this.passwordHash = hash; }
 
     public void suspend(Instant when, String reason) {
         this.suspendedAt = when;

@@ -30,7 +30,7 @@ Each landlord sees only their own data (row-level isolation, tested).
 | 2 | Sat 5 Dec ✅ | Sign-up/sign-in, landlord isolation, Properties + Units + Tenants CRUD |
 | 3 | Sun 6 Dec ✅ | Tanzanian property shapes (rooms / frames / whole house), leases with advance-payment cycles, payments, arrears, maintenance, live dashboard, phone layout |
 | 4 | Mon 7 Dec ✅ | Deployed on Render (PostgreSQL) at propertymanager.co.tz; Claude reminder drafting (arrears, rent due soon, repair updates) in Kiswahili + English, template fallback, review → send via WhatsApp/SMS → history, tests |
-| 5 | Wed 9 Dec | Polish, invented demo data, Dockerfile, README, screenshots / short recording |
+| 5 | Mon 7 Dec ✅ / Wed 9 Dec | Email codes + emailed reminders (Resend), admin centre, one-click demo account with invented data ✅; still to do: mobile/Kiswahili pass, screenshots / short recording |
 | — | Thu 10 Dec | Draft survey answers in a doc, check links in a private window, **submit** |
 | — | Fri 11 Dec | Deadline (buffer only) |
 
