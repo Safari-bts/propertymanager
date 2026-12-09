@@ -38,3 +38,6 @@ build/
 
 # Demo video and screenshots for the submission (large, generated)
 demo-media/
+
+# macOS folder metadata
+.DS_Store

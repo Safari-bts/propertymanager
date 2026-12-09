@@ -34,8 +34,17 @@ spring:
   thymeleaf:
     cache: false
 
+  servlet:
+    multipart:
+      # Data import: landlords upload spreadsheets, Word/PDF files or photos of up to 10 MB.
+      max-file-size: 10MB
+      max-request-size: 11MB
+
 server:
   port: ${PORT:8000}
+  tomcat:
+    # The import review screen posts every row back (up to 500 rows of about 20 fields).
+    max-parameter-count: 15000
   servlet:
     session:
       cookie:

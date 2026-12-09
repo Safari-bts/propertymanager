@@ -33,6 +33,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>
             <span th:text="#{app.nav.maintenance}">Maintenance</span>
         </a>
+        <a th:href="@{/import}" th:classappend="${active == 'import'} ? 'active'" th:if="${me != null}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span th:text="#{app.nav.import}">Import records</span>
+        </a>
 
         <p class="side-label" th:text="#{app.nav.money}">Money</p>
         <a th:href="@{/payments}" th:classappend="${active == 'payments'} ? 'active'">

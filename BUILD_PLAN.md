@@ -31,3 +31,4 @@ Each landlord sees only their own data (row-level isolation, tested).
 | 3 | Sun 6 Dec ✅ | Tanzanian property shapes (rooms / frames / whole house), leases with advance-payment cycles, payments, arrears, maintenance, live dashboard, phone layout |
 | 4 | Mon 7 Dec ✅ | Deployed on Render (PostgreSQL) at propertymanager.co.tz; Claude reminder drafting (arrears, rent due soon, repair updates) in Kiswahili + English, template fallback, review → send via WhatsApp/SMS → history, tests |
 | 5 | Mon 7 Dec ✅ | Email codes + emailed reminders (Resend), admin centre, one-click demo account with invented data, demo video and screenshots |
+| 6 | Wed 9 Dec ✅ | Import existing records: Excel template (no AI), any other file (PDF, Word, photo, own layout) read by Claude, review screen with checks, all-or-nothing save, tests |

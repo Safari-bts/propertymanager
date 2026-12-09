@@ -12,7 +12,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>
             <h2 th:text="#{props.empty.title}">No properties yet</h2>
             <p th:text="#{props.empty.text}">Add your first building.</p>
-            <a class="btn btn-primary" th:href="@{/properties/new}" th:text="#{props.add}">Add property</a>
+            <div class="empty-actions">
+                <a class="btn btn-primary" th:href="@{/properties/new}" th:text="#{props.add}">Add property</a>
+                <a class="btn btn-ghost" th:href="@{/import}" th:text="#{import.cta}">Import from Excel, Word, PDF or a photo</a>
+            </div>
         </div>
 
         <div class="tile-grid" th:unless="${#lists.isEmpty(properties)}">

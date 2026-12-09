@@ -75,6 +75,12 @@
 			<artifactId>anthropic-java</artifactId>
 			<version>3.17.0</version>
 		</dependency>
+		<!-- Reads landlords' Excel (.xlsx/.xls) and Word (.docx) files for the data import -->
+		<dependency>
+			<groupId>org.apache.poi</groupId>
+			<artifactId>poi-ooxml</artifactId>
+			<version>5.5.1</version>
+		</dependency>
 		<dependency>
 			<groupId>org.flywaydb</groupId>
 			<artifactId>flyway-database-postgresql</artifactId>

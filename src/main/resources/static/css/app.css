@@ -803,3 +803,58 @@ a.person:hover strong { color: var(--primary); }
 .announce { display: flex; align-items: center; gap: 10px; padding: 10px 28px; font-size: 14px; font-weight: 500;
   background: var(--primary-soft); color: var(--ink); border-bottom: 1px solid var(--line); }
 .announce svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--primary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ----- Data import ----- */
+.empty-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.form-actions.start { justify-content: flex-start; flex-wrap: wrap; }
+.import-steps { margin: 0 0 18px; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; color: var(--ink-2); }
+.import-done { border-left: 4px solid var(--success); }
+.import-done h2 { margin: 0 0 6px; font-size: 18px; }
+.import-done p { margin: 0 0 14px; }
+.claude-note { display: block; margin-top: 6px; font-style: italic; }
+.import-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.import-summary .card { padding: 14px 16px; }
+.import-summary .stat-big { font-size: 24px; }
+.import-summary .has-problems { border-color: var(--danger); }
+.import-summary .has-problems .stat-big { color: var(--danger); }
+.import-table td { padding: 6px 6px; vertical-align: top; }
+.import-table th { white-space: nowrap; }
+.import-table input[type="text"], .import-table select {
+  font: inherit; font-size: 13px; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-width: 0;
+}
+.import-table input:focus, .import-table select:focus { outline: none; border-color: var(--primary); }
+.import-table input.w-sm { width: 70px; }
+.import-table input.w-md { width: 120px; }
+.import-table input.w-lg { width: 170px; }
+.import-table input.num { text-align: right; font-variant-numeric: tabular-nums; }
+.import-table input[type="checkbox"] { width: 18px; height: 18px; margin-top: 6px; accent-color: var(--primary); }
+.import-table td.has-error input, .import-table td.has-error select { border-color: var(--danger); background: var(--danger-soft); }
+.import-table tr.is-skipped td { opacity: .45; }
+.import-table tr.is-skipped td:first-child { opacity: 1; }
+.import-table tbody tr:hover { background: transparent; }
+.import-table tr.is-blocked td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
+.import-issues td { border-bottom: 1px solid var(--line); padding-top: 0 !important; }
+.import-table tr:has(+ .import-issues) td { border-bottom: 0; }
+.import-issues ul { margin: 0; padding: 0 0 6px; list-style: none; display: grid; gap: 2px; font-size: 12.5px; white-space: normal; }
+.import-issues .problem { color: var(--danger); font-weight: 600; }
+.import-issues .problem::before { content: "• "; }
+.import-issues .note { color: var(--muted); }
+.import-issues .note::before { content: "i "; font-weight: 700; }
+.import-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 16px; }
+.import-actions p { margin: 0; }
+.import-actions .btn:disabled { opacity: .45; cursor: not-allowed; }
+/* The import review stays a real table on phones (sideways scrolling): it is a grid of inputs. */
+@media (max-width: 640px) {
+  .import-form .table-wrap { overflow-x: auto; margin: 0 -22px; }
+  .import-table { display: table; width: max-content; }
+  .import-table thead { display: table-header-group; }
+  .import-table tbody { display: table-row-group; }
+  .import-table tr { display: table-row; padding: 0; }
+  .import-table td, .import-table td:first-child, .import-table td:last-child {
+    display: table-cell; padding: 6px; white-space: nowrap; border-bottom: 1px solid var(--line);
+  }
+  .import-table td:first-child { padding-left: 16px; }
+  .import-issues ul { position: sticky; left: 16px; max-width: calc(100vw - 90px); }
+  .import-actions .form-actions { flex-wrap: wrap; justify-content: flex-start; }
+}

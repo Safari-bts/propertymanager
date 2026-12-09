@@ -19,6 +19,12 @@ Property Manager gives a landlord one clear view of their properties, tenants, p
 - Rent is paid **in advance** in cycles of 1, 3, 6 or 12 months. The app works out each tenant's "paid through" date, any credit, what is owed and what is due soon.
 - Payments are recorded with their reference codes. Supported methods: M-Pesa, Mixx by Yas (Tigo Pesa), Airtel Money, HaloPesa, bank and cash.
 
+**Bring your existing records in**
+- Landlords can **import** their properties, rooms, frames, tenants, leases and what has been paid so far, instead of typing everything again.
+- Our **Excel template** (in Kiswahili or English) is read directly in the app, without AI. Spreadsheets laid out like it are read the same way.
+- Any other file is read by **Claude**: a PDF, a Word document, a spreadsheet in the landlord's own layout, or a **photo of a notebook page**.
+- Every row is shown on a **review screen** first. Problems are marked (a missing phone, an unclear date, a room that is already let), and nothing is saved until the landlord imports. Everything is then saved in one go, or not at all.
+
 **Day-to-day management**
 - A live dashboard shows rent collected against rent due, arrears by age, occupancy, renewals in the next 30 days, open repairs and the tenants who need attention.
 - A maintenance log records issues per room, frame or house, with priority, status (Open → In progress → Resolved) and repair cost.
@@ -51,7 +57,9 @@ Property Manager gives a landlord one clear view of their properties, tenants, p
 
 If Claude cannot be reached, or is switched off in the admin centre, a built-in template fills in the draft. The page says so, and the landlord is never stuck.
 
-Claude receives only the tenant's **first name**, the landlord's name, the place, amounts and dates. It never receives phone numbers, email addresses or surnames. The instructions forbid inventing fees, deadlines or threats.
+For reminders, Claude receives only the tenant's **first name**, the landlord's name, the place, amounts and dates. It never receives phone numbers, email addresses or surnames. The instructions forbid inventing fees, deadlines or threats.
+
+Claude also **reads uploaded records** for the import, when they are not in our template. Here the whole file is sent, including the names and phone numbers in it, and the import page tells the landlord so before they upload. Claude returns typed rows (structured output), is told never to invent anything, and the landlord checks every row before it is saved. The template route never uses AI.
 
 ## Tech stack
 
@@ -64,7 +72,8 @@ Claude receives only the tenant's **first name**, the landlord's name, the place
 | Email | Resend (HTTPS API) |
 | Languages | English and Kiswahili message bundles |
 | Hosting | Render (Docker web service and managed PostgreSQL), domain at Zesha |
-| Testing | JUnit 5, Spring MockMvc, Testcontainers (71 automated tests) |
+| Files | Apache POI (Excel and Word) for the data import |
+| Testing | JUnit 5, Spring MockMvc, Testcontainers (97 automated tests) |
 
 
 ## How it was built
@@ -76,7 +85,8 @@ I built this project with **Claude Code** as a pair programmer.
 - keeping a human in the loop for every message to a tenant;
 - moving to PostgreSQL to host on Render;
 - using Resend for email;
-- adding the admin centre.
+- adding the admin centre;
+- letting landlords import their existing records, with a review step before anything is saved.
 
 **Claude's part:** Claude wrote most of the code and the tests, researched local renting practice to inform the design, and checked each feature in a browser.
 

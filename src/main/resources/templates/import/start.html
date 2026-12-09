@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(#{import.title}, 'import', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(#{import.title}, #{import.sub}, ~{})}"></header>
+    <div class="app-content narrow">
+
+        <article class="card import-done" th:if="${outcome}" role="status">
+            <h2 class="import-done-title" th:text="#{import.done.title}">Your records are in</h2>
+            <p th:text="#{import.done.text(${outcome.properties}, ${outcome.spaces}, ${outcome.tenants}, ${outcome.leases}, ${outcome.payments})}">Created…</p>
+            <div class="form-actions start">
+                <a class="btn btn-primary" th:href="@{/dashboard}" th:text="#{import.done.dashboard}">See the dashboard</a>
+                <a class="btn btn-ghost" th:href="@{/properties}" th:text="#{import.done.properties}">Properties</a>
+                <a class="btn btn-ghost" th:href="@{/leases}" th:text="#{import.done.leases}">Leases</a>
+            </div>
+        </article>
+
+        <p class="alert alert-error" th:if="${importError}" th:text="#{${importError}}" role="alert">Problem</p>
+
+        <p class="alert alert-warning" th:if="${hasDraft}">
+            <span th:text="#{import.waiting}">A file is waiting for your review.</span>
+            <a th:href="@{/import/review}" th:text="#{import.waiting.link}">Continue reviewing</a>
+        </p>
+
+        <form class="card form" method="post" th:action="@{/import}" enctype="multipart/form-data"
+              th:attr="data-busy=#{import.reading}">
+            <header class="card-head"><div>
+                <h2 th:text="#{import.upload.title}">Upload your records</h2>
+                <p th:text="#{import.upload.text}">A spreadsheet, a Word or PDF document, or a clear photo of your notebook.</p>
+            </div></header>
+            <div class="field">
+                <label for="file" th:text="#{import.upload.file}">File</label>
+                <input type="file" id="file" name="file" required
+                       accept=".xlsx,.xls,.xlsm,.csv,.docx,.pdf,.jpg,.jpeg,.png,.webp,.txt">
+                <p class="hint" th:text="#{import.upload.types}">Excel, CSV, Word (.docx), PDF, JPG/PNG photo. Up to 10 MB.</p>
+            </div>
+            <p class="ai-note" th:if="${claude}">
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+                <span th:text="#{import.privacy}">Our template is read in the app. Any other file is read by Claude, Anthropic's AI, including the names and phone numbers in it. Nothing is saved until you have checked every row.</span>
+            </p>
+            <p class="alert alert-warning" th:unless="${claude}" th:text="#{import.aiOff}">Reading other files with Claude is switched off right now. Use the template.</p>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><span th:text="#{import.upload.go}">Read the file</span></button>
+            </div>
+        </form>
+
+        <article class="card">
+            <header class="card-head"><div>
+                <h2 th:text="#{import.template.title}">Or start from our template</h2>
+                <p th:text="#{import.template.text}">One row per room, frame or house…</p>
+            </div></header>
+            <ol class="import-steps">
+                <li th:text="#{import.template.step1}">Download the template.</li>
+                <li th:text="#{import.template.step2}">Fill one row per space.</li>
+                <li th:text="#{import.template.step3}">Upload it above.</li>
+            </ol>
+            <div class="form-actions start">
+                <a class="btn btn-secondary" th:href="@{/import/template(lang='sw')}" download>
+                    <span th:text="#{import.template.sw}">Template in Kiswahili (.xlsx)</span></a>
+                <a class="btn btn-secondary" th:href="@{/import/template(lang='en')}" download>
+                    <span th:text="#{import.template.en}">Template in English (.xlsx)</span></a>
+            </div>
+        </article>
+    </div>
+</main>
+</body>
+</html>
