@@ -4,7 +4,7 @@ services:
   - type: web
     name: propertymanager
     runtime: docker
-    plan: free
+    plan: starter              # paid: always on (no sleeping), zero-downtime deploys
     region: frankfurt          # closest Render region to East Africa
     branch: main
     dockerfilePath: ./Dockerfile
@@ -17,6 +17,8 @@ services:
       - key: RESEND_API_KEY      # email (sign-up codes, reminders) from noreply@propertymanager.co.tz; dashboard only
         sync: false
       - key: ADMIN_EMAILS        # who may open the admin centre (comma-separated); dashboard only
+        sync: false
+      - key: PRIVACY_CONTACT_EMAIL  # shown on the privacy and terms pages for privacy requests; dashboard only
         sync: false
       - key: DB_HOST
         fromDatabase: { name: propertymanager-db, property: host }
@@ -33,7 +35,7 @@ databases:
   - name: propertymanager-db
     databaseName: propertymanager
     user: pm_user
-    plan: free                 # free Postgres expires 30 days after creation; upgrade before then
+    plan: basic-256mb          # paid: never expires, with automatic backups
     region: frankfurt
     postgresMajorVersion: "17"
     ipAllowList: []            # no access from outside Render
