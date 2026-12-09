@@ -66,6 +66,7 @@ Claude also **reads uploaded records** for the import, when they are not in our 
 - **Data kept apart:** every query is limited to the signed-in landlord, and automated tests check that one landlord can never see another's records.
 - **Passwords:** stored only as BCrypt hashes. New passwords need at least 10 characters and can't be a common password or the landlord's own name or email.
 - **Sign-in protection:** 5 wrong passwords lock that email for 15 minutes; one connection may fail 30 times in 15 minutes. Sign-ups and password-reset requests are limited too.
+- **Two-step sign-in for admins:** after the password, an admin must enter a 6-digit code emailed to them (10 minutes, 5 tries). Until then nothing opens, so a stolen admin password alone is not enough.
 - **Forgot password:** a 6-digit emailed code (stored as a hash, 15 minutes, 5 tries, 5 codes a day). The page never reveals whether an email has an account.
 - **Sessions:** HTTPS-only cookies, signed out after an hour idle. Changing the password, or "Sign out other devices", ends every other session at once. Suspended or deleted accounts are signed out on their next click.
 - **Browser protections:** a strict Content-Security-Policy, HSTS, CSRF tokens on every form, and Referrer, Permissions and Cross-Origin-Opener policies.
@@ -84,7 +85,7 @@ Claude also **reads uploaded records** for the import, when they are not in our 
 | Languages | English and Kiswahili message bundles |
 | Hosting | Render (Docker web service and managed PostgreSQL), domain at Zesha |
 | Files | Apache POI (Excel and Word) for the data import |
-| Testing | JUnit 5, Spring MockMvc, Testcontainers (107 automated tests) |
+| Testing | JUnit 5, Spring MockMvc, Testcontainers (108 automated tests) |
 
 
 ## How it was built

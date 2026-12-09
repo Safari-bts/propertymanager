@@ -22,7 +22,7 @@ public class LandlordUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String email) {
         return landlords.findByEmailIgnoreCase(email.trim())
-                .map(l -> LandlordPrincipal.of(l, admins.isAdmin(l.getEmail())))
+                .map(l -> LandlordPrincipal.afterPassword(l, admins.isAdmin(l.getEmail())))
                 .orElseThrow(() -> new UsernameNotFoundException("No account for that email"));
     }
 }

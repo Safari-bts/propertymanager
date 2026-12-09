@@ -23,7 +23,8 @@ import jakarta.servlet.http.HttpServletResponse;
  * Public: landing, sign-in/up, the dashboard design preview and the FAQ API.
  * Everything else requires a signed-in landlord whose email is verified; before that, only /verify.
  * /admin needs the ADMIN role too. Suspended accounts can't sign in and are signed out on their next click.
- * Repeated wrong passwords lock sign-in for a while (see {@link LoginAttempts}).
+ * Repeated wrong passwords lock sign-in for a while (see {@link LoginAttempts}). Admins also enter a code emailed
+ * at each sign-in before anything opens.
  */
 @Configuration
 public class SecurityConfig {
@@ -40,7 +41,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PUBLIC_PATHS).permitAll()
-                        .requestMatchers("/verify", "/verify/**").authenticated()
+                        .requestMatchers("/verify", "/verify/**", "/signin-code", "/signin-code/**").authenticated()
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                         .anyRequest().hasRole("LANDLORD"))
                 .addFilterBefore(new SessionCheckFilter(jdbc), AuthorizationFilter.class)
@@ -50,6 +51,8 @@ public class SecurityConfig {
                     var auth = SecurityContextHolder.getContext().getAuthentication();
                     if (auth != null && auth.getPrincipal() instanceof LandlordPrincipal p && !p.verified()) {
                         response.sendRedirect(request.getContextPath() + "/verify");
+                    } else if (auth != null && auth.getPrincipal() instanceof LandlordPrincipal p && p.needsSecondStep()) {
+                        response.sendRedirect(request.getContextPath() + "/signin-code"); // admin two-step sign-in
                     } else {
                         response.sendError(HttpServletResponse.SC_FORBIDDEN);
                     }

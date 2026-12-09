@@ -16,31 +16,53 @@ import com.brightsafari.propertymanager.domain.Landlord;
  * A suspended account is locked, so sign-in is refused.
  * {@code stamp} is the account's session stamp at sign-in: when it changes (new password, "sign out everywhere"),
  * this session is ended on its next click.
+ * {@code secondStepDone}: an admin who signs in with their password must also enter a code emailed to them (two-step
+ * sign-in). Until then their only role is SECOND_STEP, which reaches nothing but the code page.
  */
 public record LandlordPrincipal(Long id, String email, String fullName, String passwordHash, boolean verified,
-                                boolean admin, boolean suspended, int stamp) implements UserDetails {
+                                boolean admin, boolean suspended, int stamp, boolean secondStepDone)
+        implements UserDetails {
 
     public static final String ROLE_LANDLORD = "ROLE_LANDLORD";
     public static final String ROLE_UNVERIFIED = "ROLE_UNVERIFIED";
     public static final String ROLE_ADMIN = "ROLE_ADMIN";
+    public static final String ROLE_SECOND_STEP = "ROLE_SECOND_STEP";
 
     /** A landlord who is not an admin. */
     public static LandlordPrincipal of(Landlord l) {
         return of(l, false);
     }
 
+    /** A fully signed-in landlord (any second step already done). */
     public static LandlordPrincipal of(Landlord l, boolean admin) {
         return new LandlordPrincipal(l.getId(), l.getEmail(), l.getFullName(), l.getPasswordHash(),
-                l.isEmailVerified(), admin, l.isSuspended(), l.getSessionStamp());
+                l.isEmailVerified(), admin, l.isSuspended(), l.getSessionStamp(), true);
     }
 
+    /** Right after the password was checked: an admin still has to enter the emailed code. */
+    public static LandlordPrincipal afterPassword(Landlord l, boolean admin) {
+        return new LandlordPrincipal(l.getId(), l.getEmail(), l.getFullName(), l.getPasswordHash(),
+                l.isEmailVerified(), admin, l.isSuspended(), l.getSessionStamp(), !admin);
+    }
+
+    /** After the sign-up email code: entering it also counts as the second step. */
     public LandlordPrincipal asVerified() {
-        return new LandlordPrincipal(id, email, fullName, passwordHash, true, admin, suspended, stamp);
+        return new LandlordPrincipal(id, email, fullName, null, true, admin, suspended, stamp, true);
+    }
+
+    /** After the emailed sign-in code was entered. */
+    public LandlordPrincipal withSecondStep() {
+        return new LandlordPrincipal(id, email, fullName, null, verified, admin, suspended, stamp, true);
+    }
+
+    /** True while an admin has entered the password but not yet the emailed code. */
+    public boolean needsSecondStep() {
+        return verified && !secondStepDone;
     }
 
     /** The same identity after the account's session stamp changed (so this session stays signed in). */
     public LandlordPrincipal withStamp(int newStamp) {
-        return new LandlordPrincipal(id, email, fullName, null, verified, admin, suspended, newStamp);
+        return new LandlordPrincipal(id, email, fullName, null, verified, admin, suspended, newStamp, secondStepDone);
     }
 
     public String firstName() {
@@ -57,6 +79,9 @@ public record LandlordPrincipal(Long id, String email, String fullName, String p
     public Collection<? extends GrantedAuthority> getAuthorities() {
         if (!verified) {
             return List.of(new SimpleGrantedAuthority(ROLE_UNVERIFIED));
+        }
+        if (!secondStepDone) {
+            return List.of(new SimpleGrantedAuthority(ROLE_SECOND_STEP));
         }
         return admin ? List.of(new SimpleGrantedAuthority(ROLE_LANDLORD), new SimpleGrantedAuthority(ROLE_ADMIN))
                 : List.of(new SimpleGrantedAuthority(ROLE_LANDLORD));

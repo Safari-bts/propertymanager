@@ -16,6 +16,7 @@ public class EmailCode {
 
     public static final String VERIFY = "VERIFY";
     public static final String RESET = "RESET";
+    public static final String SIGNIN = "SIGNIN";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,7 +25,7 @@ public class EmailCode {
     @Column(name = "landlord_id", nullable = false, updatable = false)
     private Long landlordId;
 
-    /** VERIFY (sign-up) or RESET (forgot password). */
+    /** VERIFY (sign-up), RESET (forgot password) or SIGNIN (an admin's two-step sign-in). */
     @Column(nullable = false, length = 10, updatable = false)
     private String purpose = VERIFY;
 

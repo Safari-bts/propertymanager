@@ -13,6 +13,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.AfterEach;
@@ -24,6 +26,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.brightsafari.propertymanager.TestcontainersConfig;
@@ -31,6 +34,7 @@ import com.brightsafari.propertymanager.account.LandlordPrincipal;
 import com.brightsafari.propertymanager.config.ClockConfig;
 import com.brightsafari.propertymanager.domain.Landlord;
 import com.brightsafari.propertymanager.mail.CapturingMailer;
+import com.brightsafari.propertymanager.mail.Mail;
 import com.brightsafari.propertymanager.repository.LandlordRepository;
 
 /** The admin centre: who can open it, account actions, the switches, and what it never shows. */
@@ -87,11 +91,49 @@ class AdminFlowTest {
         mvc.perform(get("/dashboard").with(user(boss)))
                 .andExpect(content().string(Matchers.containsString("Admin centre")));
 
-        // Signing in with the listed email (any case) grants the role.
-        mvc.perform(post("/login").with(csrf()).param("email", "BOSS@example.test").param("password", "secret-pass"))
+        // Signing in with the listed email (any case) grants the role, but only after the emailed code.
+        MockHttpSession session = (MockHttpSession) mvc.perform(post("/login").with(csrf())
+                        .param("email", "BOSS@example.test").param("password", "secret-pass"))
                 .andExpect(redirectedUrl("/dashboard"))
-                .andExpect(result -> assertThat(result.getRequest().getSession().getAttribute("SPRING_SECURITY_CONTEXT")
-                        .toString()).contains("ROLE_ADMIN"));
+                .andReturn().getRequest().getSession(false);
+        assertThat(session.getAttribute("SPRING_SECURITY_CONTEXT").toString())
+                .contains("ROLE_SECOND_STEP").doesNotContain("ROLE_ADMIN");
+        // Nothing opens before the code: every page leads to the code page.
+        mvc.perform(get("/dashboard").session(session)).andExpect(redirectedUrl("/signin-code"));
+        mvc.perform(get("/admin").session(session)).andExpect(redirectedUrl("/signin-code"));
+        mvc.perform(get("/account/export").session(session)).andExpect(redirectedUrl("/signin-code"));
+
+        mvc.perform(get("/signin-code").session(session)).andExpect(status().isOk());
+        assertThat(CapturingMailer.to("boss@example.test")).hasSize(1);
+        Mail mail = CapturingMailer.to("boss@example.test").getFirst();
+        Matcher m = Pattern.compile("\\b(\\d{6})\\b").matcher(mail.text());
+        assertThat(m.find()).isTrue();
+        String code = m.group(1);
+        // Opening the page again sends nothing new while the code still works.
+        mvc.perform(get("/signin-code").session(session)).andExpect(status().isOk());
+        assertThat(CapturingMailer.to("boss@example.test")).hasSize(1);
+        assertThat(jdbc.queryForObject("SELECT code_hash FROM email_codes WHERE landlord_id = ? AND purpose = 'SIGNIN'",
+                String.class, boss.id())).doesNotContain(code);
+
+        String wrong = code.equals("000000") ? "111111" : "000000";
+        mvc.perform(post("/signin-code").session(session).with(csrf()).param("code", wrong))
+                .andExpect(flash().attribute("codeError", "verify.wrong"));
+        mvc.perform(post("/signin-code").session(session).with(csrf()).param("code", code))
+                .andExpect(redirectedUrl("/dashboard"));
+        mvc.perform(get("/admin").session(session)).andExpect(status().isOk());
+        assertThat(session.getAttribute("SPRING_SECURITY_CONTEXT").toString()).contains("ROLE_ADMIN");
+        // The code works once only.
+        mvc.perform(post("/signin-code").session(session).with(csrf()).param("code", code))
+                .andExpect(redirectedUrl("/dashboard"));
+    }
+
+    @Test
+    void ordinaryLandlordsSignInWithoutACode() throws Exception {
+        mvc.perform(post("/login").with(csrf()).param("email", alice.email()).param("password", "secret-pass"))
+                .andExpect(redirectedUrl("/dashboard"))
+                .andExpect(result -> mvc.perform(get("/dashboard")
+                        .session((MockHttpSession) result.getRequest().getSession(false))).andExpect(status().isOk()));
+        assertThat(CapturingMailer.to(alice.email())).isEmpty();
     }
 
     @Test

@@ -49,6 +49,24 @@ public class Emails {
         return new Mail(APP, to.getEmail(), null, subject, text, html);
     }
 
+    /** An admin's two-step sign-in code. */
+    public Mail signInCode(Landlord to, String code) {
+        boolean sw = "sw".equals(to.getPreferredLocale());
+        String subject = sw ? "Msimbo wa kuingia: " + code : "Your sign-in code: " + code;
+        String intro = sw ? "Habari " + first(to.getFullName()) + ", weka msimbo huu kumaliza kuingia kwenye Property Manager:"
+                : "Hello " + first(to.getFullName()) + ", enter this code to finish signing in to Property Manager:";
+        String expiry = sw ? "Msimbo huu unaisha baada ya dakika 10." : "The code expires in 10 minutes.";
+        String warn = sw ? "Kama si wewe unayeingia, mtu anajua nenosiri lako: libadilishe mara moja."
+                : "If you are not signing in right now, someone knows your password: change it straight away.";
+        String text = intro + "\n\n    " + code + "\n\n" + expiry + "\n" + warn + "\n";
+        String html = page(
+                "<p>" + esc(intro) + "</p>"
+                + "<p style=\"font-size:30px;font-weight:700;letter-spacing:6px;margin:20px 0;color:#0e6b57\">" + code + "</p>"
+                + "<p>" + esc(expiry) + "</p>"
+                + "<p><strong>" + esc(warn) + "</strong></p>");
+        return new Mail(APP, to.getEmail(), null, subject, text, html);
+    }
+
     /** Tells the landlord their password changed, so they notice if it wasn't them. */
     public Mail passwordChanged(Landlord to) {
         boolean sw = "sw".equals(to.getPreferredLocale());
