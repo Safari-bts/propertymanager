@@ -42,11 +42,18 @@ spring:
 
 server:
   port: ${PORT:8000}
+  # Never show stack traces or exception details on error pages.
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-exception: false
   tomcat:
     # The import review screen posts every row back (up to 500 rows of about 20 fields).
     max-parameter-count: 15000
   servlet:
     session:
+      # Signed out after an hour without a click.
+      timeout: 60m
       cookie:
         http-only: true
         same-site: lax
@@ -62,6 +69,11 @@ management:
 
 app:
   default-currency: TZS
+  # Shown on the privacy and terms pages as the address for privacy questions and requests.
+  privacy-contact: ${PRIVACY_CONTACT_EMAIL:}
+  security:
+    # Limits per IP address (sign-in failures, sign-ups, password reset requests). Off only in tests.
+    per-ip-limits: true
   ai:
     # Reminder drafting. Credentials come from ANTHROPIC_API_KEY; without them the built-in template is used.
     model: ${ANTHROPIC_MODEL:claude-opus-5-5}

@@ -72,7 +72,7 @@ public class DemoAccountService {
                     throw new AdminRuleException("admin.demo.realAccount");
                 }
                 if (!pw.isEmpty()) {
-                    l.changePasswordHash(encoder.encode(pw));
+                    l.changePasswordHash(encoder.encode(pw), clock.instant());
                 }
                 wipe(l.getId());
             }

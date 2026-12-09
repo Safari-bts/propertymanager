@@ -50,6 +50,10 @@
 <footer th:fragment="footer" class="site-footer">
     <div class="container">
         <span th:text="#{footer.tagline}">Made in Dar es Salaam &amp; Cape Town.</span>
+        <span class="footer-links">
+            <a th:href="@{/privacy}" th:text="#{legal.privacy}">Privacy policy</a>
+            <a th:href="@{/terms}" th:text="#{legal.terms}">Terms of use</a>
+        </span>
     </div>
 </footer>
 

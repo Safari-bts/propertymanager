@@ -12,6 +12,10 @@
             <div class="alert alert-error" th:if="${param.error}" role="alert" th:text="#{login.error}">Wrong email or password.</div>
             <div class="alert alert-success" th:if="${param.logout}" th:text="#{login.loggedOut}">Signed out.</div>
             <div class="alert alert-error" th:if="${param.suspended}" role="alert" th:text="#{login.suspended}">This account is suspended.</div>
+            <div class="alert alert-error" th:if="${param.locked}" role="alert" th:text="#{login.locked}">Too many wrong passwords. Try again in 15 minutes.</div>
+            <div class="alert alert-success" th:if="${param.reset}" role="status" th:text="#{login.reset}">Password changed. Sign in with the new one.</div>
+            <div class="alert" th:if="${param.ended}" role="status" th:text="#{login.ended}">You were signed out.</div>
+            <div class="alert alert-success" th:if="${param.deleted}" role="status" th:text="#{login.deleted}">Your account has been deleted.</div>
 
             <form method="post" th:action="@{/login}" class="form">
                 <div class="field">
@@ -21,6 +25,7 @@
                 <div class="field">
                     <label for="password" th:text="#{f.password}">Password</label>
                     <input id="password" name="password" type="password" autocomplete="current-password" required>
+                    <a class="forgot-link" th:href="@{/forgot}" th:text="#{login.forgot}">Forgot password?</a>
                 </div>
                 <button type="submit" class="btn btn-primary btn-lg btn-block" th:text="#{login.submit}">Sign in</button>
             </form>

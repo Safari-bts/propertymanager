@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{reset.title})}"></head>
+<body>
+<div class="auth">
+    <main class="auth-main">
+        <a class="brand" th:href="@{/}"><img class="brand-mark" th:src="@{/favicon.svg}" alt=""><span>Property Manager</span></a>
+        <div class="auth-card">
+            <h1 th:text="#{reset.title}">Choose a new password</h1>
+            <p class="muted" th:utext="#{reset.subtitle(${'<strong>' + #strings.escapeXml(email) + '</strong>'})}">If an account uses this email, we sent it a code.</p>
+            <div class="alert alert-error" th:if="${resetError}" role="alert" th:text="#{${resetError}}">Error.</div>
+            <form method="post" th:action="@{/forgot/code}" class="form" data-busy>
+                <div class="field">
+                    <label for="code" th:text="#{verify.code}">6-digit code</label>
+                    <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9 ]*" maxlength="7"
+                           autocomplete="one-time-code" required autofocus class="code-input">
+                </div>
+                <div class="field">
+                    <label for="password" th:text="#{f.passwordChoose}">New password</label>
+                    <input id="password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="72" required>
+                    <p class="hint" th:text="#{v.passwordHint}">At least 10 characters.</p>
+                </div>
+                <div class="field">
+                    <label for="confirm" th:text="#{f.passwordConfirm}">Type it again</label>
+                    <input id="confirm" name="confirm" type="password" autocomplete="new-password" maxlength="72" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block" th:text="#{reset.submit}">Save new password</button>
+            </form>
+            <p class="muted verify-help" th:text="#{reset.help}">The code works for 15 minutes. Check spam if you can't see it.</p>
+            <p class="auth-switch"><a th:href="@{/forgot}" th:text="#{reset.again}">Send a new code</a></p>
+        </div>
+    </main>
+    <aside th:replace="~{auth/signup :: brandPanel}"></aside>
+</div>
+</body>
+</html>

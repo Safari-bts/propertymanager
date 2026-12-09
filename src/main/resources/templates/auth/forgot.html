@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{forgot.title})}"></head>
+<body>
+<div class="auth">
+    <main class="auth-main">
+        <a class="brand" th:href="@{/}"><img class="brand-mark" th:src="@{/favicon.svg}" alt=""><span>Property Manager</span></a>
+        <div class="auth-card">
+            <h1 th:text="#{forgot.title}">Forgot your password?</h1>
+            <p class="muted" th:text="#{forgot.subtitle}">Enter your email and we will send you a code to choose a new one.</p>
+            <div class="alert alert-error" th:if="${resetError}" role="alert" th:text="#{${resetError}}">Error.</div>
+            <form method="post" th:action="@{/forgot}" class="form" data-busy>
+                <div class="field">
+                    <label for="email" th:text="#{f.email}">Email</label>
+                    <input id="email" name="email" type="email" autocomplete="username" maxlength="150" required autofocus>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block" th:text="#{forgot.submit}">Send me a code</button>
+            </form>
+            <p class="auth-switch"><a th:href="@{/login}" th:text="#{forgot.back}">Back to sign in</a></p>
+        </div>
+    </main>
+    <aside th:replace="~{auth/signup :: brandPanel}"></aside>
+</div>
+</body>
+</html>

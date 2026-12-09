@@ -1,5 +1,6 @@
 package com.brightsafari.propertymanager.web.form;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -22,7 +23,10 @@ public class SignupForm {
     @Pattern(regexp = "^$|^\\+?[0-9 ]{9,16}$", message = "{v.phone}")
     private String phone;
 
-    /** 72 is BCrypt's input limit. */
-    @Size(min = 8, max = 72, message = "{v.password}")
+    /** 72 is BCrypt's input limit. More rules in PasswordPolicy. */
+    @Size(min = 10, max = 72, message = "{v.password}")
     private String password;
+
+    @AssertTrue(message = "{v.acceptTerms}")
+    private boolean acceptTerms;
 }

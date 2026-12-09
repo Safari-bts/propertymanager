@@ -14,12 +14,19 @@ import jakarta.persistence.Table;
 @Table(name = "email_codes")
 public class EmailCode {
 
+    public static final String VERIFY = "VERIFY";
+    public static final String RESET = "RESET";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(name = "landlord_id", nullable = false, updatable = false)
     private Long landlordId;
+
+    /** VERIFY (sign-up) or RESET (forgot password). */
+    @Column(nullable = false, length = 10, updatable = false)
+    private String purpose = VERIFY;
 
     @Column(name = "code_hash", nullable = false, length = 64)
     private String codeHash;
@@ -44,6 +51,13 @@ public class EmailCode {
         this.createdAt = createdAt;
         this.expiresAt = expiresAt;
     }
+
+    public EmailCode(Long landlordId, String purpose, String codeHash, Instant createdAt, Instant expiresAt) {
+        this(landlordId, codeHash, createdAt, expiresAt);
+        this.purpose = purpose;
+    }
+
+    public String getPurpose() { return purpose; }
 
     public void countAttempt() { attempts++; }
     public void markUsed(Instant when) { usedAt = when; }

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(#{account.title}, 'account', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(#{account.title}, #{account.sub}, ~{})}"></header>
+    <div class="app-content narrow">
+
+        <article class="card">
+            <header class="card-head"><div>
+                <h2 th:text="#{account.profile}">Your account</h2>
+            </div></header>
+            <dl class="account-facts">
+                <div><dt th:text="#{f.fullName}">Name</dt><dd th:text="${account.fullName}">Name</dd></div>
+                <div><dt th:text="#{f.email}">Email</dt><dd th:text="${account.email}">email</dd></div>
+                <div><dt th:text="#{account.since}">Member since</dt><dd th:text="${account.createdAt != null} ? ${#temporals.format(account.createdAt, 'd MMM yyyy')} : '—'">date</dd></div>
+                <div><dt th:text="#{account.passwordChangedOn}">Password last changed</dt><dd th:text="${account.passwordChangedAt != null} ? ${#temporals.format(account.passwordChangedAt, 'd MMM yyyy')} : '—'">date</dd></div>
+            </dl>
+            <p class="alert" th:if="${account.demo}" th:text="#{account.demoNote}">This is a demo account.</p>
+        </article>
+
+        <form class="card form" id="password" method="post" th:action="@{/account/password}" th:unless="${account.demo}">
+            <header class="card-head"><div>
+                <h2 th:text="#{account.password.title}">Change password</h2>
+                <p th:text="#{account.password.text}">Your other devices will be signed out.</p>
+            </div></header>
+            <p class="alert alert-error" th:if="${passwordError}" role="alert" th:text="#{${passwordError}}">Error</p>
+            <div class="field">
+                <label for="current" th:text="#{f.passwordCurrent}">Current password</label>
+                <input id="current" name="current" type="password" autocomplete="current-password" required>
+            </div>
+            <div class="field">
+                <label for="password-new" th:text="#{f.passwordChoose}">New password</label>
+                <input id="password-new" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="72" required>
+                <p class="hint" th:text="#{v.passwordHint}">At least 10 characters.</p>
+            </div>
+            <div class="field">
+                <label for="confirm" th:text="#{f.passwordConfirm}">Type it again</label>
+                <input id="confirm" name="confirm" type="password" autocomplete="new-password" maxlength="72" required>
+            </div>
+            <div class="form-actions start">
+                <button type="submit" class="btn btn-primary" th:text="#{account.password.submit}">Change password</button>
+            </div>
+        </form>
+
+        <form class="card form" method="post" th:action="@{/account/sessions}">
+            <header class="card-head"><div>
+                <h2 th:text="#{account.sessions.title}">Signed in somewhere else?</h2>
+                <p th:text="#{account.sessions.text}">Sign out of every other phone or computer.</p>
+            </div></header>
+            <div class="form-actions start">
+                <button type="submit" class="btn btn-secondary" th:text="#{account.sessions.submit}">Sign out other devices</button>
+            </div>
+        </form>
+
+        <article class="card">
+            <header class="card-head"><div>
+                <h2 th:text="#{account.export.title}">Download your data</h2>
+                <p th:text="#{account.export.text}">An Excel file with everything stored in your account.</p>
+            </div></header>
+            <div class="form-actions start">
+                <a class="btn btn-secondary" th:href="@{/account/export}" th:text="#{account.export.submit}">Download (Excel)</a>
+            </div>
+        </article>
+
+        <form class="card form danger-zone-card account-delete" id="delete" method="post" th:action="@{/account/delete}" th:unless="${account.demo}">
+            <header class="card-head"><div>
+                <h2 th:text="#{account.delete.title}">Delete your account</h2>
+                <p th:text="#{account.delete.text}">This deletes everything, for good.</p>
+            </div></header>
+            <p class="alert alert-error" th:if="${deleteError}" role="alert" th:text="#{${deleteError}}">Error</p>
+            <div class="field">
+                <label for="delete-password" th:text="#{f.password}">Password</label>
+                <input id="delete-password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <div class="field">
+                <label for="confirmWord" th:text="#{account.delete.word}">Type DELETE to confirm</label>
+                <input id="confirmWord" name="confirmWord" type="text" autocomplete="off" required>
+            </div>
+            <div class="form-actions start">
+                <button type="submit" class="btn btn-danger" th:text="#{account.delete.submit}">Delete my account</button>
+            </div>
+        </form>
+
+        <p class="muted legal-links">
+            <a th:href="@{/privacy}" th:text="#{legal.privacy}">Privacy policy</a> ·
+            <a th:href="@{/terms}" th:text="#{legal.terms}">Terms of use</a>
+        </p>
+    </div>
+</main>
+</body>
+</html>

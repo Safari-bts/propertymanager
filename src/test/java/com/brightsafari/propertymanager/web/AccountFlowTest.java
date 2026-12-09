@@ -48,7 +48,7 @@ class AccountFlowTest {
     @Test
     void signUpCreatesAccountWithHashedPasswordSignsInAndAsksForTheCode() throws Exception {
         String email = email();
-        mvc.perform(post("/signup").with(csrf())
+        mvc.perform(post("/signup").with(csrf()).param("acceptTerms", "true")
                         .param("fullName", "Asha Mollel").param("email", email).param("password", "correct-horse"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/verify")) // the email code comes next
@@ -62,9 +62,9 @@ class AccountFlowTest {
     @Test
     void duplicateEmailIsRejectedCaseInsensitively() throws Exception {
         String email = email();
-        mvc.perform(post("/signup").with(csrf())
+        mvc.perform(post("/signup").with(csrf()).param("acceptTerms", "true")
                 .param("fullName", "First").param("email", email).param("password", "password-1"));
-        mvc.perform(post("/signup").with(csrf())
+        mvc.perform(post("/signup").with(csrf()).param("acceptTerms", "true")
                         .param("fullName", "Second").param("email", email.toUpperCase()).param("password", "password-2"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeHasFieldErrorCode("form", "email", "v.emailTaken"));
@@ -72,7 +72,7 @@ class AccountFlowTest {
 
     @Test
     void invalidSignUpShowsFieldErrors() throws Exception {
-        mvc.perform(post("/signup").with(csrf())
+        mvc.perform(post("/signup").with(csrf()).param("acceptTerms", "true")
                         .param("fullName", "").param("email", "not-an-email").param("password", "short"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeHasFieldErrors("form", "fullName", "email", "password"))
@@ -82,7 +82,7 @@ class AccountFlowTest {
     @Test
     void signInWorksWithCorrectPasswordOnly() throws Exception {
         String email = email();
-        mvc.perform(post("/signup").with(csrf())
+        mvc.perform(post("/signup").with(csrf()).param("acceptTerms", "true")
                 .param("fullName", "Juma Kileo").param("email", email).param("password", "right-password"));
 
         mvc.perform(post("/login").with(csrf()).param("email", email).param("password", "wrong-password"))

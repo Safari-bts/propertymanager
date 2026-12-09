@@ -32,3 +32,4 @@ Each landlord sees only their own data (row-level isolation, tested).
 | 4 | Mon 7 Dec ✅ | Deployed on Render (PostgreSQL) at propertymanager.co.tz; Claude reminder drafting (arrears, rent due soon, repair updates) in Kiswahili + English, template fallback, review → send via WhatsApp/SMS → history, tests |
 | 5 | Mon 7 Dec ✅ | Email codes + emailed reminders (Resend), admin centre, one-click demo account with invented data, demo video and screenshots |
 | 6 | Wed 9 Dec ✅ | Import existing records: Excel template (no AI), any other file (PDF, Word, photo, own layout) read by Claude, review screen with checks, all-or-nothing save, tests |
+| 7 | Wed 9 Dec ✅ | Security: sign-in lock, forgot password, sign out other devices, My account (download data, delete account), privacy policy and terms with consent, stronger passwords, security headers, rate limits, tests |

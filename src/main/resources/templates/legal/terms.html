@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{legal.terms})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container legal">
+<th:block th:if="${#locale.language == 'sw'}">
+    <h1>Masharti ya matumizi</h1>
+    <p class="muted">Toleo <span th:text="${termsVersion}">2026-12</span>. Kwa kufungua akaunti, unakubali masharti haya na <a th:href="@{/privacy}">sera ya faragha</a>.</p>
+
+    <h2>Huduma</h2>
+    <p>Property Manager inakusaidia kuhifadhi kumbukumbu za majengo, wapangaji, kodi na matengenezo, na kuandaa vikumbusho. Iko katika majaribio (beta) na ni bure kwa sasa; huenda ikabadilika au kuwa na hitilafu.</p>
+
+    <h2>Akaunti yako</h2>
+    <ul>
+        <li>Weka taarifa sahihi na utunze nenosiri lako kwa siri. Unawajibika kwa kinachofanyika kwenye akaunti yako.</li>
+        <li>Lazima uwe na umri wa miaka 18 au zaidi.</li>
+        <li>Ukidhani mtu mwingine ameingia kwenye akaunti yako, badilisha nenosiri mara moja.</li>
+    </ul>
+
+    <h2>Taarifa za wapangaji na ujumbe</h2>
+    <ul>
+        <li>Weka tu taarifa za wapangaji ulizo na haki ya kuzihifadhi, na uwaeleze unavyozitumia.</li>
+        <li>Ujumbe unaotuma kwa wapangaji ni wako. Usitumie huduma hii kunyanyasa, kutishia au kutuma ujumbe ambao wapangaji hawakubaliani nao.</li>
+        <li>Rasimu za Claude zinaweza kuwa na makosa. Zisome na kuzirekebisha kabla ya kutuma. Hesabu za kodi ni msaada; hakikisha takwimu muhimu.</li>
+    </ul>
+
+    <h2>Matumizi yasiyoruhusiwa</h2>
+    <p>Usijaribu kuingia kwenye akaunti za wengine, kuvunja usalama wa huduma, kuipakia mzigo kupita kiasi, au kuitumia kwa jambo lolote lisilo halali. Tunaweza kusimamisha akaunti inayokiuka masharti haya.</p>
+
+    <h2>Kumbukumbu zako</h2>
+    <p>Kumbukumbu zako ni zako. Unaweza kuzipakua au kufuta akaunti yako wakati wowote kwenye ukurasa wa <a th:href="@{/account}">Akaunti yangu</a>.</p>
+
+    <h2>Dhamana na uwajibikaji</h2>
+    <p>Huduma inatolewa "kama ilivyo". Tunajitahidi iwe salama na ipatikane, lakini hatuwezi kuahidi haitakatika wala kuwa na makosa. Kwa kiwango kinachoruhusiwa na sheria, hatuwajibiki kwa hasara isiyo ya moja kwa moja inayotokana na kutumia huduma.</p>
+
+    <h2>Sheria na mabadiliko</h2>
+    <p>Masharti haya yanaongozwa na sheria za Tanzania. Tukiyabadilisha kwa namna muhimu, tutakujulisha kabla hayajaanza kutumika.</p>
+</th:block>
+<th:block th:unless="${#locale.language == 'sw'}">
+    <h1>Terms of use</h1>
+    <p class="muted">Version <span th:text="${termsVersion}">2026-12</span>. By creating an account you agree to these terms and the <a th:href="@{/privacy}">privacy policy</a>.</p>
+
+    <h2>The service</h2>
+    <p>Property Manager helps you keep records of properties, tenants, rent and repairs, and draft reminders. It is in beta and free for now; it may change and may have faults.</p>
+
+    <h2>Your account</h2>
+    <ul>
+        <li>Give accurate details and keep your password secret. You are responsible for what happens in your account.</li>
+        <li>You must be 18 or over.</li>
+        <li>If you think someone else has used your account, change your password straight away.</li>
+    </ul>
+
+    <h2>Tenant information and messages</h2>
+    <ul>
+        <li>Only enter tenant information you have the right to keep, and tell tenants how you use it.</li>
+        <li>The messages you send to tenants are yours. Don't use the service to harass, threaten, or send messages tenants have not agreed to receive.</li>
+        <li>Claude's drafts can contain mistakes. Read and correct them before sending. Rent calculations are an aid; check important figures.</li>
+    </ul>
+
+    <h2>Not allowed</h2>
+    <p>Don't try to get into other people's accounts, break the service's security, overload it, or use it for anything unlawful. We may suspend an account that breaks these terms.</p>
+
+    <h2>Your records</h2>
+    <p>Your records belong to you. You can download them or delete your account at any time on the <a th:href="@{/account}">My account</a> page.</p>
+
+    <h2>Warranty and liability</h2>
+    <p>The service is provided "as is". We work to keep it secure and available, but can't promise it will never be down or wrong. As far as the law allows, we are not liable for indirect losses from using it.</p>
+
+    <h2>Law and changes</h2>
+    <p>These terms are governed by the laws of Tanzania. If we change them in an important way, we will tell you before the change takes effect.</p>
+</th:block>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: chat}"></div>
+</body>
+</html>

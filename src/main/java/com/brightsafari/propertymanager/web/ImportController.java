@@ -1,5 +1,7 @@
 package com.brightsafari.propertymanager.web;
 
+import java.time.Duration;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,9 +19,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.brightsafari.propertymanager.account.LandlordPrincipal;
 import com.brightsafari.propertymanager.importer.ImportChecker;
+import com.brightsafari.propertymanager.security.RateLimiter;
 import com.brightsafari.propertymanager.importer.ImportDraft;
 import com.brightsafari.propertymanager.importer.ImportRow;
 import com.brightsafari.propertymanager.importer.ImportService;
@@ -40,8 +45,11 @@ public class ImportController {
 
     private final ImportService imports;
 
-    public ImportController(ImportService imports) {
+    private final RateLimiter limiter;
+
+    public ImportController(ImportService imports, RateLimiter limiter) {
         this.imports = imports;
+        this.limiter = limiter;
     }
 
     /** The review table posts every row back. */
@@ -74,7 +82,12 @@ public class ImportController {
 
     @PostMapping
     public String upload(@RequestParam(name = "file", required = false) MultipartFile file, HttpSession session,
-                         RedirectAttributes flash) {
+                         @AuthenticationPrincipal LandlordPrincipal me, RedirectAttributes flash) {
+        // Reading a file can cost a Claude request: at most 20 uploads an hour per landlord.
+        if (!limiter.tryAcquire("import:" + me.id(), 20, Duration.ofHours(1))) {
+            flash.addFlashAttribute("importError", "auth.tooMany");
+            return "redirect:/import";
+        }
         try {
             session.setAttribute(DRAFT, imports.read(file));
             return "redirect:/import/review";

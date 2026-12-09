@@ -164,7 +164,7 @@ class AdminFlowTest {
 
         String email = UUID.randomUUID() + "@example.test";
         mvc.perform(get("/signup")).andExpect(content().string(Matchers.containsString("paused")));
-        mvc.perform(post("/signup").with(csrf()).param("fullName", "Late Comer").param("email", email)
+        mvc.perform(post("/signup").with(csrf()).param("acceptTerms", "true").param("fullName", "Late Comer").param("email", email)
                 .param("password", "password-123")).andExpect(status().isOk());
         assertThat(landlords.findByEmailIgnoreCase(email)).isEmpty();
 

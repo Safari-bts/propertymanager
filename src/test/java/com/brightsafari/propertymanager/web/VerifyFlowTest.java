@@ -47,7 +47,7 @@ class VerifyFlowTest {
     void signUp() throws Exception {
         CapturingMailer.reset();
         email = UUID.randomUUID() + "@example.test";
-        session = (MockHttpSession) mvc.perform(post("/signup").with(csrf())
+        session = (MockHttpSession) mvc.perform(post("/signup").with(csrf()).param("acceptTerms", "true")
                         .param("fullName", "Asha Mollel").param("email", email).param("password", "correct-horse"))
                 .andExpect(redirectedUrl("/verify"))
                 .andReturn().getRequest().getSession();

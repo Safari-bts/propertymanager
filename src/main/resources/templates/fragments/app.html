@@ -58,8 +58,11 @@
     </nav>
 
     <form class="side-user" th:if="${me != null}" method="post" th:action="@{/logout}">
-        <span class="avatar sm" th:text="${me.initials()}">AM</span>
-        <span class="side-user-name"><strong th:text="${me.fullName}">Name</strong><small th:text="${me.email}">email</small></span>
+        <a class="side-user-link" th:href="@{/account}" th:title="#{app.nav.account}"
+           th:classappend="${active == 'account'} ? 'active'">
+            <span class="avatar sm" th:text="${me.initials()}">AM</span>
+            <span class="side-user-name"><strong th:text="${me.fullName}">Name</strong><small th:text="${me.email}">email</small></span>
+        </a>
         <button type="submit" class="btn btn-ghost btn-icon" th:aria-label="#{nav.signout}" th:title="#{nav.signout}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
         </button>

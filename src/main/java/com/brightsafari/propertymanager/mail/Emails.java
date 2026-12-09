@@ -31,6 +31,51 @@ public class Emails {
         return new Mail(APP, to.getEmail(), null, subject, text, html);
     }
 
+    /** The forgot-password code, in the landlord's language. */
+    public Mail passwordResetCode(Landlord to, String code) {
+        boolean sw = "sw".equals(to.getPreferredLocale());
+        String subject = sw ? "Msimbo wa kubadilisha nenosiri: " + code : "Your password reset code: " + code;
+        String intro = sw ? "Habari " + first(to.getFullName()) + ", weka msimbo huu kuweka nenosiri jipya:"
+                : "Hello " + first(to.getFullName()) + ", enter this code to choose a new password:";
+        String expiry = sw ? "Msimbo huu unaisha baada ya dakika 15." : "The code expires in 15 minutes.";
+        String ignore = sw ? "Kama hukuomba kubadilisha nenosiri, puuza barua pepe hii. Nenosiri lako halijabadilika."
+                : "If you didn't ask to reset your password, ignore this email. Your password has not changed.";
+        String text = intro + "\n\n    " + code + "\n\n" + expiry + "\n" + ignore + "\n";
+        String html = page(
+                "<p>" + esc(intro) + "</p>"
+                + "<p style=\"font-size:30px;font-weight:700;letter-spacing:6px;margin:20px 0;color:#0e6b57\">" + code + "</p>"
+                + "<p>" + esc(expiry) + "</p>"
+                + "<p style=\"color:#6b6b6b;font-size:13px\">" + esc(ignore) + "</p>");
+        return new Mail(APP, to.getEmail(), null, subject, text, html);
+    }
+
+    /** Tells the landlord their password changed, so they notice if it wasn't them. */
+    public Mail passwordChanged(Landlord to) {
+        boolean sw = "sw".equals(to.getPreferredLocale());
+        String subject = sw ? "Nenosiri lako limebadilishwa" : "Your password was changed";
+        String body = sw
+                ? "Habari " + first(to.getFullName()) + ", nenosiri la akaunti yako ya Property Manager limebadilishwa, "
+                        + "na vifaa vingine vyote vimetolewa nje ya akaunti."
+                : "Hello " + first(to.getFullName()) + ", the password of your Property Manager account was changed, "
+                        + "and every other device was signed out.";
+        String warn = sw ? "Kama si wewe, chagua \"Umesahau nenosiri?\" kwenye ukurasa wa kuingia mara moja."
+                : "If this wasn't you, use \"Forgot password?\" on the sign-in page straight away.";
+        return new Mail(APP, to.getEmail(), null, subject, body + "\n\n" + warn + "\n",
+                page("<p>" + esc(body) + "</p><p><strong>" + esc(warn) + "</strong></p>"));
+    }
+
+    /** Confirms an account and all its records were deleted. */
+    public Mail accountDeleted(String email, String fullName, String locale) {
+        boolean sw = "sw".equals(locale);
+        String subject = sw ? "Akaunti yako imefutwa" : "Your account has been deleted";
+        String body = sw
+                ? "Habari " + first(fullName) + ", akaunti yako ya Property Manager na kumbukumbu zake zote (majengo, "
+                        + "wapangaji, malipo, matengenezo na vikumbusho) zimefutwa. Asante kwa kututumia."
+                : "Hello " + first(fullName) + ", your Property Manager account and all its records (properties, "
+                        + "tenants, payments, repairs and reminders) have been deleted. Thank you for using it.";
+        return new Mail(APP, email, null, subject, body + "\n", page("<p>" + esc(body) + "</p>"));
+    }
+
     /**
      * A reminder from a landlord to their tenant, in the reminder's language. It comes from the app's no-reply
      * address with the landlord's name, and replies go to the landlord.

@@ -11,10 +11,18 @@
 
             <div class="alert alert-warning" th:if="${signupsClosed}" role="status" th:text="#{signup.closed}">Sign-ups are paused.</div>
             <form method="post" th:action="@{/signup}" th:object="${form}" class="form" novalidate th:unless="${signupsClosed}">
+                <div class="alert alert-error" th:if="${#fields.hasGlobalErrors()}" role="alert" th:each="e : ${#fields.globalErrors()}" th:text="${e}">Error</div>
                 <div th:replace="~{fragments/forms :: field('fullName', #{f.fullName}, 'text', 'name')}"></div>
                 <div th:replace="~{fragments/forms :: field('email', #{f.email}, 'email', 'email')}"></div>
                 <div th:replace="~{fragments/forms :: field('phone', #{f.phoneOptional}, 'tel', 'tel')}"></div>
                 <div th:replace="~{fragments/forms :: field('password', #{f.passwordNew}, 'password', 'new-password')}"></div>
+                <div class="field consent" th:classappend="${#fields.hasErrors('acceptTerms')} ? 'has-error'">
+                    <label class="consent-label">
+                        <input type="checkbox" th:field="*{acceptTerms}">
+                        <span th:utext="#{signup.consent(@{/terms}, @{/privacy})}">I agree to the terms and privacy policy.</span>
+                    </label>
+                    <p class="field-error" th:if="${#fields.hasErrors('acceptTerms')}" th:errors="*{acceptTerms}">Error</p>
+                </div>
                 <button type="submit" class="btn btn-primary btn-lg btn-block" th:text="#{signup.submit}">Create account</button>
             </form>
             <p class="auth-switch"><span th:text="#{signup.haveAccount}">Already registered?</span>

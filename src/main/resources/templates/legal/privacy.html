@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{legal.privacy})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container legal">
+<th:block th:if="${#locale.language == 'sw'}">
+    <h1>Sera ya faragha</h1>
+    <p class="muted">Toleo <span th:text="${termsVersion}">2026-12</span>. Property Manager bado iko katika majaribio (beta).</p>
+
+    <h2>Sisi ni nani</h2>
+    <p>Property Manager ni huduma ya mtandaoni inayowasaidia wenye nyumba kufuatilia majengo, wapangaji, kodi na matengenezo. Inaendeshwa na Bright Safari.</p>
+
+    <h2>Tunachohifadhi</h2>
+    <ul>
+        <li><strong>Akaunti yako:</strong> jina, barua pepe, simu (ukiiweka), lugha unayopendelea na lini uliingia mara ya mwisho. Nenosiri lako halihifadhiwi kamwe; tunahifadhi alama yake iliyosimbwa (hash) tu.</li>
+        <li><strong>Kumbukumbu unazoweka:</strong> majengo, vyumba na fremu, wapangaji (majina, simu, barua pepe, lugha), mikataba, malipo na namba za kumbukumbu, matengenezo na vikumbusho.</li>
+        <li><strong>Taarifa za kiufundi:</strong> kidakuzi (cookie) kimoja cha kuingia, na kumbukumbu za mfumo za mtoa huduma wetu wa seva. Anwani ya IP hutumika kwa muda mfupi kuzuia majaribio mengi ya kuingia.</li>
+    </ul>
+
+    <h2>Taarifa za wapangaji wako</h2>
+    <p>Wewe ndiye mwenye jukumu la taarifa za wapangaji unazoweka (wewe ni "mdhibiti" wake). Sisi tunazihifadhi na kuzitumia kwa niaba yako tu, kukusaidia kusimamia upangishaji. Tafadhali waambie wapangaji wako kwamba unatumia Property Manager kuhifadhi taarifa zao.</p>
+
+    <h2>Tunavyozitumia</h2>
+    <p>Kuendesha huduma tu: kuonyesha takwimu zako, kuhesabu kodi, kuandaa vikumbusho na kutuma barua pepe unazoomba. Hatuuzi taarifa, hatuonyeshi matangazo, na hatutumii programu za kufuatilia watu.</p>
+
+    <h2>Huduma tunazotumia</h2>
+    <ul>
+        <li><strong>Render</strong> (seva na hifadhidata, Frankfurt, Ujerumani): kumbukumbu zote huhifadhiwa hapa, pamoja na nakala rudufu (backup) za kila siku.</li>
+        <li><strong>Anthropic (Claude)</strong>, Marekani: kwa <em>vikumbusho</em>, Claude hupokea jina la kwanza la mpangaji, jina lako, mahali, kiasi na tarehe tu, si simu wala barua pepe. Ukiingiza faili ambalo si kiolezo chetu, <em>faili zima</em> hutumwa kwa Claude ili alisome, pamoja na majina na namba za simu zilizomo. Kwa masharti ya kibiashara ya Anthropic, taarifa zinazotumwa kupitia API yao hazitumiwi kufundisha modeli zao.</li>
+        <li><strong>Resend</strong>, Marekani: hutuma barua pepe zetu (misimbo, vikumbusho unavyotuma kwa barua pepe).</li>
+        <li><strong>Google Fonts</strong>: kivinjari chako hupakua herufi za ukurasa kutoka Google, ambayo huona anwani yako ya IP.</li>
+    </ul>
+
+    <h2>Usalama</h2>
+    <p>Kila kitu hupita kwa HTTPS. Kila mwenye nyumba huona kumbukumbu zake tu, na hili linajaribiwa kiotomatiki. Majaribio mengi ya nenosiri hufungiwa kwa muda, na kubadilisha nenosiri huwatoa nje vifaa vingine vyote. Hakuna mfumo ulio salama kwa asilimia 100; tukigundua tatizo linalogusa taarifa zako, tutakujulisha.</p>
+
+    <h2>Muda wa kuhifadhi</h2>
+    <p>Tunahifadhi kumbukumbu zako muda wote akaunti yako ipo. Ukifuta akaunti, kila kitu kinafutwa mara moja kwenye hifadhidata; nakala rudufu za Render hufutwa zenyewe baada ya muda mfupi.</p>
+
+    <h2>Haki zako</h2>
+    <p>Chini ya Sheria ya Ulinzi wa Taarifa Binafsi ya Tanzania (2022), una haki ya kupata, kurekebisha na kufuta taarifa zako. Ukurasa wa <a th:href="@{/account}">Akaunti yangu</a> unakuruhusu kupakua kila kitu (Excel) na kufuta akaunti yako mwenyewe. Unaweza pia kuwasilisha malalamiko kwa Tume ya Ulinzi wa Taarifa Binafsi (PDPC).</p>
+
+    <h2>Watoto</h2>
+    <p>Huduma hii ni kwa watu wenye umri wa miaka 18 au zaidi.</p>
+
+    <h2>Mabadiliko na mawasiliano</h2>
+    <p>Tukibadilisha sera hii kwa namna muhimu, tutawajulisha watumiaji kabla. Maswali au maombi kuhusu faragha:
+        <a th:if="${contact}" th:href="'mailto:' + ${contact}" th:text="${contact}">email</a>
+        <span th:unless="${contact}">tumia kitufe cha "Msaada" kwenye ukurasa wowote.</span></p>
+</th:block>
+<th:block th:unless="${#locale.language == 'sw'}">
+    <h1>Privacy policy</h1>
+    <p class="muted">Version <span th:text="${termsVersion}">2026-12</span>. Property Manager is still in beta.</p>
+
+    <h2>Who we are</h2>
+    <p>Property Manager is an online service that helps landlords keep track of properties, tenants, rent and repairs. It is run by Bright Safari.</p>
+
+    <h2>What we store</h2>
+    <ul>
+        <li><strong>Your account:</strong> your name, email, phone (if you give it), preferred language and when you last signed in. Your password is never stored, only a one-way hash of it.</li>
+        <li><strong>The records you enter:</strong> properties, rooms and frames, tenants (names, phones, emails, language), leases, payments and their reference codes, repairs and reminders.</li>
+        <li><strong>Technical data:</strong> one sign-in cookie, and our hosting provider's server logs. IP addresses are used briefly, in memory, to slow down password guessing.</li>
+    </ul>
+
+    <h2>Your tenants' information</h2>
+    <p>You are responsible for the tenant information you enter (you are its "controller"). We store and use it only on your behalf, to help you manage your rentals. Please let your tenants know that you keep their details in Property Manager.</p>
+
+    <h2>How we use it</h2>
+    <p>Only to run the service: showing your figures, working out rent, drafting reminders and sending the emails you ask for. We don't sell data, show adverts or use tracking tools.</p>
+
+    <h2>Services we use</h2>
+    <ul>
+        <li><strong>Render</strong> (servers and database, Frankfurt, Germany): all records are stored here, with daily backups.</li>
+        <li><strong>Anthropic (Claude)</strong>, USA: for <em>reminders</em>, Claude receives only the tenant's first name, your name, the place, amounts and dates, never phone numbers or emails. When you import a file that is not our template, the <em>whole file</em> is sent to Claude to read, including the names and phone numbers in it. Under Anthropic's commercial terms, data sent through its API is not used to train its models.</li>
+        <li><strong>Resend</strong>, USA: sends our emails (codes, and reminders you choose to send by email).</li>
+        <li><strong>Google Fonts</strong>: your browser loads the page's fonts from Google, which sees your IP address.</li>
+    </ul>
+
+    <h2>Security</h2>
+    <p>Everything travels over HTTPS. Each landlord sees only their own records, and automated tests check this. Repeated wrong passwords are locked out for a while, and changing your password signs out every other device. No system is 100% secure; if we find a problem that affects your data, we will tell you.</p>
+
+    <h2>How long we keep it</h2>
+    <p>We keep your records while your account exists. When you delete your account, everything is removed from the database straight away; Render's backups expire on their own shortly after.</p>
+
+    <h2>Your rights</h2>
+    <p>Under Tanzania's Personal Data Protection Act (2022) you can see, correct and delete your data. The <a th:href="@{/account}">My account</a> page lets you download everything (Excel) and delete your account yourself. You can also complain to the Personal Data Protection Commission (PDPC).</p>
+
+    <h2>Children</h2>
+    <p>The service is for people aged 18 or over.</p>
+
+    <h2>Changes and contact</h2>
+    <p>If we change this policy in an important way, we will tell users first. Questions or requests about privacy:
+        <a th:if="${contact}" th:href="'mailto:' + ${contact}" th:text="${contact}">email</a>
+        <span th:unless="${contact}">use the "Help" button on any page.</span></p>
+</th:block>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: chat}"></div>
+</body>
+</html>

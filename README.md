@@ -61,6 +61,17 @@ For reminders, Claude receives only the tenant's **first name**, the landlord's 
 
 Claude also **reads uploaded records** for the import, when they are not in our template. Here the whole file is sent, including the names and phone numbers in it, and the import page tells the landlord so before they upload. Claude returns typed rows (structured output), is told never to invent anything, and the landlord checks every row before it is saved. The template route never uses AI.
 
+## Security and privacy
+
+- **Data kept apart:** every query is limited to the signed-in landlord, and automated tests check that one landlord can never see another's records.
+- **Passwords:** stored only as BCrypt hashes. New passwords need at least 10 characters and can't be a common password or the landlord's own name or email.
+- **Sign-in protection:** 5 wrong passwords lock that email for 15 minutes; one connection may fail 30 times in 15 minutes. Sign-ups and password-reset requests are limited too.
+- **Forgot password:** a 6-digit emailed code (stored as a hash, 15 minutes, 5 tries, 5 codes a day). The page never reveals whether an email has an account.
+- **Sessions:** HTTPS-only cookies, signed out after an hour idle. Changing the password, or "Sign out other devices", ends every other session at once. Suspended or deleted accounts are signed out on their next click.
+- **Browser protections:** a strict Content-Security-Policy, HSTS, CSRF tokens on every form, and Referrer, Permissions and Cross-Origin-Opener policies.
+- **The landlord's rights:** a **My account** page to download everything as Excel or delete the account and all its records. Bilingual [privacy policy](https://www.propertymanager.co.tz/privacy) and [terms](https://www.propertymanager.co.tz/terms), accepted at sign-up.
+- **Secrets** live only in the hosting dashboard, never in the code.
+
 ## Tech stack
 
 | Area | Technology |
@@ -73,7 +84,7 @@ Claude also **reads uploaded records** for the import, when they are not in our 
 | Languages | English and Kiswahili message bundles |
 | Hosting | Render (Docker web service and managed PostgreSQL), domain at Zesha |
 | Files | Apache POI (Excel and Word) for the data import |
-| Testing | JUnit 5, Spring MockMvc, Testcontainers (97 automated tests) |
+| Testing | JUnit 5, Spring MockMvc, Testcontainers (107 automated tests) |
 
 
 ## How it was built

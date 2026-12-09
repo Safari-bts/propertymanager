@@ -3,12 +3,7 @@ package com.brightsafari.propertymanager.web;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,7 +26,6 @@ public class VerifyController {
 
     private final EmailVerificationService verification;
     private final Mailer mailer;
-    private final SecurityContextRepository contexts = new HttpSessionSecurityContextRepository();
 
     public VerifyController(EmailVerificationService verification, Mailer mailer) {
         this.verification = verification;
@@ -68,11 +62,7 @@ public class VerifyController {
             return "redirect:/verify";
         }
         // Swap the signed-in identity for a verified one so the rest of the app opens up immediately.
-        LandlordPrincipal verified = me.asVerified();
-        SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(verified, null, verified.getAuthorities()));
-        SecurityContextHolder.setContext(context);
-        contexts.saveContext(context, request, response);
+        SignedInSession.replace(me.asVerified(), request, response);
         flash.addFlashAttribute("toast", "toast.welcome");
         return "redirect:/dashboard";
     }

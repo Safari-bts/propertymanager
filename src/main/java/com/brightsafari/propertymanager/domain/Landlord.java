@@ -57,6 +57,19 @@ public class Landlord {
     @Column(name = "is_demo", nullable = false)
     private boolean demo;
 
+    /** Raised when the password changes or the landlord signs out everywhere; older sessions then end. */
+    @Column(name = "session_stamp", nullable = false)
+    private int sessionStamp;
+
+    @Column(name = "password_changed_at")
+    private Instant passwordChangedAt;
+
+    @Column(name = "terms_accepted_at")
+    private Instant termsAcceptedAt;
+
+    @Column(name = "terms_version", length = 10)
+    private String termsVersion;
+
     protected Landlord() {}
 
     public Landlord(String email, String passwordHash, String fullName, String phone, String preferredLocale) {
@@ -86,7 +99,25 @@ public class Landlord {
 
     public void markDemo() { this.demo = true; }
 
-    public void changePasswordHash(String hash) { this.passwordHash = hash; }
+    public int getSessionStamp() { return sessionStamp; }
+    public Instant getPasswordChangedAt() { return passwordChangedAt; }
+    public Instant getTermsAcceptedAt() { return termsAcceptedAt; }
+    public String getTermsVersion() { return termsVersion; }
+
+    /** A new password also signs out every other session. */
+    public void changePasswordHash(String hash, Instant when) {
+        this.passwordHash = hash;
+        this.passwordChangedAt = when;
+        this.sessionStamp++;
+    }
+
+    /** Ends every session of this account, on every device. */
+    public void endAllSessions() { this.sessionStamp++; }
+
+    public void acceptTerms(Instant when, String version) {
+        this.termsAcceptedAt = when;
+        this.termsVersion = version;
+    }
 
     public void suspend(Instant when, String reason) {
         this.suspendedAt = when;

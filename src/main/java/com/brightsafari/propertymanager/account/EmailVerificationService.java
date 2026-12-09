@@ -63,7 +63,7 @@ public class EmailVerificationService {
             return Sent.ALREADY_VERIFIED;
         }
         Instant now = clock.instant();
-        Optional<EmailCode> last = codes.findFirstByLandlordIdOrderByIdDesc(landlordId);
+        Optional<EmailCode> last = codes.findFirstByLandlordIdAndPurposeOrderByIdDesc(landlordId, EmailCode.VERIFY);
         if (last.isPresent() && last.get().getCreatedAt().plus(RESEND_AFTER).isAfter(now)) {
             return Sent.TOO_SOON;
         }
@@ -76,14 +76,14 @@ public class EmailVerificationService {
     /** True if a code that can still be used is waiting (so the page need not send another). */
     @Transactional(readOnly = true)
     public boolean hasActiveCode(Long landlordId) {
-        return codes.findFirstByLandlordIdOrderByIdDesc(landlordId)
+        return codes.findFirstByLandlordIdAndPurposeOrderByIdDesc(landlordId, EmailCode.VERIFY)
                 .map(c -> c.isUsable(clock.instant(), MAX_ATTEMPTS)).orElse(false);
     }
 
     /** Checks the code; on success the landlord is marked verified. */
     public Result verify(Long landlordId, String entered) {
         Instant now = clock.instant();
-        EmailCode code = codes.findFirstByLandlordIdOrderByIdDesc(landlordId).orElse(null);
+        EmailCode code = codes.findFirstByLandlordIdAndPurposeOrderByIdDesc(landlordId, EmailCode.VERIFY).orElse(null);
         if (code == null || !code.isUsable(now, MAX_ATTEMPTS)) {
             return Result.EXPIRED;
         }
