@@ -54,6 +54,18 @@
             </div>
         </form>
 
+        <form class="card form" id="tenant-reminders" method="post" th:action="@{/account/tenant-reminders}" th:unless="${account.demo}">
+            <header class="card-head"><div>
+                <h2 th:text="#{account.auto.title}">Automatic reminders to tenants</h2>
+                <p th:text="#{account.auto.text}">By email, about rent, leases and repairs.</p>
+            </div><span class="badge" th:classappend="${account.tenantRemindersEnabled} ? 'badge-success' : 'badge-neutral'"
+                        th:text="${account.tenantRemindersEnabled} ? #{account.emails.on} : #{account.emails.off}">On</span></header>
+            <input type="hidden" name="on" th:value="${!account.tenantRemindersEnabled}">
+            <div class="form-actions start">
+                <button type="submit" class="btn btn-secondary" th:text="${account.tenantRemindersEnabled} ? #{account.emails.turnOff} : #{account.emails.turnOn}">Turn off</button>
+            </div>
+        </form>
+
         <form class="card form" method="post" th:action="@{/account/sessions}">
             <header class="card-head"><div>
                 <h2 th:text="#{account.sessions.title}">Signed in somewhere else?</h2>

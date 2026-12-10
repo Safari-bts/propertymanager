@@ -43,7 +43,7 @@ import com.brightsafari.propertymanager.web.Fmt;
 
 /**
  * Reminders to tenants: who needs one, drafting (Claude first, the built-in template if Claude is unavailable),
- * the landlord's edits, marking a reminder sent, and emailing it when the landlord asks. Nothing is sent by itself.
+ * the landlord's edits, marking a reminder sent, and emailing it when the landlord asks. Automatic reminders are in {@link TenantAlerts}.
  */
 @Service
 @Transactional

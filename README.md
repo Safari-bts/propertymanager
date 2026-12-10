@@ -10,7 +10,7 @@ Live at **[www.propertymanager.co.tz](https://www.propertymanager.co.tz)**
 
 Many landlords in East Africa (specifically Tanzania) track rent in notebooks and spreadsheets and chase tenants on WhatsApp. Payments come in through M-Pesa, other mobile money, bank transfers and cash, which makes it hard to see who has paid, who is behind and by how much. Repair requests also get lost in chat threads.
 
-Property Manager gives a landlord one clear view of their properties, tenants, payments and repairs. Claude drafts friendly reminders in Kiswahili and English from the real figures. The landlord always reviews a message before it reaches a tenant.
+Property Manager gives a landlord one clear view of their properties, tenants, payments and repairs. Claude drafts friendly reminders in Kiswahili and English from the real figures. The landlord reviews every message Claude writes before it reaches a tenant. Tenants with an email address also get automatic reminders, worded from fixed templates.
 
 ## Features
 
@@ -33,7 +33,7 @@ Property Manager gives a landlord one clear view of their properties, tenants, p
 **Reminders drafted by Claude**
 - For overdue rent, rent due soon and repair updates, Claude writes the message in **Kiswahili and English** from the facts in the database.
 - The landlord edits the draft, chooses the language, and sends it from their own **WhatsApp or SMS**, or **by email** from `noreply@propertymanager.co.tz`. Tenant replies go to the landlord.
-- Nothing is sent automatically. Every reminder is kept in a history.
+- Claude's drafts are never sent automatically. Every reminder, drafted or automatic, is kept in a history.
 
 **Accounts and administration**
 - New landlords confirm their email with a 6-digit code. Each landlord can only ever see their own data.
@@ -48,6 +48,7 @@ Property Manager gives a landlord one clear view of their properties, tenants, p
   It shows counts only, never tenants' details.
 - A one-click **demo account** is filled with invented data, for demonstrations.
 - **My bills:** the landlord records what they pay themselves (land rent, property tax, insurance) and sees what is due.
+- **Automatic tenant reminders:** tenants with an email address are reminded of rent due, late rent, an ending lease and repair updates, from the no-reply address, with replies going to the landlord. The landlord can switch them off.
 - **Morning email:** overdue and upcoming rent, ending leases and bills, sent only when something is new; it can be switched off.
 - **Land** can be managed too: a piece of land is let by the plot (kiwanja, shamba), alongside rooms, frames and whole houses.
 
@@ -88,7 +89,7 @@ Claude also **reads uploaded records** for the import, when they are not in our 
 | Languages | English and Kiswahili message bundles |
 | Hosting | Render (Docker web service and managed PostgreSQL), domain at Zesha |
 | Files | Apache POI (Excel and Word) for the data import |
-| Testing | JUnit 5, Spring MockMvc, Testcontainers (117 automated tests) |
+| Testing | JUnit 5, Spring MockMvc, Testcontainers (123 automated tests) |
 
 
 ## How it was built

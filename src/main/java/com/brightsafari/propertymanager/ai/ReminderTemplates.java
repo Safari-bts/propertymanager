@@ -43,6 +43,12 @@ public class ReminderTemplates {
                         + (firm ? "Tafadhali lipa haraka iwezekanavyo na unijibu kuniambia lini utalipa."
                                 : "Tafadhali nijulishe lini utaweza kulipa. Asante.");
             }
+            case LEASE_END -> {
+                en = "Hello " + hi + ", your lease for " + f.place() + " ends on " + date(f, EN)
+                        + ". Please tell me whether you would like to renew it.";
+                sw = "Habari " + hi + ", mkataba wako wa " + f.placeSw() + " unaisha tarehe " + date(f, SW)
+                        + ". Tafadhali nijulishe kama ungependa kuendelea.";
+            }
             default -> { // MAINTENANCE
                 String issue = "\"" + f.issueTitle() + "\"";
                 switch (f.issueStatus()) {

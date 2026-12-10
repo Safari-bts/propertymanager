@@ -88,6 +88,14 @@ public class AccountController {
         return "redirect:/account";
     }
 
+    @PostMapping("/tenant-reminders")
+    public String tenantReminders(@AuthenticationPrincipal LandlordPrincipal me, @RequestParam boolean on,
+                                  RedirectAttributes flash) {
+        accounts.setTenantReminders(me.id(), on);
+        flash.addFlashAttribute("toast", on ? "account.auto.nowOn" : "account.auto.nowOff");
+        return "redirect:/account";
+    }
+
     @GetMapping("/export")
     public ResponseEntity<byte[]> download(@AuthenticationPrincipal LandlordPrincipal me) {
         String name = "property-manager-data-" + LocalDate.now() + ".xlsx";

@@ -6,7 +6,8 @@
     <div class="app-content">
         <p class="ai-note">
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
-            <span th:text="#{reminder.how}">Claude writes each message in Kiswahili and English. Nothing is sent until you send it from your own phone.</span>
+            <span th:text="#{reminder.how}">Claude writes each message in Kiswahili and English. Reminders by email go out by themselves.</span>
+            <a th:href="@{/account#tenant-reminders}" th:text="#{reminder.how.change}">Change</a>
         </p>
 
         <article class="card table-card">
@@ -70,7 +71,7 @@
                             <small class="muted cell-sub" th:text="${r.body}">Habari…</small></td>
                         <td><span th:replace="~{reminders/bits :: topic(${r.topic})}"></span></td>
                         <td><span class="badge" th:classappend="${r.sent} ? 'badge-success' : 'badge-neutral'"
-                                  th:text="${!r.sent} ? #{reminder.status.DRAFT} : (${r.sentByEmail} ? #{reminder.status.EMAILED} : #{reminder.status.SENT})">Draft</span></td>
+                                  th:text="${!r.sent} ? #{reminder.status.DRAFT} : (${r.automatic} ? #{reminder.status.AUTO} : (${r.sentByEmail} ? #{reminder.status.EMAILED} : #{reminder.status.SENT}))">Draft</span></td>
                         <td th:text="${r.sent} ? ${@fmt.date(r.sentAt)} : ${@fmt.date(r.createdAt)}">5 Dec</td>
                     </tr>
                     </tbody>

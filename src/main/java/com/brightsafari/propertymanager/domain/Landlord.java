@@ -74,6 +74,10 @@ public class Landlord {
     @Column(name = "digest_enabled", nullable = false)
     private boolean digestEnabled = true;
 
+    /** Whether their tenants get automatic reminders by email. On unless they switch it off. */
+    @Column(name = "tenant_reminders_enabled", nullable = false)
+    private boolean tenantRemindersEnabled = true;
+
     protected Landlord() {}
 
     public Landlord(String email, String passwordHash, String fullName, String phone, String preferredLocale) {
@@ -86,6 +90,9 @@ public class Landlord {
 
     public boolean isDigestEnabled() { return digestEnabled; }
     public void setDigestEnabled(boolean on) { this.digestEnabled = on; }
+
+    public boolean isTenantRemindersEnabled() { return tenantRemindersEnabled; }
+    public void setTenantRemindersEnabled(boolean on) { this.tenantRemindersEnabled = on; }
 
     public Long getId() { return id; }
     public String getEmail() { return email; }

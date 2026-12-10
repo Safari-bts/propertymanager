@@ -8,13 +8,11 @@ import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import com.brightsafari.propertymanager.account.LandlordPrincipal;
+import com.brightsafari.propertymanager.account.ActingLandlord;
 import com.brightsafari.propertymanager.domain.Landlord;
 import com.brightsafari.propertymanager.mail.Emails;
 import com.brightsafari.propertymanager.mail.MailFailedException;
@@ -30,24 +28,30 @@ public class DigestService {
 
     private static final Logger log = LoggerFactory.getLogger(DigestService.class);
 
-    /** Our email plan allows 100 a day; the rest is kept for sign-in and password codes. */
-    static final int MAX_PER_DAY = 60;
+    /** Our email plan allows 100 a day: tenants' reminders have their own share, and the rest is for codes. */
+    static final int MAX_PER_DAY = 30;
 
     private final JdbcTemplate jdbc;
     private final LandlordRepository landlords;
     private final DigestReader reader;
+    private final ActingLandlord acting;
     private final Mailer mailer;
     private final Emails emails;
     private final Clock clock;
+    private final long pauseMillis;
 
-    public DigestService(JdbcTemplate jdbc, LandlordRepository landlords, DigestReader reader, Mailer mailer,
-                         Emails emails, Clock clock) {
+    public DigestService(JdbcTemplate jdbc, LandlordRepository landlords, DigestReader reader,
+                         ActingLandlord acting, Mailer mailer,
+                         Emails emails, Clock clock,
+                         @Value("${app.digest.pause-millis:600}") long pauseMillis) {
         this.jdbc = jdbc;
         this.landlords = landlords;
         this.reader = reader;
+        this.acting = acting;
         this.mailer = mailer;
         this.emails = emails;
         this.clock = clock;
+        this.pauseMillis = pauseMillis;
     }
 
     /** Emails everyone not yet looked at today. Safe to call again and again: each landlord is done once a day. */
@@ -71,7 +75,11 @@ public class DigestService {
             try {
                 if (sendTo(id)) {
                     sent++;
+                    Thread.sleep(pauseMillis); // our email provider accepts only a couple a second
                 }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
             } catch (RuntimeException e) {
                 // One landlord's problem must not stop the others. They are tried again tomorrow.
                 log.error("Morning email for landlord {} failed", id, e);
@@ -112,18 +120,6 @@ public class DigestService {
 
     /** Reads as that landlord, so the usual data separation applies here too. */
     private List<DigestItem> readAs(Landlord l) {
-        SecurityContext previous = SecurityContextHolder.getContext();
-        try {
-            LandlordPrincipal p = LandlordPrincipal.of(l);
-            SecurityContext ctx = SecurityContextHolder.createEmptyContext();
-            ctx.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(p, null, p.getAuthorities()));
-            SecurityContextHolder.setContext(ctx);
-            return reader.read("sw".equals(l.getPreferredLocale()));
-        } finally {
-            SecurityContextHolder.clearContext();
-            if (previous.getAuthentication() != null) {
-                SecurityContextHolder.setContext(previous);
-            }
-        }
+        return acting.as(l, () -> reader.read("sw".equals(l.getPreferredLocale())));
     }
 }

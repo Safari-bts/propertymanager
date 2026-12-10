@@ -142,6 +142,12 @@ public class AccountService {
         landlords.findById(landlordId).orElseThrow().setDigestEnabled(on);
     }
 
+    /** Switches automatic reminders to the landlord's tenants on or off. */
+    @Transactional
+    public void setTenantReminders(Long landlordId, boolean on) {
+        landlords.findById(landlordId).orElseThrow().setTenantRemindersEnabled(on);
+    }
+
     static String blankToNull(String s) {
         return s == null || s.isBlank() ? null : s.trim();
     }

@@ -13,9 +13,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 /**
- * A message to a tenant, drafted in English and Kiswahili (usually by Claude) and reviewed by the landlord.
- * Nothing is sent automatically: the landlord edits it, then sends it from their own phone (and marks it sent)
- * or has the app email it from the no-reply address.
+ * A message to a tenant in English and Kiswahili. Either the landlord drafts it (usually with Claude), reviews it and
+ * sends it from their own phone or by email; or the app emails it by itself ({@code automatic}).
  */
 @Entity
 @Table(name = "reminders")
@@ -72,6 +71,10 @@ public class Reminder extends LandlordOwnedEntity {
     public static final String VIA_MANUAL = "MANUAL";
     public static final String VIA_EMAIL = "EMAIL";
 
+    /** Sent by the app on its own. */
+    @Column(nullable = false)
+    private boolean automatic;
+
     protected Reminder() {}
 
     public Reminder(Tenant tenant, Lease lease, MaintenanceRequest issue, ReminderTopic topic, ReminderTone tone,
@@ -105,6 +108,10 @@ public class Reminder extends LandlordOwnedEntity {
     }
 
     public boolean isSentByEmail() { return VIA_EMAIL.equals(sentVia); }
+
+    public void markAutomatic() { this.automatic = true; }
+
+    public boolean isAutomatic() { return automatic; }
 
     public boolean isSent() { return status == ReminderStatus.SENT; }
 

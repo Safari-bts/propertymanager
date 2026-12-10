@@ -144,6 +144,15 @@ public class Emails {
      * address with the landlord's name, and replies go to the landlord.
      */
     public Mail reminder(Reminder r, String landlordName, String landlordEmail) {
+        return reminder(r, landlordName, landlordEmail, false);
+    }
+
+    /** The same, sent by the app on its own: it says so, because the landlord hasn't checked it first. */
+    public Mail automaticReminder(Reminder r, String landlordName, String landlordEmail) {
+        return reminder(r, landlordName, landlordEmail, true);
+    }
+
+    private Mail reminder(Reminder r, String landlordName, String landlordEmail, boolean automatic) {
         boolean sw = "sw".equals(r.getLocale());
         String place = r.getLease() != null ? r.getLease().getUnit().getDisplayName()
                 : r.getIssue().getUnit().getDisplayName();
@@ -151,6 +160,11 @@ public class Emails {
         String footer = sw
                 ? "Ujumbe huu umetumwa na " + landlordName + " kupitia Property Manager. Jibu barua pepe hii kuwasiliana naye."
                 : "Sent by " + landlordName + " using Property Manager. Reply to this email to reach them.";
+        if (automatic) {
+            footer = (sw ? "Huu ni ujumbe wa kiotomatiki. Kama umeshalipa au kuna kosa, jibu barua pepe hii. "
+                    : "This is an automatic message. If you have already paid or something is wrong, reply to this email. ")
+                    + footer;
+        }
         String text = r.getBody() + "\n\n--\n" + footer + "\n";
         String html = page("<p>" + esc(r.getBody()).replace("\n", "<br>") + "</p>"
                 + "<hr style=\"border:0;border-top:1px solid #e5e2da;margin:24px 0\">"
@@ -162,6 +176,7 @@ public class Emails {
         return switch (topic) {
             case ARREARS -> sw ? "Kikumbusho cha kodi" : "Rent reminder";
             case RENT_DUE -> sw ? "Kodi inakaribia kulipwa" : "Rent due soon";
+            case LEASE_END -> sw ? "Mkataba wako unaisha" : "Your lease is ending";
             case MAINTENANCE -> sw ? "Taarifa ya matengenezo" : "Repair update";
         };
     }
