@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Where a bill stands. r = BillRow -->
+<span th:fragment="status(r)" class="badge"
+      th:classappend="${r.finished} ? 'badge-success' : (${r.overdue} ? 'badge-danger' : (${r.dueSoon} ? 'badge-warning' : 'badge-neutral'))"
+      th:text="${r.finished} ? #{status.paid} : (${r.overdue} ? #{bills.late(${r.daysLate})} : #{bills.dueIn(${r.daysLeft})})">Due</span>
+
+<!-- Dashboard card: bills that are late or due within 30 days -->
+<section th:fragment="due(rows)" class="card" th:if="${rows != null and !#lists.isEmpty(rows)}">
+    <header class="card-head">
+        <div>
+            <h2 th:text="#{bills.due.title}">Bills you need to pay</h2>
+            <p th:text="#{bills.due.sub}">Late, or due within 30 days</p>
+        </div>
+        <a class="btn btn-secondary" th:href="@{/bills}" th:text="#{dash.viewAll}">View all</a>
+    </header>
+    <ul class="due-bills">
+        <li th:each="r : ${rows}">
+            <a class="row-link" th:href="@{/bills/{id}(id=${r.bill.id})}"><strong th:text="${r.bill.title}">Land rent</strong></a>
+            <span class="money" th:text="${@fmt.money(r.bill.amount)}">TZS</span>
+            <span class="badge" th:replace="~{bills/bits :: status(${r})}">Due</span>
+        </li>
+    </ul>
+</section>
+</body>
+</html>

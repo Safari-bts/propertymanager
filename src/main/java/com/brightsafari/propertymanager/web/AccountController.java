@@ -80,6 +80,14 @@ public class AccountController {
         return "redirect:/account";
     }
 
+    @PostMapping("/digest")
+    public String digest(@AuthenticationPrincipal LandlordPrincipal me, @RequestParam boolean on,
+                         RedirectAttributes flash) {
+        accounts.setDigest(me.id(), on);
+        flash.addFlashAttribute("toast", on ? "account.emails.nowOn" : "account.emails.nowOff");
+        return "redirect:/account";
+    }
+
     @GetMapping("/export")
     public ResponseEntity<byte[]> download(@AuthenticationPrincipal LandlordPrincipal me) {
         String name = "property-manager-data-" + LocalDate.now() + ".xlsx";

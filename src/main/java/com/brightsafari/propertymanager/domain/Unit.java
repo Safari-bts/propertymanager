@@ -64,7 +64,7 @@ public class Unit extends LandlordOwnedEntity {
         this.kind = kind;
         this.roomType = kind == SpaceKind.ROOM ? roomType : null;
         this.bedrooms = kind == SpaceKind.WHOLE ? bedrooms : null;
-        this.sizeSqm = kind == SpaceKind.FRAME ? sizeSqm : null;
+        this.sizeSqm = kind == SpaceKind.FRAME || kind == SpaceKind.PLOT ? sizeSqm : null;
         this.defaultRent = defaultRent;
     }
 

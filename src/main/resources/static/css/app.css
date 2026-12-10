@@ -877,3 +877,11 @@ a.person:hover strong { color: var(--primary); }
 .legal li { margin: 6px 0; }
 .footer-links { display: flex; gap: 16px; }
 .footer-links a { color: inherit; }
+
+/* Bills due, on the dashboard */
+.due-bills { list-style: none; margin: 0; padding: 0; }
+.due-bills li { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--line); }
+.due-bills li:first-child { border-top: 0; }
+.due-bills .row-link { flex: 1 1 180px; overflow-wrap: anywhere; }
+/* Links to part of a page stop below the sticky top bar */
+.app-content [id] { scroll-margin-top: 96px; }

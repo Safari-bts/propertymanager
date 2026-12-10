@@ -1,5 +1,8 @@
 package com.brightsafari.propertymanager.mail;
 
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.HtmlUtils;
 
@@ -12,6 +15,15 @@ import com.brightsafari.propertymanager.domain.ReminderTopic;
 public class Emails {
 
     static final String APP = "Property Manager";
+
+    /** A heading with its lines, in the morning email. */
+    public record Section(String title, List<String> lines) {}
+
+    private final String siteUrl;
+
+    public Emails(@Value("${app.site-url:https://www.propertymanager.co.tz}") String siteUrl) {
+        this.siteUrl = siteUrl;
+    }
 
     /** The sign-up code, in the landlord's language. */
     public Mail verificationCode(Landlord to, String code) {
@@ -92,6 +104,39 @@ public class Emails {
                 : "Hello " + first(fullName) + ", your Property Manager account and all its records (properties, "
                         + "tenants, payments, repairs and reminders) have been deleted. Thank you for using it.";
         return new Mail(APP, email, null, subject, body + "\n", page("<p>" + esc(body) + "</p>"));
+    }
+
+    /** The morning email: what needs the landlord's attention. */
+    public Mail morning(Landlord to, int count, List<Section> sections) {
+        boolean sw = "sw".equals(to.getPreferredLocale());
+        String subject = sw ? (count == 1 ? "Jambo 1 la kufuatilia leo" : "Mambo " + count + " ya kufuatilia leo")
+                : count == 1 ? "1 thing needs your attention today" : count + " things need your attention today";
+        String intro = sw ? "Habari za asubuhi " + first(to.getFullName()) + ", haya ndiyo ya kufuatilia:"
+                : "Good morning " + first(to.getFullName()) + ", here is what needs your attention:";
+        String open = sw ? "Fungua Property Manager" : "Open Property Manager";
+        String stop = sw ? "Kuacha kupokea barua pepe hii, nenda Akaunti yangu: "
+                : "To stop these emails, go to My account: ";
+        String home = siteUrl + "/dashboard?lang=" + (sw ? "sw" : "en");
+        String account = siteUrl + "/account?lang=" + (sw ? "sw" : "en") + "#emails";
+        StringBuilder text = new StringBuilder(intro).append("\n");
+        StringBuilder html = new StringBuilder("<p>" + esc(intro) + "</p>");
+        for (Section s : sections) {
+            text.append("\n").append(s.title()).append("\n");
+            html.append("<p style=\"font-weight:700;margin:20px 0 6px\">").append(esc(s.title()))
+                    .append("</p><ul style=\"margin:0;padding-left:20px\">");
+            for (String line : s.lines()) {
+                text.append("- ").append(line).append("\n");
+                html.append("<li style=\"margin:4px 0\">").append(esc(line)).append("</li>");
+            }
+            html.append("</ul>");
+        }
+        text.append("\n").append(open).append(": ").append(home).append("\n\n--\n").append(stop).append(account).append("\n");
+        html.append("<p style=\"margin:24px 0\"><a href=\"").append(home).append("\" style=\"background:#0e6b57;"
+                + "color:#ffffff;padding:11px 20px;border-radius:8px;text-decoration:none;font-weight:700\">")
+                .append(esc(open)).append("</a></p><p style=\"color:#6b6b6b;font-size:13px\">").append(esc(stop))
+                .append("<a href=\"").append(account).append("\" style=\"color:#6b6b6b\">")
+                .append(sw ? "zima barua pepe" : "turn them off").append("</a></p>");
+        return new Mail(APP, to.getEmail(), null, subject, text.toString(), page(html.toString()));
     }
 
     /**

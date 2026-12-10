@@ -53,7 +53,8 @@ public class ClaudePortfolioReader implements PortfolioReader {
 
             How renting works there: apartment blocks are let by the room (chumba singo = SINGLE, self-contained \
             or master = SELF_CONTAINED, chumba na sebule = ROOM_SITTING, a full flat = FLAT); commercial plazas \
-            are let by the frame (fremu, a shop space); a house can be let as one whole house. Rent is paid in \
+            are let by the frame (fremu, a shop space); a house can be let as one whole house; land (kiwanja, \
+            shamba, a parking yard) is let by the plot. Rent is paid in \
             advance, usually for 1, 3, 6 or 12 months at a time, by M-Pesa, Mixx by Yas (Tigo Pesa), Airtel Money, \
             HaloPesa, bank or cash.
 

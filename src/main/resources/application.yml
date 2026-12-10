@@ -71,6 +71,11 @@ app:
   default-currency: TZS
   # Shown on the privacy and terms pages as the address for privacy questions and requests.
   privacy-contact: ${PRIVACY_CONTACT_EMAIL:}
+  # Address used in links inside emails.
+  site-url: ${SITE_URL:https://www.propertymanager.co.tz}
+  digest:
+    # The morning email to landlords (rent, bills and leases that need attention).
+    enabled: ${DIGEST_ENABLED:true}
   security:
     # Limits per IP address (sign-in failures, sign-ups, password reset requests). Off only in tests.
     per-ip-limits: true

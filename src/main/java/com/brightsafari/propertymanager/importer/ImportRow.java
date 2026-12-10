@@ -19,7 +19,7 @@ public class ImportRow implements Serializable {
 
     // ----- the property -----
     private String property = "";
-    /** Apartment (rooms), commercial (frames), house (whole) or mixed. */
+    /** Apartment (rooms), commercial (frames), house (whole), mixed or land (plots). */
     private String propertyType = "";
     private String address = "";
     private String city = "";

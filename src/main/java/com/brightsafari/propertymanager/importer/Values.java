@@ -177,6 +177,9 @@ public final class Values {
                 return t;
             }
         }
+        if (k.matches(".*\\b(land|plots?|kiwanja|viwanja|shamba|mashamba|ardhi|acres?|ekari|parking|yard)\\b.*")) {
+            return PropertyType.LAND;
+        }
         if (k.matches(".*\\b(mixed|mchanganyiko)\\b.*")) {
             return PropertyType.MIXED;
         }
@@ -194,6 +197,9 @@ public final class Values {
 
     public static SpaceKind spaceKind(String raw) {
         String k = key(raw);
+        if (k.matches(".*\\b(plots?|kiwanja|viwanja|shamba|land|ardhi)\\b.*")) {
+            return SpaceKind.PLOT;
+        }
         if (k.matches(".*\\b(frames?|fremu|shops?|duka|maduka|office|ofisi|stall|kibanda)\\b.*")) {
             return SpaceKind.FRAME;
         }

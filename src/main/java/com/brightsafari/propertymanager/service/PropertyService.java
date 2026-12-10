@@ -173,7 +173,7 @@ public class PropertyService {
     static SpaceKind kindFor(Property p, SpaceKind requested) {
         List<SpaceKind> allowed = p.getType().kinds();
         if (p.getType().isWhole()) {
-            throw new NotFoundException(); // a whole house has no rooms or frames to add
+            throw new NotFoundException(); // a whole house has no spaces to add
         }
         return requested != null && allowed.contains(requested) ? requested : allowed.get(0);
     }

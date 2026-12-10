@@ -73,8 +73,8 @@
                         <td th:classappend="${r.hasIssue('propertyType')} ? 'has-error'">
                             <select th:name="${p + 'propertyType'}">
                                 <option value="" th:selected="${#strings.isEmpty(row.propertyType)}">—</option>
-                                <option th:each="t : ${ {'APARTMENT','COMMERCIAL','HOUSE','MIXED'} }" th:value="${t}" th:text="#{'typeShort.' + ${t}}" th:selected="${row.propertyType == t}">Type</option>
-                                <option th:if="${!#strings.isEmpty(row.propertyType) and !#lists.contains({'APARTMENT','COMMERCIAL','HOUSE','MIXED'}, row.propertyType)}"
+                                <option th:each="t : ${ {'APARTMENT','COMMERCIAL','HOUSE','MIXED','LAND'} }" th:value="${t}" th:text="#{'typeShort.' + ${t}}" th:selected="${row.propertyType == t}">Type</option>
+                                <option th:if="${!#strings.isEmpty(row.propertyType) and !#lists.contains({'APARTMENT','COMMERCIAL','HOUSE','MIXED','LAND'}, row.propertyType)}"
                                         th:value="${row.propertyType}" th:text="${row.propertyType}" selected>?</option>
                             </select>
                         </td>
@@ -86,7 +86,8 @@
                                 <option value="" th:selected="${#strings.isEmpty(row.spaceType)}">—</option>
                                 <option th:each="t : ${ {'SINGLE','SELF_CONTAINED','ROOM_SITTING','FLAT'} }" th:value="${t}" th:text="#{'room.' + ${t}}" th:selected="${row.spaceType == t}">Room</option>
                                 <option value="FRAME" th:text="#{import.frame}" th:selected="${row.spaceType == 'FRAME'}">Frame</option>
-                                <option th:if="${!#strings.isEmpty(row.spaceType) and !#lists.contains({'SINGLE','SELF_CONTAINED','ROOM_SITTING','FLAT','FRAME'}, row.spaceType)}"
+                                <option value="PLOT" th:text="#{space.PLOT}" th:selected="${row.spaceType == 'PLOT'}">Plot</option>
+                                <option th:if="${!#strings.isEmpty(row.spaceType) and !#lists.contains({'SINGLE','SELF_CONTAINED','ROOM_SITTING','FLAT','FRAME','PLOT'}, row.spaceType)}"
                                         th:value="${row.spaceType}" th:text="${row.spaceType}" selected>?</option>
                             </select>
                         </td>

@@ -6,6 +6,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import com.brightsafari.propertymanager.bills.BillService;
 import com.brightsafari.propertymanager.dashboard.LiveDashboard;
 import com.brightsafari.propertymanager.service.LeaseService;
 import com.brightsafari.propertymanager.service.PropertyService;
@@ -22,13 +23,15 @@ public class DashboardController {
     private final TenantService tenants;
     private final LeaseService leases;
     private final LiveDashboard dashboard;
+    private final BillService bills;
 
     public DashboardController(PropertyService properties, TenantService tenants, LeaseService leases,
-                               LiveDashboard dashboard) {
+                               LiveDashboard dashboard, BillService bills) {
         this.properties = properties;
         this.tenants = tenants;
         this.leases = leases;
         this.dashboard = dashboard;
+        this.bills = bills;
     }
 
     @GetMapping("/dashboard")
@@ -38,6 +41,7 @@ public class DashboardController {
         long tenantCount = tenants.count();
         boolean setupDone = (propertyCount > 0 && unitCount > 0 && tenantCount > 0) || !leases.list().isEmpty();
 
+        model.addAttribute("billsDue", bills.needAttention());
         if (!setupDone) {
             model.addAttribute("propertyCount", propertyCount);
             model.addAttribute("unitCount", unitCount);

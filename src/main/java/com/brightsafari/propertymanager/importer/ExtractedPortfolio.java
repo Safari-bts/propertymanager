@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 
 /** What Claude returns when it reads a landlord's file. Also the JSON schema its structured output must follow. */
 public record ExtractedPortfolio(
-        @JsonPropertyDescription("One entry per rentable space (room, frame or whole house), in the order they appear.")
+        @JsonPropertyDescription("One entry per rentable space (room, frame, plot of land or whole house), in the order they appear.")
         List<Space> spaces,
         @JsonPropertyDescription("One or two short sentences for the landlord, in plain English: anything unclear, "
                 + "skipped or assumed. Empty string if everything was clear.")
@@ -16,16 +16,17 @@ public record ExtractedPortfolio(
             @JsonPropertyDescription("Name of the building or property, exactly as written.")
             String property,
             @JsonPropertyDescription("APARTMENT (let by the room), COMMERCIAL (shop frames, offices), HOUSE (one whole "
-                    + "house let as one) or MIXED (both rooms and frames). Empty string if it cannot be told.")
+                    + "house let as one), MIXED (both rooms and frames) or LAND (land rented by the plot: kiwanja, shamba, "
+                    + "parking yard). Empty string if it cannot be told.")
             String propertyType,
             @JsonPropertyDescription("Street or area, if given; otherwise empty string.")
             String address,
             @JsonPropertyDescription("City or town, if given; otherwise empty string.")
             String city,
-            @JsonPropertyDescription("Room or frame number/label, e.g. A1 or F3. Empty string for a whole house.")
+            @JsonPropertyDescription("Room, frame or plot number/label, e.g. A1, F3 or Plot 2. Empty string for a whole house.")
             String space,
             @JsonPropertyDescription("SINGLE, SELF_CONTAINED, ROOM_SITTING (room with sitting room), FLAT, or FRAME "
-                    + "(a shop/business frame). Empty string if not stated.")
+                    + "(a shop/business frame), or PLOT (a plot of land). Empty string if not stated.")
             String spaceType,
             @JsonPropertyDescription("Rent for ONE month in TZS as plain digits, e.g. 150000. If only a rent for "
                     + "several months is given, divide it to one month. Empty string if not given.")

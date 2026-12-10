@@ -132,6 +132,23 @@ class RentalFlowTest {
     }
 
     @Test
+    void landIsLetByThePlot() throws Exception {
+        long land = property(alice, "LAND");
+        long plot = space(alice, land, "Plot 3", "sizeSqm", "600", "roomType", "SINGLE", "defaultRent", "200000");
+        var row = jdbc.queryForMap("select kind, room_type, size_sqm from units where id = ?", plot);
+        assertThat(row.get("kind")).isEqualTo("PLOT");
+        assertThat(row.get("room_type")).isNull(); // room type does not apply to land
+        assertThat(((Number) row.get("size_sqm")).intValue()).isEqualTo(600);
+
+        long tenant = tenant(alice, "Juma Shamba");
+        lease(alice, plot, tenant);
+        mvc.perform(get("/properties/" + land).with(user(alice)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("Plots")))
+                .andExpect(content().string(Matchers.containsString("Juma Shamba")));
+    }
+
+    @Test
     void aPropertyWithRoomsCannotBecomeAWholeHouse() throws Exception {
         long block = property(alice, "APARTMENT");
         space(alice, block, "A1");

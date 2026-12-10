@@ -42,6 +42,18 @@
             </div>
         </form>
 
+        <form class="card form" id="emails" method="post" th:action="@{/account/digest}" th:unless="${account.demo}">
+            <header class="card-head"><div>
+                <h2 th:text="#{account.emails.title}">Morning email</h2>
+                <p th:text="#{account.emails.text}">What needs your attention.</p>
+            </div><span class="badge" th:classappend="${account.digestEnabled} ? 'badge-success' : 'badge-neutral'"
+                        th:text="${account.digestEnabled} ? #{account.emails.on} : #{account.emails.off}">On</span></header>
+            <input type="hidden" name="on" th:value="${!account.digestEnabled}">
+            <div class="form-actions start">
+                <button type="submit" class="btn btn-secondary" th:text="${account.digestEnabled} ? #{account.emails.turnOff} : #{account.emails.turnOn}">Turn off</button>
+            </div>
+        </form>
+
         <form class="card form" method="post" th:action="@{/account/sessions}">
             <header class="card-head"><div>
                 <h2 th:text="#{account.sessions.title}">Signed in somewhere else?</h2>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<!-- Fields of a room or frame. t = property type name. Room type shows for rooms, size for frames. -->
+<!-- Fields of a room, frame or plot. t = property type name. Room type shows for rooms, size for frames and plots. -->
 <th:block th:fragment="fields(t)">
     <div class="field" th:if="${t == 'MIXED'}">
         <label for="kind" th:text="#{f.kind}">Kind</label>
@@ -11,14 +11,17 @@
         </select>
     </div>
     <div th:replace="~{fragments/forms :: field('label', #{'f.spaceLabel.' + ${t}}, 'text', 'off')}"></div>
-    <div class="field" th:if="${t != 'COMMERCIAL'}" data-show-when="kind:ROOM">
+    <div class="field" th:if="${t != 'COMMERCIAL' and t != 'LAND'}" data-show-when="kind:ROOM">
         <label for="roomType" th:text="#{f.roomType}">Room type</label>
         <select th:field="*{roomType}">
             <option th:each="r : ${roomTypes}" th:value="${r}" th:text="#{'room.' + ${r}}">Single room</option>
         </select>
     </div>
     <div class="field-row">
-        <div th:if="${t != 'APARTMENT'}" data-show-when="kind:FRAME">
+        <div th:if="${t == 'LAND'}">
+            <div th:replace="~{fragments/forms :: field('sizeSqm', #{f.sizeSqm}, 'number', 'off')}"></div>
+        </div>
+        <div th:if="${t == 'COMMERCIAL' or t == 'MIXED'}" data-show-when="kind:FRAME">
             <div th:replace="~{fragments/forms :: field('sizeSqm', #{f.sizeSqm}, 'number', 'off')}"></div>
         </div>
         <div th:replace="~{fragments/forms :: field('defaultRent', #{f.defaultRentTzs}, 'number', 'off')}"></div>

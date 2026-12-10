@@ -53,6 +53,9 @@ class ValuesTest {
         assertThat(Values.propertyType("Whole house")).isEqualTo(PropertyType.HOUSE);
         assertThat(Values.propertyType("Plaza")).isEqualTo(PropertyType.COMMERCIAL);
         assertThat(Values.propertyType("MIXED")).isEqualTo(PropertyType.MIXED);
+        assertThat(Values.propertyType("Land (plots)")).isEqualTo(PropertyType.LAND);
+        assertThat(Values.propertyType("Kiwanja / shamba")).isEqualTo(PropertyType.LAND);
+        assertThat(Values.spaceKind("Kiwanja")).isEqualTo(com.brightsafari.propertymanager.domain.SpaceKind.PLOT);
 
         assertThat(Values.roomType("Chumba na sebule")).isEqualTo(RoomType.ROOM_SITTING);
         assertThat(Values.roomType("Master (self-contained)")).isEqualTo(RoomType.SELF_CONTAINED);

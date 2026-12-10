@@ -7,7 +7,7 @@
         <a class="brand" th:href="@{/}"><img class="brand-mark" th:src="@{/favicon.svg}" alt=""><span>Property Manager</span></a>
         <div class="auth-card">
             <h1 th:text="#{signup.title}">Create your account</h1>
-            <p class="muted" th:text="#{signup.subtitle}">Free during beta.</p>
+            <p class="muted" th:text="#{signup.subtitle}">Takes less than a minute.</p>
 
             <div class="alert alert-warning" th:if="${signupsClosed}" role="status" th:text="#{signup.closed}">Sign-ups are paused.</div>
             <form method="post" th:action="@{/signup}" th:object="${form}" class="form" novalidate th:unless="${signupsClosed}">

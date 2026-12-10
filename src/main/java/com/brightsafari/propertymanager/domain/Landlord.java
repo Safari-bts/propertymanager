@@ -70,6 +70,10 @@ public class Landlord {
     @Column(name = "terms_version", length = 10)
     private String termsVersion;
 
+    /** Whether they get the morning email. On unless they switch it off. */
+    @Column(name = "digest_enabled", nullable = false)
+    private boolean digestEnabled = true;
+
     protected Landlord() {}
 
     public Landlord(String email, String passwordHash, String fullName, String phone, String preferredLocale) {
@@ -79,6 +83,9 @@ public class Landlord {
         this.phone = phone;
         this.preferredLocale = preferredLocale;
     }
+
+    public boolean isDigestEnabled() { return digestEnabled; }
+    public void setDigestEnabled(boolean on) { this.digestEnabled = on; }
 
     public Long getId() { return id; }
     public String getEmail() { return email; }

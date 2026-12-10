@@ -263,13 +263,17 @@ public class ReminderService {
         return leaseRepo.findActiveByUnit(m.getUnit().getId()).map(Lease::getTenant).orElse(null);
     }
 
-    /** "Sinza Plaza, frame F2" / "Sinza Plaza, fremu F2"; a whole house is just its name. */
+    /** "Sinza Plaza, frame F2" / "Sinza Plaza, fremu F2" / "Shamba la Kibaha, plot 3"; a whole house is just its name. */
     static String place(Unit u, boolean swahili) {
         String property = u.getProperty().getName();
         if (u.isWhole()) {
             return property;
         }
-        String kind = u.getKind() == SpaceKind.FRAME ? (swahili ? "fremu" : "frame") : (swahili ? "chumba" : "room");
+        String kind = switch (u.getKind()) {
+            case FRAME -> swahili ? "fremu" : "frame";
+            case PLOT -> swahili ? "kiwanja" : "plot";
+            default -> swahili ? "chumba" : "room";
+        };
         return property + ", " + kind + " " + u.getLabel();
     }
 

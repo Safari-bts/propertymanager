@@ -122,6 +122,8 @@ public final class TemplateParser {
         var room = Values.roomType(r.getSpaceType());
         if (kind == com.brightsafari.propertymanager.domain.SpaceKind.FRAME) {
             r.setSpaceType("FRAME");
+        } else if (kind == com.brightsafari.propertymanager.domain.SpaceKind.PLOT) {
+            r.setSpaceType("PLOT");
         } else if (room != null) {
             r.setSpaceType(room.name());
         }

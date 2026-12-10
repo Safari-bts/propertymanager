@@ -134,4 +134,19 @@ class ImportCheckerTest {
         ImportChecker.Review review = check(rows, ImportChecker.Existing.none());
         assertThat(keys(review.rows().get(1))).contains("import.e.typeConflict");
     }
+
+    @Test
+    void landIsImportedAsPlots() {
+        List<ImportRow> rows = new ArrayList<>(List.of(
+                row("Shamba la Kibaha", "Plot 1", "200000", "Juma Test", "0700000411"),
+                row("Shamba la Kibaha", "Plot 2", "180000", "", "")));
+        rows.get(0).setPropertyType("Kiwanja / shamba");
+        ImportChecker.Review review = check(rows, ImportChecker.Existing.none());
+        assertThat(review.ready()).isTrue();
+        for (ImportChecker.RowResult r : review.rows()) {
+            assertThat(r.parsed().type()).isEqualTo(PropertyType.LAND);
+            assertThat(r.parsed().kind()).isEqualTo(SpaceKind.PLOT);
+            assertThat(r.parsed().roomType()).isNull();
+        }
+    }
 }

@@ -4,6 +4,7 @@
 <main>
     <header th:replace="~{fragments/app :: topbar(#{home.greeting(${me.firstName()})}, #{home.subtitle}, ~{})}"></header>
     <div class="app-content">
+        <section th:replace="~{bills/bits :: due(${billsDue})}"></section>
         <section class="kpis kpis-3">
             <a class="card stat-tile link-card" th:href="@{/properties}">
                 <p class="kpi-label" th:text="#{app.nav.properties}">Properties</p>

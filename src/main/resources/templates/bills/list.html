@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(#{bills.title}, 'bills', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(#{bills.title}, #{bills.sub}, ~{::.page-actions})}">
+        <div class="topbar-actions page-actions">
+            <a class="btn btn-primary" th:href="@{/bills/new}" th:text="'+ ' + #{bills.add}">+ Add bill</a>
+        </div>
+    </header>
+    <div class="app-content">
+        <div class="empty card" th:if="${#lists.isEmpty(rows)}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/></svg>
+            <h2 th:text="#{bills.empty.title}">No bills yet</h2>
+            <p th:text="#{bills.empty.text}">Add what you pay for your property.</p>
+            <a class="btn btn-primary" th:href="@{/bills/new}" th:text="#{bills.add}">Add bill</a>
+        </div>
+        <article class="card table-card" th:unless="${#lists.isEmpty(rows)}">
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr>
+                        <th th:text="#{bills.col.bill}">Bill</th>
+                        <th class="num" th:text="#{pay.f.amount}">Amount</th>
+                        <th th:text="#{bills.col.due}">Next due</th>
+                        <th th:text="#{bills.f.repeat}">How often</th>
+                        <th th:text="#{dash.col.status}">Status</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}" th:with="b=${r.bill}">
+                        <td><a class="row-link" th:href="@{/bills/{id}(id=${b.id})}"><strong th:text="${b.title}">Land rent</strong></a>
+                            <small class="muted cell-sub" th:text="#{'bills.kind.' + ${b.kind}} + (${b.property} != null ? ' · ' + ${b.property.name} : '')">Land rent</small></td>
+                        <td class="num" th:text="${@fmt.money(b.amount)}">TZS</td>
+                        <td th:text="${@fmt.date(b.nextDueOn)}">1 Dec</td>
+                        <td th:text="#{'bills.repeat.' + ${b.repeatMonths}}">Every year</td>
+                        <td><span th:replace="~{bills/bits :: status(${r})}"></span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    </div>
+</main>
+</body>
+</html>

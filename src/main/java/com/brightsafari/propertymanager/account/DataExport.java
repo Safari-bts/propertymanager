@@ -31,7 +31,7 @@ public class DataExport {
     private static final List<Part> PARTS = List.of(
             new Part("Account", """
                     SELECT id, full_name, email, phone, preferred_locale, currency, created_at, email_verified_at,
-                           last_login_at, password_changed_at, terms_accepted_at, terms_version
+                           last_login_at, password_changed_at, terms_accepted_at, terms_version, digest_enabled
                     FROM landlords WHERE id = ?"""),
             new Part("Properties", "SELECT * FROM properties WHERE landlord_id = ? ORDER BY id"),
             new Part("Spaces", "SELECT * FROM units WHERE landlord_id = ? ORDER BY property_id, id"),
@@ -39,7 +39,9 @@ public class DataExport {
             new Part("Leases", "SELECT * FROM leases WHERE landlord_id = ? ORDER BY id"),
             new Part("Payments", "SELECT * FROM payments WHERE landlord_id = ? ORDER BY paid_on, id"),
             new Part("Repairs", "SELECT * FROM maintenance_requests WHERE landlord_id = ? ORDER BY id"),
-            new Part("Reminders", "SELECT * FROM reminders WHERE landlord_id = ? ORDER BY id"));
+            new Part("Reminders", "SELECT * FROM reminders WHERE landlord_id = ? ORDER BY id"),
+            new Part("Bills", "SELECT * FROM bills WHERE landlord_id = ? ORDER BY id"),
+            new Part("Bill payments", "SELECT * FROM bill_payments WHERE landlord_id = ? ORDER BY paid_on, id"));
 
     private static final Set<String> SKIP = Set.of("landlord_id", "password_hash", "version");
 

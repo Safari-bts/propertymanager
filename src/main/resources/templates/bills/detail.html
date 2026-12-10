@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/page :: page(${row.bill.title}, 'bills', ~{::main})}">
+<body>
+<main th:with="b=${row.bill}">
+    <header th:replace="~{fragments/app :: topbar(${row.bill.title}, #{'bills.kind.' + ${row.bill.kind}}, ~{::.page-actions})}">
+        <div class="topbar-actions page-actions">
+            <a class="btn btn-secondary" th:href="@{/bills/{id}/edit(id=${row.bill.id})}" th:text="#{f.edit}">Edit</a>
+        </div>
+    </header>
+    <div class="app-content narrow">
+        <article class="card">
+            <header class="card-head"><div><h2 th:text="${@fmt.money(b.amount)}">TZS</h2></div>
+                <span th:replace="~{bills/bits :: status(${row})}"></span></header>
+            <dl class="account-facts">
+                <div><dt th:text="#{bills.col.due}">Next due</dt><dd th:text="${@fmt.date(b.nextDueOn)}">date</dd></div>
+                <div><dt th:text="#{bills.f.repeat}">How often</dt><dd th:text="#{'bills.repeat.' + ${b.repeatMonths}}">Every year</dd></div>
+                <div th:if="${b.property}"><dt th:text="#{bills.col.property}">Property</dt><dd th:text="${b.property.name}">Block</dd></div>
+            </dl>
+        </article>
+
+        <form class="card form" method="post" th:unless="${row.finished}" th:action="@{/bills/{id}/pay(id=${b.id})}">
+            <header class="card-head"><div>
+                <h2 th:text="#{bills.pay}">Mark as paid</h2>
+                <p th:text="#{bills.pay.sub(${@fmt.date(b.nextDueOn)})}">For the one due</p>
+            </div></header>
+            <p class="alert alert-error" th:if="${payError}" role="alert" th:text="#{${payError}}">Error</p>
+            <input type="hidden" name="dueOn" th:value="${b.nextDueOn}">
+            <div class="field-row">
+                <div class="field">
+                    <label for="pay-amount" th:text="#{pay.f.amountTzs}">Amount (TZS)</label>
+                    <input id="pay-amount" name="amount" type="number" inputmode="decimal" min="1" step="any" th:value="${amount}" required>
+                </div>
+                <div class="field">
+                    <label for="pay-date" th:text="#{pay.f.date}">Date paid</label>
+                    <input id="pay-date" name="paidOn" type="date" th:value="${today}" th:max="${today}" required>
+                </div>
+            </div>
+            <div class="field">
+                <label for="pay-ref" th:text="#{pay.f.reference}">Reference</label>
+                <input id="pay-ref" name="reference" type="text" maxlength="60" autocomplete="off">
+            </div>
+            <div class="form-actions start"><button type="submit" class="btn btn-primary" th:text="#{bills.pay}">Mark as paid</button></div>
+        </form>
+
+        <article class="card table-card" th:unless="${#lists.isEmpty(payments)}">
+            <header class="card-head"><div><h2 th:text="#{bills.history}">Payments made</h2></div>
+                <form method="post" th:action="@{/bills/{id}/undo(id=${b.id})}" th:attr="data-confirm=#{bills.undo.confirm}">
+                    <button type="submit" class="btn btn-ghost" th:text="#{bills.undo}">Undo the latest</button>
+                </form></header>
+            <div class="table-wrap"><table class="table">
+                <thead><tr><th th:text="#{bills.col.forDue}">Due</th><th th:text="#{pay.f.date}">Paid</th>
+                    <th class="num" th:text="#{pay.f.amount}">Amount</th><th th:text="#{pay.f.referenceShort}">Reference</th></tr></thead>
+                <tbody><tr th:each="p : ${payments}">
+                    <td th:text="${@fmt.date(p.dueOn)}">1 Dec</td><td th:text="${@fmt.date(p.paidOn)}">1 Dec</td>
+                    <td class="num" th:text="${@fmt.money(p.amount)}">TZS</td><td th:text="${p.reference} ?: '—'">—</td>
+                </tr></tbody>
+            </table></div>
+        </article>
+    </div>
+</main>
+</body>
+</html>

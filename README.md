@@ -47,6 +47,9 @@ Property Manager gives a landlord one clear view of their properties, tenants, p
 
   It shows counts only, never tenants' details.
 - A one-click **demo account** is filled with invented data, for demonstrations.
+- **My bills:** the landlord records what they pay themselves (land rent, property tax, insurance) and sees what is due.
+- **Morning email:** overdue and upcoming rent, ending leases and bills, sent only when something is new; it can be switched off.
+- **Land** can be managed too: a piece of land is let by the plot (kiwanja, shamba), alongside rooms, frames and whole houses.
 
 ## How Claude is used
 
@@ -85,7 +88,7 @@ Claude also **reads uploaded records** for the import, when they are not in our 
 | Languages | English and Kiswahili message bundles |
 | Hosting | Render (Docker web service and managed PostgreSQL), domain at Zesha |
 | Files | Apache POI (Excel and Word) for the data import |
-| Testing | JUnit 5, Spring MockMvc, Testcontainers (108 automated tests) |
+| Testing | JUnit 5, Spring MockMvc, Testcontainers (117 automated tests) |
 
 
 ## How it was built

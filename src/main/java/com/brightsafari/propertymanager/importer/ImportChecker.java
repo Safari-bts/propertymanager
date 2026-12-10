@@ -112,13 +112,14 @@ public final class ImportChecker {
                 typeOf.putIfAbsent(Values.nameKey(r.getProperty()), t);
             }
         }
-        // Infer a missing type from the spaces: frames → commercial, rooms → apartment, no label → house.
+        // Infer a missing type from the spaces: frames → commercial, plots → land, rooms → apartment, no label → house.
         Map<String, Set<SpaceKind>> kinds = new HashMap<>();
         Map<String, Boolean> anyLabel = new HashMap<>();
         for (ImportRow r : rows) {
             String k = Values.nameKey(r.getProperty());
             SpaceKind kind = Values.blank(r.getSpace()) ? null
-                    : "FRAME".equals(r.getSpaceType()) ? SpaceKind.FRAME : SpaceKind.ROOM;
+                    : "FRAME".equals(r.getSpaceType()) ? SpaceKind.FRAME
+                    : "PLOT".equals(r.getSpaceType()) ? SpaceKind.PLOT : SpaceKind.ROOM;
             if (kind != null) {
                 kinds.computeIfAbsent(k, x -> new HashSet<>()).add(kind);
                 anyLabel.put(k, true);
@@ -134,7 +135,8 @@ public final class ImportChecker {
                 Set<SpaceKind> ks = kinds.getOrDefault(k, Set.of());
                 t = !anyLabel.getOrDefault(k, false) ? PropertyType.HOUSE
                         : ks.size() > 1 ? PropertyType.MIXED
-                        : ks.contains(SpaceKind.FRAME) ? PropertyType.COMMERCIAL : PropertyType.APARTMENT;
+                        : ks.contains(SpaceKind.FRAME) ? PropertyType.COMMERCIAL
+                        : ks.contains(SpaceKind.PLOT) ? PropertyType.LAND : PropertyType.APARTMENT;
                 typeOf.put(k, t);
             }
             if (Values.blank(r.getPropertyType())) {
@@ -143,6 +145,8 @@ public final class ImportChecker {
             if (Values.blank(r.getSpaceType())) {
                 if (t == PropertyType.COMMERCIAL) {
                     r.setSpaceType("FRAME");
+                } else if (t == PropertyType.LAND) {
+                    r.setSpaceType("PLOT");
                 } else if (t == PropertyType.APARTMENT) {
                     r.setSpaceType(RoomType.SINGLE.name());
                 }
@@ -314,6 +318,7 @@ public final class ImportChecker {
             roomType = Values.roomType(r.getSpaceType());
             kind = switch (type) {
                 case COMMERCIAL -> SpaceKind.FRAME;
+                case LAND -> SpaceKind.PLOT;
                 case APARTMENT -> SpaceKind.ROOM;
                 default -> frame ? SpaceKind.FRAME : roomType != null ? SpaceKind.ROOM : null;
             };
@@ -326,7 +331,7 @@ public final class ImportChecker {
                     issues.add(new Issue("import.e.roomType", "spaceType", true));
                 }
             }
-            if (kind == SpaceKind.FRAME) {
+            if (kind == SpaceKind.FRAME || kind == SpaceKind.PLOT) {
                 roomType = null;
             }
             if (label == null) {

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page(${bill} != null ? #{bills.edit} : #{bills.add}, 'bills', ~{::main})}">
+<body>
+<main>
+    <header th:replace="~{fragments/app :: topbar(${bill} != null ? #{bills.edit} : #{bills.add}, ${bill} != null ? ${bill.title} : #{bills.form.sub}, ~{})}"></header>
+    <div class="app-content narrow">
+        <form class="card form" method="post" th:object="${form}" novalidate
+              th:action="${bill} != null ? @{/bills/{id}(id=${bill.id})} : @{/bills}">
+            <div class="field">
+                <label for="kind" th:text="#{bills.f.kind}">What is it for?</label>
+                <select th:field="*{kind}">
+                    <option th:each="k : ${kinds}" th:value="${k}" th:text="#{'bills.kind.' + ${k}}">Land rent</option>
+                </select>
+            </div>
+            <div th:replace="~{fragments/forms :: field('title', #{bills.f.title}, 'text', 'off')}"></div>
+            <div class="field">
+                <label for="propertyId" th:text="#{bills.f.property}">Property (optional)</label>
+                <select th:field="*{propertyId}">
+                    <option value="" th:text="#{bills.f.noProperty}">Not for one property</option>
+                    <option th:each="p : ${properties}" th:value="${p.id}" th:text="${p.name}">Block A</option>
+                </select>
+            </div>
+            <div class="field-row">
+                <div th:replace="~{fragments/forms :: field('amount', #{pay.f.amountTzs}, 'number', 'off')}"></div>
+                <div th:replace="~{fragments/forms :: field('dueOn', #{bills.f.due}, 'date', 'off')}"></div>
+            </div>
+            <div class="field">
+                <label for="repeatMonths" th:text="#{bills.f.repeat}">How often</label>
+                <select th:field="*{repeatMonths}">
+                    <option th:each="m : ${ {12, 6, 3, 1, 0} }" th:value="${m}" th:text="#{'bills.repeat.' + ${m}}">Every year</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <a class="btn btn-ghost" th:href="${bill} != null ? @{/bills/{id}(id=${bill.id})} : @{/bills}" th:text="#{f.cancel}">Cancel</a>
+                <button type="submit" class="btn btn-primary" th:text="#{f.save}">Save</button>
+            </div>
+        </form>
+        <form th:if="${bill}" class="card danger-zone" method="post" th:action="@{/bills/{id}/delete(id=${bill.id})}"
+              th:attr="data-confirm=#{bills.delete.confirm}">
+            <div><strong th:text="#{bills.delete}">Delete this bill</strong><p class="muted" th:text="#{bills.delete.text}">Its payments go too.</p></div>
+            <button type="submit" class="btn btn-danger" th:text="#{f.delete}">Delete</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

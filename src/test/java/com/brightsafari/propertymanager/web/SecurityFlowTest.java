@@ -5,6 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -201,7 +202,7 @@ class SecurityFlowTest {
                         .param("fullName", "Asha Mussa").param("email", email).param("password", PASSWORD))
                 .andExpect(redirectedUrl("/verify"));
         assertThat(jdbc.queryForObject("select terms_version from landlords where email = ?", String.class, email))
-                .isEqualTo("2026-12");
+                .isEqualTo("2026-12b");
     }
 
     @Test
@@ -320,5 +321,17 @@ class SecurityFlowTest {
         mvc.perform(get("/terms").param("lang", "sw")).andExpect(status().isOk());
         mvc.perform(get("/forgot")).andExpect(status().isOk());
         mvc.perform(get("/account")).andExpect(redirectedUrl("/login"));
+    }
+
+    @Test
+    void noPricesAreShownAnywherePublic() throws Exception {
+        mvc.perform(get("/pricing")).andExpect(redirectedUrl("/login"));
+        for (String lang : new String[] {"en", "sw"}) {
+            for (String page : new String[] {"/", "/signup", "/login", "/terms"}) {
+                mvc.perform(get(page).param("lang", lang)).andExpect(status().isOk())
+                        .andExpect(content().string(Matchers.not(Matchers.containsString("/pricing"))))
+                        .andExpect(content().string(Matchers.not(Matchers.containsString("??"))));
+            }
+        }
     }
 }

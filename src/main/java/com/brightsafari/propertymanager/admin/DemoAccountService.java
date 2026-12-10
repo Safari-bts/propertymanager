@@ -96,7 +96,7 @@ public class DemoAccountService {
 
     /** Deletes the demo account's records (children first). The account itself stays. */
     private void wipe(long landlordId) {
-        for (String table : new String[] {"reminders", "payments", "maintenance_requests", "leases", "tenants",
+        for (String table : new String[] {"bill_payments", "bills", "reminders", "payments", "maintenance_requests", "leases", "tenants",
                 "units", "properties"}) {
             jdbc.update("DELETE FROM " + table + " WHERE landlord_id = ?", landlordId);
         }

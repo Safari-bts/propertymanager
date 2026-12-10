@@ -55,7 +55,7 @@
                                 <small class="muted cell-sub">
                                     <th:block th:if="${t == 'MIXED'}" th:text="#{'space.' + ${u.kind}} + ' · '">Room · </th:block>
                                     <th:block th:if="${u.kind.name() == 'ROOM'}" th:text="${u.roomType} != null ? #{'room.' + ${u.roomType}} : ''">Single room</th:block>
-                                    <th:block th:if="${u.kind.name() == 'FRAME'}" th:text="${u.sizeSqm} != null ? ${@fmt.number(u.sizeSqm)} + ' m²' : ''">20 m²</th:block>
+                                    <th:block th:if="${u.kind.name() == 'FRAME' or u.kind.name() == 'PLOT'}" th:text="${u.sizeSqm} != null ? ${@fmt.number(u.sizeSqm)} + ' m²' : ''">20 m²</th:block>
                                 </small></td>
                             <td class="num" th:text="${@fmt.money(u.defaultRent)}">TZS</td>
                             <td>

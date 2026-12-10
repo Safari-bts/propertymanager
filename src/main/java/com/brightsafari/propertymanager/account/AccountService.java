@@ -22,7 +22,7 @@ import com.brightsafari.propertymanager.web.form.SignupForm;
 public class AccountService {
 
     /** Raise when the terms or privacy policy change in a way landlords must agree to again. */
-    public static final String TERMS_VERSION = "2026-12";
+    public static final String TERMS_VERSION = "2026-12b";
 
     private static final Logger log = LoggerFactory.getLogger(AccountService.class);
 
@@ -122,7 +122,7 @@ public class AccountService {
         String name = l.getFullName();
         String locale = l.getPreferredLocale();
         // Children first; leases refuse to lose their space or tenant while they exist.
-        for (String table : new String[] {"reminders", "payments", "maintenance_requests", "leases", "tenants",
+        for (String table : new String[] {"bill_payments", "bills", "reminders", "payments", "maintenance_requests", "leases", "tenants",
                 "units", "properties", "email_codes"}) {
             jdbc.update("DELETE FROM " + table + " WHERE landlord_id = ?", landlordId);
         }
@@ -134,6 +134,12 @@ public class AccountService {
             log.warn("Account-deleted email could not be sent: {}", e.getReasonKey());
         }
         return Change.DONE;
+    }
+
+    /** Switches the morning email on or off. */
+    @Transactional
+    public void setDigest(Long landlordId, boolean on) {
+        landlords.findById(landlordId).orElseThrow().setDigestEnabled(on);
     }
 
     static String blankToNull(String s) {

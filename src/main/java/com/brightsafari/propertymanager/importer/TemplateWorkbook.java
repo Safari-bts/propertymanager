@@ -99,11 +99,11 @@ public final class TemplateWorkbook {
 
     private static void dropDowns(Sheet sheet, boolean sw) {
         list(sheet, Column.PROPERTY_TYPE, sw
-                ? new String[] {"Nyumba ya kupanga (vyumba)", "Fremu za biashara", "Nyumba nzima", "Mchanganyiko"}
-                : new String[] {"Apartment (rooms)", "Commercial (frames)", "Whole house", "Mixed"});
+                ? new String[] {"Nyumba ya kupanga (vyumba)", "Fremu za biashara", "Nyumba nzima", "Mchanganyiko", "Kiwanja / shamba"}
+                : new String[] {"Apartment (rooms)", "Commercial (frames)", "Whole house", "Mixed", "Land (plots)"});
         list(sheet, Column.SPACE_TYPE, sw
-                ? new String[] {"Chumba singo", "Master (self-contained)", "Chumba na sebule", "Fleti", "Fremu"}
-                : new String[] {"Single room", "Self-contained", "Room & sitting room", "Flat", "Frame"});
+                ? new String[] {"Chumba singo", "Master (self-contained)", "Chumba na sebule", "Fleti", "Fremu", "Kiwanja"}
+                : new String[] {"Single room", "Self-contained", "Room & sitting room", "Flat", "Frame", "Plot"});
         list(sheet, Column.LANGUAGE, new String[] {"sw", "en"});
         list(sheet, Column.CYCLE, new String[] {"1", "3", "6", "12"});
         list(sheet, Column.METHOD, sw
@@ -140,11 +140,11 @@ public final class TemplateWorkbook {
 
     private static final List<String[]> HELP_EN = List.of(
             new String[] {"Column", "What to write"},
-            new String[] {"One row", "One room or frame (or one whole house). A vacant space: leave the tenant columns empty."},
+            new String[] {"One row", "One room, frame or plot (or one whole house). A vacant space: leave the tenant columns empty."},
             new String[] {"Property", "The building's name. You can write it once and leave the cells below it empty."},
-            new String[] {"Property type", "Apartment (rooms), Commercial (frames), Whole house or Mixed."},
-            new String[] {"Room / frame", "Its number, e.g. A1 or F3. Leave empty for a whole house."},
-            new String[] {"Space type", "Single room, Self-contained, Room & sitting room, Flat, or Frame."},
+            new String[] {"Property type", "Apartment (rooms), Commercial (frames), Whole house, Mixed or Land (plots)."},
+            new String[] {"Room / frame", "Its number, e.g. A1, F3 or Plot 2. Leave empty for a whole house."},
+            new String[] {"Space type", "Single room, Self-contained, Room & sitting room, Flat, Frame or Plot."},
             new String[] {"Monthly rent (TZS)", "Rent for one month, e.g. 150000."},
             new String[] {"Tenant, phone", "Name and phone, e.g. 0712 345 678. One tenant renting two spaces: two rows, same phone."},
             new String[] {"Language (sw/en)", "The language for this tenant's reminders. Empty = Kiswahili."},
@@ -157,11 +157,11 @@ public final class TemplateWorkbook {
 
     private static final List<String[]> HELP_SW = List.of(
             new String[] {"Safu", "Uandike nini"},
-            new String[] {"Mstari mmoja", "Chumba au fremu moja (au nyumba nzima moja). Kama hakina mpangaji, acha safu za mpangaji wazi."},
+            new String[] {"Mstari mmoja", "Chumba, fremu au kiwanja kimoja (au nyumba nzima moja). Kama hakina mpangaji, acha safu za mpangaji wazi."},
             new String[] {"Jengo", "Jina la jengo. Unaweza kuliandika mara moja na kuacha visanduku vya chini wazi."},
-            new String[] {"Aina ya jengo", "Nyumba ya kupanga (vyumba), Fremu za biashara, Nyumba nzima au Mchanganyiko."},
-            new String[] {"Chumba / fremu", "Namba yake, mfano A1 au F3. Acha wazi kwa nyumba nzima."},
-            new String[] {"Aina ya chumba", "Chumba singo, Master (self-contained), Chumba na sebule, Fleti, au Fremu."},
+            new String[] {"Aina ya jengo", "Nyumba ya kupanga (vyumba), Fremu za biashara, Nyumba nzima, Mchanganyiko au Kiwanja / shamba."},
+            new String[] {"Chumba / fremu", "Namba yake, mfano A1, F3 au Kiwanja 2. Acha wazi kwa nyumba nzima."},
+            new String[] {"Aina ya chumba", "Chumba singo, Master (self-contained), Chumba na sebule, Fleti, Fremu au Kiwanja."},
             new String[] {"Kodi kwa mwezi (TZS)", "Kodi ya mwezi mmoja, mfano 150000."},
             new String[] {"Mpangaji, simu", "Jina na simu, mfano 0712 345 678. Mpangaji mwenye nafasi mbili: mistari miwili, simu ileile."},
             new String[] {"Lugha (sw/en)", "Lugha ya vikumbusho vya mpangaji huyu. Wazi = Kiswahili."},
